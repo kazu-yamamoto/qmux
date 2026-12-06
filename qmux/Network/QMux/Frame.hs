@@ -1,17 +1,19 @@
 module Network.QMux.Frame (
+    encodeFrame,
     encodeFrames,
     encodeFramesWithPadding,
     decodeFramesBS,
     decodeFramesBuffer,
+    decodeFrameBody,
     countZero, -- testing
 ) where
 
 import qualified Control.Exception as E
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Short as Short
+import Foreign.Marshal.Utils (fillBytes)
 import Foreign.Ptr (Ptr, alignPtr, castPtr, minusPtr, plusPtr)
 import Foreign.Storable (alignment, peek)
-import Foreign.Marshal.Utils (fillBytes)
 
 import Network.QMux.Imports
 import Network.QMux.Types
@@ -23,8 +25,8 @@ encodeFrames frames = withWriteBuffer 2048 $ \wbuf ->
     let loop [] = return ()
         loop [Datagram _ dat] = encodeDatagramFinal wbuf dat
         loop [f] = encodeFrame wbuf f
-        loop (f:fs) = encodeFrame wbuf f >> loop fs
-    in loop frames
+        loop (f : fs) = encodeFrame wbuf f >> loop fs
+     in loop frames
 
 encodeFramesWithPadding
     :: Buffer
@@ -180,7 +182,12 @@ decodeFrames rbuf = E.handle (\BufferOverrun -> return Nothing) $ loop id
 decodeFrame :: ReadBuffer -> IO Frame
 decodeFrame rbuf = do
     ftyp <- fromIntegral <$> decodeInt' rbuf
-    case ftyp :: FrameType of
+    decodeFrameBody rbuf ftyp
+
+-- | A frame of the given type, its type read already.
+decodeFrameBody :: ReadBuffer -> FrameType -> IO Frame
+decodeFrameBody rbuf ftyp =
+    case ftyp of
         0x00 -> decodePadding rbuf
         0x01 -> return Ping
         0x02 -> decodeAck rbuf False

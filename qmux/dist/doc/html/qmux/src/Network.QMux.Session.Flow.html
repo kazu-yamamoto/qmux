@@ -1,0 +1,545 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" type="text/css" href="style.css" /><script type="text/javascript" src="highlight.js"></script></head><body><pre><span class="hs-pragma">{-# LANGUAGE RecordWildCards #-}</span><span>
+</span><span id="line-2"></span><span class="hs-pragma">{-# LANGUAGE ViewPatterns #-}</span><span>
+</span><span id="line-3"></span><span>
+</span><span id="line-4"></span><span class="annot"><span class="hs-comment">-- | The connection's flow control (RFC 9000 Sec 4).</span></span><span>
+</span><span id="line-5"></span><span class="hs-keyword">module</span><span> </span><span class="annot"><a href="Network.QMux.Session.Flow.html"><span class="hs-identifier">Network.QMux.Session.Flow</span></a></span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-6"></span><span>
+</span><span id="line-7"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Control.Concurrent.STM</span></span><span>
+</span><span id="line-8"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Network.Control</span></span><span>
+</span><span id="line-9"></span><span>
+</span><span id="line-10"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Imports.html"><span class="hs-identifier">Network.QMux.Imports</span></a></span><span>
+</span><span id="line-11"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html"><span class="hs-identifier">Network.QMux.Session.Types</span></a></span><span>
+</span><span id="line-12"></span><span>
+</span><span id="line-13"></span><span id="local-6989586621679128971"><span class="annot"><a href="Network.QMux.Session.Flow.html#readConnectionFlowTx"><span class="hs-identifier hs-type">readConnectionFlowTx</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679128971"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679128971"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">TxFlow</span></span></span><span>
+</span><span id="line-14"></span><span id="readConnectionFlowTx"><span class="annot"><span class="annottext">readConnectionFlowTx :: forall c. HasSession c =&gt; c -&gt; STM TxFlow
+</span><a href="Network.QMux.Session.Flow.html#readConnectionFlowTx"><span class="hs-identifier hs-var hs-var">readConnectionFlowTx</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Session"><span class="hs-identifier hs-type">Session</span></a></span><span class="hs-special">{</span><span id="local-6989586621679129028"><span id="local-6989586621679129029"><span id="local-6989586621679129030"><span id="local-6989586621679129031"><span id="local-6989586621679129032"><span id="local-6989586621679129033"><span id="local-6989586621679129034"><span id="local-6989586621679129035"><span id="local-6989586621679129036"><span id="local-6989586621679129037"><span id="local-6989586621679129038"><span id="local-6989586621679129039"><span id="local-6989586621679129040"><span id="local-6989586621679129041"><span id="local-6989586621679129042"><span id="local-6989586621679129043"><span id="local-6989586621679129044"><span id="local-6989586621679129045"><span id="local-6989586621679129046"><span id="local-6989586621679129047"><span id="local-6989586621679129048"><span class="annot"><span class="annottext">TVar Int
+TVar (Maybe SomeException)
+TVar TxFlow
+TVar (Int64Map Departed)
+TVar StreamTable
+TVar Concurrency
+IORef RxFlow
+IORef Limits
+IORef OpenedStreams
+IORef Concurrency
+SendStreamQ
+InputQ
+DatagramQ
+Role
+StreamHooks
+Limits
+Transport
+sessionRole :: Role
+sessionTransport :: Transport
+sessionHooks :: StreamHooks
+sessionMyLimits :: Limits
+peerLimits :: IORef Limits
+inputQ :: InputQ
+sendStreamQ :: SendStreamQ
+recvDatagramQ :: DatagramQ
+streamTable :: TVar StreamTable
+departedStreams :: TVar (Int64Map Departed)
+myStreamId :: TVar Concurrency
+myUniStreamId :: TVar Concurrency
+peerStreamId :: IORef Concurrency
+peerUniStreamId :: IORef Concurrency
+peerOpened :: IORef OpenedStreams
+peerUniOpened :: IORef OpenedStreams
+flowTx :: TVar TxFlow
+flowRx :: IORef RxFlow
+peerLimitsReset :: TVar Int
+sessionEnd :: TVar (Maybe SomeException)
+sessionEndCause :: TVar (Maybe SomeException)
+sessionEndCause :: Session -&gt; TVar (Maybe SomeException)
+sessionEnd :: Session -&gt; TVar (Maybe SomeException)
+peerLimitsReset :: Session -&gt; TVar Int
+flowRx :: Session -&gt; IORef RxFlow
+flowTx :: Session -&gt; TVar TxFlow
+peerUniOpened :: Session -&gt; IORef OpenedStreams
+peerOpened :: Session -&gt; IORef OpenedStreams
+peerUniStreamId :: Session -&gt; IORef Concurrency
+peerStreamId :: Session -&gt; IORef Concurrency
+myUniStreamId :: Session -&gt; TVar Concurrency
+myStreamId :: Session -&gt; TVar Concurrency
+departedStreams :: Session -&gt; TVar (Int64Map Departed)
+streamTable :: Session -&gt; TVar StreamTable
+recvDatagramQ :: Session -&gt; DatagramQ
+sendStreamQ :: Session -&gt; SendStreamQ
+inputQ :: Session -&gt; InputQ
+peerLimits :: Session -&gt; IORef Limits
+sessionMyLimits :: Session -&gt; Limits
+sessionHooks :: Session -&gt; StreamHooks
+sessionTransport :: Session -&gt; Transport
+sessionRole :: Session -&gt; Role
+</span><a href="#local-6989586621679129028"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; STM TxFlow
+forall a. TVar a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679129044"><span class="hs-identifier hs-var">flowTx</span></a></span><span>
+</span><span id="line-15"></span><span>
+</span><span id="line-16"></span><span id="local-6989586621679128995"><span class="annot"><a href="Network.QMux.Session.Flow.html#addTxData"><span class="hs-identifier hs-type">addTxData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679128995"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679128995"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span></span><span>
+</span><span id="line-17"></span><span id="addTxData"><span class="annot"><span class="annottext">addTxData :: forall c. HasSession c =&gt; c -&gt; Int -&gt; STM ()
+</span><a href="Network.QMux.Session.Flow.html#addTxData"><span class="hs-identifier hs-var hs-var">addTxData</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Session"><span class="hs-identifier hs-type">Session</span></a></span><span class="hs-special">{</span><span id="local-6989586621679129074"><span id="local-6989586621679129075"><span id="local-6989586621679129076"><span id="local-6989586621679129077"><span id="local-6989586621679129078"><span id="local-6989586621679129079"><span id="local-6989586621679129080"><span id="local-6989586621679129081"><span id="local-6989586621679129082"><span id="local-6989586621679129083"><span id="local-6989586621679129084"><span id="local-6989586621679129085"><span id="local-6989586621679129086"><span id="local-6989586621679129087"><span id="local-6989586621679129088"><span id="local-6989586621679129089"><span id="local-6989586621679129090"><span id="local-6989586621679129091"><span id="local-6989586621679129092"><span id="local-6989586621679129093"><span id="local-6989586621679129094"><span class="annot"><span class="annottext">TVar Int
+TVar (Maybe SomeException)
+TVar TxFlow
+TVar (Int64Map Departed)
+TVar StreamTable
+TVar Concurrency
+IORef RxFlow
+IORef Limits
+IORef OpenedStreams
+IORef Concurrency
+SendStreamQ
+InputQ
+DatagramQ
+Role
+StreamHooks
+Limits
+Transport
+sessionEndCause :: Session -&gt; TVar (Maybe SomeException)
+sessionEnd :: Session -&gt; TVar (Maybe SomeException)
+peerLimitsReset :: Session -&gt; TVar Int
+flowRx :: Session -&gt; IORef RxFlow
+flowTx :: Session -&gt; TVar TxFlow
+peerUniOpened :: Session -&gt; IORef OpenedStreams
+peerOpened :: Session -&gt; IORef OpenedStreams
+peerUniStreamId :: Session -&gt; IORef Concurrency
+peerStreamId :: Session -&gt; IORef Concurrency
+myUniStreamId :: Session -&gt; TVar Concurrency
+myStreamId :: Session -&gt; TVar Concurrency
+departedStreams :: Session -&gt; TVar (Int64Map Departed)
+streamTable :: Session -&gt; TVar StreamTable
+recvDatagramQ :: Session -&gt; DatagramQ
+sendStreamQ :: Session -&gt; SendStreamQ
+inputQ :: Session -&gt; InputQ
+peerLimits :: Session -&gt; IORef Limits
+sessionMyLimits :: Session -&gt; Limits
+sessionHooks :: Session -&gt; StreamHooks
+sessionTransport :: Session -&gt; Transport
+sessionRole :: Session -&gt; Role
+sessionRole :: Role
+sessionTransport :: Transport
+sessionHooks :: StreamHooks
+sessionMyLimits :: Limits
+peerLimits :: IORef Limits
+inputQ :: InputQ
+sendStreamQ :: SendStreamQ
+recvDatagramQ :: DatagramQ
+streamTable :: TVar StreamTable
+departedStreams :: TVar (Int64Map Departed)
+myStreamId :: TVar Concurrency
+myUniStreamId :: TVar Concurrency
+peerStreamId :: IORef Concurrency
+peerUniStreamId :: IORef Concurrency
+peerOpened :: IORef OpenedStreams
+peerUniOpened :: IORef OpenedStreams
+flowTx :: TVar TxFlow
+flowRx :: IORef RxFlow
+peerLimitsReset :: TVar Int
+sessionEnd :: TVar (Maybe SomeException)
+sessionEndCause :: TVar (Maybe SomeException)
+</span><a href="Network.QMux.Session.Types.html#sessionEndCause"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span class="hs-special">)</span><span> </span><span id="local-6989586621679129095"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129095"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; (TxFlow -&gt; TxFlow) -&gt; STM ()
+forall a. TVar a -&gt; (a -&gt; a) -&gt; STM ()
+</span><span class="hs-identifier hs-var">modifyTVar'</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679129090"><span class="hs-identifier hs-var">flowTx</span></a></span><span> </span><span class="annot"><span class="annottext">TxFlow -&gt; TxFlow
+</span><a href="#local-6989586621679129097"><span class="hs-identifier hs-var">add</span></a></span><span>
+</span><span id="line-18"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-19"></span><span>    </span><span id="local-6989586621679129097"><span class="annot"><span class="annottext">add :: TxFlow -&gt; TxFlow
+</span><a href="#local-6989586621679129097"><span class="hs-identifier hs-var hs-var">add</span></a></span></span><span> </span><span id="local-6989586621679129103"><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679129103"><span class="hs-identifier hs-var">flow</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679129103"><span class="hs-identifier hs-var">flow</span></a></span><span class="hs-special">{</span><span class="annot"><span class="hs-identifier hs-var">txfSent</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-var">txfSent</span></span><span> </span><span class="annot"><a href="#local-6989586621679129103"><span class="hs-identifier hs-type">flow</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">+</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">fromIntegral</span></span><span> </span><span class="annot"><a href="#local-6989586621679129095"><span class="hs-identifier hs-type">n</span></a></span><span class="hs-special">}</span><span>
+</span><span id="line-20"></span><span>
+</span><span id="line-21"></span><span id="local-6989586621679129001"><span class="annot"><a href="Network.QMux.Session.Flow.html#setTxMaxData"><span class="hs-identifier hs-type">setTxMaxData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129001"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679129001"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span></span><span>
+</span><span id="line-22"></span><span id="setTxMaxData"><span class="annot"><span class="annottext">setTxMaxData :: forall c. HasSession c =&gt; c -&gt; Int64 -&gt; IO ()
+</span><a href="Network.QMux.Session.Flow.html#setTxMaxData"><span class="hs-identifier hs-var hs-var">setTxMaxData</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Session"><span class="hs-identifier hs-type">Session</span></a></span><span class="hs-special">{</span><span id="local-6989586621679129109"><span id="local-6989586621679129110"><span id="local-6989586621679129111"><span id="local-6989586621679129112"><span id="local-6989586621679129113"><span id="local-6989586621679129114"><span id="local-6989586621679129115"><span id="local-6989586621679129116"><span id="local-6989586621679129117"><span id="local-6989586621679129118"><span id="local-6989586621679129119"><span id="local-6989586621679129120"><span id="local-6989586621679129121"><span id="local-6989586621679129122"><span id="local-6989586621679129123"><span id="local-6989586621679129124"><span id="local-6989586621679129125"><span id="local-6989586621679129126"><span id="local-6989586621679129127"><span id="local-6989586621679129128"><span id="local-6989586621679129129"><span class="annot"><span class="annottext">TVar Int
+TVar (Maybe SomeException)
+TVar TxFlow
+TVar (Int64Map Departed)
+TVar StreamTable
+TVar Concurrency
+IORef RxFlow
+IORef Limits
+IORef OpenedStreams
+IORef Concurrency
+SendStreamQ
+InputQ
+DatagramQ
+Role
+StreamHooks
+Limits
+Transport
+sessionEndCause :: Session -&gt; TVar (Maybe SomeException)
+sessionEnd :: Session -&gt; TVar (Maybe SomeException)
+peerLimitsReset :: Session -&gt; TVar Int
+flowRx :: Session -&gt; IORef RxFlow
+flowTx :: Session -&gt; TVar TxFlow
+peerUniOpened :: Session -&gt; IORef OpenedStreams
+peerOpened :: Session -&gt; IORef OpenedStreams
+peerUniStreamId :: Session -&gt; IORef Concurrency
+peerStreamId :: Session -&gt; IORef Concurrency
+myUniStreamId :: Session -&gt; TVar Concurrency
+myStreamId :: Session -&gt; TVar Concurrency
+departedStreams :: Session -&gt; TVar (Int64Map Departed)
+streamTable :: Session -&gt; TVar StreamTable
+recvDatagramQ :: Session -&gt; DatagramQ
+sendStreamQ :: Session -&gt; SendStreamQ
+inputQ :: Session -&gt; InputQ
+peerLimits :: Session -&gt; IORef Limits
+sessionMyLimits :: Session -&gt; Limits
+sessionHooks :: Session -&gt; StreamHooks
+sessionTransport :: Session -&gt; Transport
+sessionRole :: Session -&gt; Role
+sessionRole :: Role
+sessionTransport :: Transport
+sessionHooks :: StreamHooks
+sessionMyLimits :: Limits
+peerLimits :: IORef Limits
+inputQ :: InputQ
+sendStreamQ :: SendStreamQ
+recvDatagramQ :: DatagramQ
+streamTable :: TVar StreamTable
+departedStreams :: TVar (Int64Map Departed)
+myStreamId :: TVar Concurrency
+myUniStreamId :: TVar Concurrency
+peerStreamId :: IORef Concurrency
+peerUniStreamId :: IORef Concurrency
+peerOpened :: IORef OpenedStreams
+peerUniOpened :: IORef OpenedStreams
+flowTx :: TVar TxFlow
+flowRx :: IORef RxFlow
+peerLimitsReset :: TVar Int
+sessionEnd :: TVar (Maybe SomeException)
+sessionEndCause :: TVar (Maybe SomeException)
+</span><a href="Network.QMux.Session.Types.html#sessionEndCause"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span class="hs-special">)</span><span> </span><span id="local-6989586621679129130"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679129130"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; STM () -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; (TxFlow -&gt; TxFlow) -&gt; STM ()
+forall a. TVar a -&gt; (a -&gt; a) -&gt; STM ()
+</span><span class="hs-identifier hs-var">modifyTVar'</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679129125"><span class="hs-identifier hs-var">flowTx</span></a></span><span> </span><span class="annot"><span class="annottext">TxFlow -&gt; TxFlow
+</span><a href="#local-6989586621679129132"><span class="hs-identifier hs-var">set</span></a></span><span>
+</span><span id="line-23"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-24"></span><span>    </span><span id="local-6989586621679129132"><span class="annot"><span class="annottext">set :: TxFlow -&gt; TxFlow
+</span><a href="#local-6989586621679129132"><span class="hs-identifier hs-var hs-var">set</span></a></span></span><span> </span><span id="local-6989586621679129135"><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679129135"><span class="hs-identifier hs-var">flow</span></a></span></span><span>
+</span><span id="line-25"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">TxFlow -&gt; Int64
+</span><span class="hs-identifier hs-var">txfLimit</span></span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679129135"><span class="hs-identifier hs-var">flow</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679129130"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679129135"><span class="hs-identifier hs-var">flow</span></a></span><span class="hs-special">{</span><span class="annot"><span class="hs-identifier hs-var">txfLimit</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><a href="#local-6989586621679129130"><span class="hs-identifier hs-type">n</span></a></span><span class="hs-special">}</span><span>
+</span><span id="line-26"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679129135"><span class="hs-identifier hs-var">flow</span></a></span><span>
+</span><span id="line-27"></span><span>
+</span><span id="line-28"></span><span class="annot"><span class="hs-comment">-- | 'setTxMaxData' that may lower: only for 0-RTT rejected.</span></span><span>
+</span><span id="line-29"></span><span id="local-6989586621679129138"><span class="annot"><a href="Network.QMux.Session.Flow.html#resetTxMaxData"><span class="hs-identifier hs-type">resetTxMaxData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129138"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679129138"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span></span><span>
+</span><span id="line-30"></span><span id="resetTxMaxData"><span class="annot"><span class="annottext">resetTxMaxData :: forall c. HasSession c =&gt; c -&gt; Int64 -&gt; IO ()
+</span><a href="Network.QMux.Session.Flow.html#resetTxMaxData"><span class="hs-identifier hs-var hs-var">resetTxMaxData</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Session"><span class="hs-identifier hs-type">Session</span></a></span><span class="hs-special">{</span><span id="local-6989586621679129142"><span id="local-6989586621679129143"><span id="local-6989586621679129144"><span id="local-6989586621679129145"><span id="local-6989586621679129146"><span id="local-6989586621679129147"><span id="local-6989586621679129148"><span id="local-6989586621679129149"><span id="local-6989586621679129150"><span id="local-6989586621679129151"><span id="local-6989586621679129152"><span id="local-6989586621679129153"><span id="local-6989586621679129154"><span id="local-6989586621679129155"><span id="local-6989586621679129156"><span id="local-6989586621679129157"><span id="local-6989586621679129158"><span id="local-6989586621679129159"><span id="local-6989586621679129160"><span id="local-6989586621679129161"><span id="local-6989586621679129162"><span class="annot"><span class="annottext">TVar Int
+TVar (Maybe SomeException)
+TVar TxFlow
+TVar (Int64Map Departed)
+TVar StreamTable
+TVar Concurrency
+IORef RxFlow
+IORef Limits
+IORef OpenedStreams
+IORef Concurrency
+SendStreamQ
+InputQ
+DatagramQ
+Role
+StreamHooks
+Limits
+Transport
+sessionEndCause :: Session -&gt; TVar (Maybe SomeException)
+sessionEnd :: Session -&gt; TVar (Maybe SomeException)
+peerLimitsReset :: Session -&gt; TVar Int
+flowRx :: Session -&gt; IORef RxFlow
+flowTx :: Session -&gt; TVar TxFlow
+peerUniOpened :: Session -&gt; IORef OpenedStreams
+peerOpened :: Session -&gt; IORef OpenedStreams
+peerUniStreamId :: Session -&gt; IORef Concurrency
+peerStreamId :: Session -&gt; IORef Concurrency
+myUniStreamId :: Session -&gt; TVar Concurrency
+myStreamId :: Session -&gt; TVar Concurrency
+departedStreams :: Session -&gt; TVar (Int64Map Departed)
+streamTable :: Session -&gt; TVar StreamTable
+recvDatagramQ :: Session -&gt; DatagramQ
+sendStreamQ :: Session -&gt; SendStreamQ
+inputQ :: Session -&gt; InputQ
+peerLimits :: Session -&gt; IORef Limits
+sessionMyLimits :: Session -&gt; Limits
+sessionHooks :: Session -&gt; StreamHooks
+sessionTransport :: Session -&gt; Transport
+sessionRole :: Session -&gt; Role
+sessionRole :: Role
+sessionTransport :: Transport
+sessionHooks :: StreamHooks
+sessionMyLimits :: Limits
+peerLimits :: IORef Limits
+inputQ :: InputQ
+sendStreamQ :: SendStreamQ
+recvDatagramQ :: DatagramQ
+streamTable :: TVar StreamTable
+departedStreams :: TVar (Int64Map Departed)
+myStreamId :: TVar Concurrency
+myUniStreamId :: TVar Concurrency
+peerStreamId :: IORef Concurrency
+peerUniStreamId :: IORef Concurrency
+peerOpened :: IORef OpenedStreams
+peerUniOpened :: IORef OpenedStreams
+flowTx :: TVar TxFlow
+flowRx :: IORef RxFlow
+peerLimitsReset :: TVar Int
+sessionEnd :: TVar (Maybe SomeException)
+sessionEndCause :: TVar (Maybe SomeException)
+</span><a href="Network.QMux.Session.Types.html#sessionEndCause"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span class="hs-special">)</span><span> </span><span id="local-6989586621679129163"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679129163"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-31"></span><span>    </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; STM () -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; (TxFlow -&gt; TxFlow) -&gt; STM ()
+forall a. TVar a -&gt; (a -&gt; a) -&gt; STM ()
+</span><span class="hs-identifier hs-var">modifyTVar'</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679129158"><span class="hs-identifier hs-var">flowTx</span></a></span><span> </span><span class="annot"><span class="annottext">((TxFlow -&gt; TxFlow) -&gt; STM ()) -&gt; (TxFlow -&gt; TxFlow) -&gt; STM ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="hs-glyph">\</span><span id="local-6989586621679129164"><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679129164"><span class="hs-identifier hs-var">flow</span></a></span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679129164"><span class="hs-identifier hs-var">flow</span></a></span><span class="hs-special">{</span><span class="annot"><span class="hs-identifier hs-var">txfLimit</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><a href="#local-6989586621679129163"><span class="hs-identifier hs-type">n</span></a></span><span class="hs-special">}</span><span>
+</span><span id="line-32"></span><span>
+</span><span id="line-33"></span><span id="local-6989586621679129010"><span class="annot"><a href="Network.QMux.Session.Flow.html#getRxMaxData"><span class="hs-identifier hs-type">getRxMaxData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129010"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679129010"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span></span><span>
+</span><span id="line-34"></span><span id="getRxMaxData"><span class="annot"><span class="annottext">getRxMaxData :: forall c. HasSession c =&gt; c -&gt; IO Int64
+</span><a href="Network.QMux.Session.Flow.html#getRxMaxData"><span class="hs-identifier hs-var hs-var">getRxMaxData</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Session"><span class="hs-identifier hs-type">Session</span></a></span><span class="hs-special">{</span><span id="local-6989586621679129170"><span id="local-6989586621679129171"><span id="local-6989586621679129172"><span id="local-6989586621679129173"><span id="local-6989586621679129174"><span id="local-6989586621679129175"><span id="local-6989586621679129176"><span id="local-6989586621679129177"><span id="local-6989586621679129178"><span id="local-6989586621679129179"><span id="local-6989586621679129180"><span id="local-6989586621679129181"><span id="local-6989586621679129182"><span id="local-6989586621679129183"><span id="local-6989586621679129184"><span id="local-6989586621679129185"><span id="local-6989586621679129186"><span id="local-6989586621679129187"><span id="local-6989586621679129188"><span id="local-6989586621679129189"><span id="local-6989586621679129190"><span class="annot"><span class="annottext">TVar Int
+TVar (Maybe SomeException)
+TVar TxFlow
+TVar (Int64Map Departed)
+TVar StreamTable
+TVar Concurrency
+IORef RxFlow
+IORef Limits
+IORef OpenedStreams
+IORef Concurrency
+SendStreamQ
+InputQ
+DatagramQ
+Role
+StreamHooks
+Limits
+Transport
+sessionEndCause :: Session -&gt; TVar (Maybe SomeException)
+sessionEnd :: Session -&gt; TVar (Maybe SomeException)
+peerLimitsReset :: Session -&gt; TVar Int
+flowRx :: Session -&gt; IORef RxFlow
+flowTx :: Session -&gt; TVar TxFlow
+peerUniOpened :: Session -&gt; IORef OpenedStreams
+peerOpened :: Session -&gt; IORef OpenedStreams
+peerUniStreamId :: Session -&gt; IORef Concurrency
+peerStreamId :: Session -&gt; IORef Concurrency
+myUniStreamId :: Session -&gt; TVar Concurrency
+myStreamId :: Session -&gt; TVar Concurrency
+departedStreams :: Session -&gt; TVar (Int64Map Departed)
+streamTable :: Session -&gt; TVar StreamTable
+recvDatagramQ :: Session -&gt; DatagramQ
+sendStreamQ :: Session -&gt; SendStreamQ
+inputQ :: Session -&gt; InputQ
+peerLimits :: Session -&gt; IORef Limits
+sessionMyLimits :: Session -&gt; Limits
+sessionHooks :: Session -&gt; StreamHooks
+sessionTransport :: Session -&gt; Transport
+sessionRole :: Session -&gt; Role
+sessionRole :: Role
+sessionTransport :: Transport
+sessionHooks :: StreamHooks
+sessionMyLimits :: Limits
+peerLimits :: IORef Limits
+inputQ :: InputQ
+sendStreamQ :: SendStreamQ
+recvDatagramQ :: DatagramQ
+streamTable :: TVar StreamTable
+departedStreams :: TVar (Int64Map Departed)
+myStreamId :: TVar Concurrency
+myUniStreamId :: TVar Concurrency
+peerStreamId :: IORef Concurrency
+peerUniStreamId :: IORef Concurrency
+peerOpened :: IORef OpenedStreams
+peerUniOpened :: IORef OpenedStreams
+flowTx :: TVar TxFlow
+flowRx :: IORef RxFlow
+peerLimitsReset :: TVar Int
+sessionEnd :: TVar (Maybe SomeException)
+sessionEndCause :: TVar (Maybe SomeException)
+</span><a href="Network.QMux.Session.Types.html#sessionEndCause"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">RxFlow -&gt; Int64
+</span><span class="hs-identifier hs-var">rxfLimit</span></span><span> </span><span class="annot"><span class="annottext">(RxFlow -&gt; Int64) -&gt; IO RxFlow -&gt; IO Int64
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow -&gt; IO RxFlow
+forall a. IORef a -&gt; IO a
+</span><span class="hs-identifier hs-var">readIORef</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow
+</span><a href="#local-6989586621679129187"><span class="hs-identifier hs-var">flowRx</span></a></span><span>
+</span><span id="line-35"></span><span>
+</span><span id="line-36"></span><span id="local-6989586621679129016"><span class="annot"><a href="Network.QMux.Session.Flow.html#updateFlowRx"><span class="hs-identifier hs-type">updateFlowRx</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129016"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679129016"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Maybe</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">)</span></span><span>
+</span><span id="line-37"></span><span id="updateFlowRx"><span class="annot"><span class="annottext">updateFlowRx :: forall c. HasSession c =&gt; c -&gt; Int64 -&gt; IO (Maybe Int64)
+</span><a href="Network.QMux.Session.Flow.html#updateFlowRx"><span class="hs-identifier hs-var hs-var">updateFlowRx</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Session"><span class="hs-identifier hs-type">Session</span></a></span><span class="hs-special">{</span><span id="local-6989586621679129197"><span id="local-6989586621679129198"><span id="local-6989586621679129199"><span id="local-6989586621679129200"><span id="local-6989586621679129201"><span id="local-6989586621679129202"><span id="local-6989586621679129203"><span id="local-6989586621679129204"><span id="local-6989586621679129205"><span id="local-6989586621679129206"><span id="local-6989586621679129207"><span id="local-6989586621679129208"><span id="local-6989586621679129209"><span id="local-6989586621679129210"><span id="local-6989586621679129211"><span id="local-6989586621679129212"><span id="local-6989586621679129213"><span id="local-6989586621679129214"><span id="local-6989586621679129215"><span id="local-6989586621679129216"><span id="local-6989586621679129217"><span class="annot"><span class="annottext">TVar Int
+TVar (Maybe SomeException)
+TVar TxFlow
+TVar (Int64Map Departed)
+TVar StreamTable
+TVar Concurrency
+IORef RxFlow
+IORef Limits
+IORef OpenedStreams
+IORef Concurrency
+SendStreamQ
+InputQ
+DatagramQ
+Role
+StreamHooks
+Limits
+Transport
+sessionEndCause :: Session -&gt; TVar (Maybe SomeException)
+sessionEnd :: Session -&gt; TVar (Maybe SomeException)
+peerLimitsReset :: Session -&gt; TVar Int
+flowRx :: Session -&gt; IORef RxFlow
+flowTx :: Session -&gt; TVar TxFlow
+peerUniOpened :: Session -&gt; IORef OpenedStreams
+peerOpened :: Session -&gt; IORef OpenedStreams
+peerUniStreamId :: Session -&gt; IORef Concurrency
+peerStreamId :: Session -&gt; IORef Concurrency
+myUniStreamId :: Session -&gt; TVar Concurrency
+myStreamId :: Session -&gt; TVar Concurrency
+departedStreams :: Session -&gt; TVar (Int64Map Departed)
+streamTable :: Session -&gt; TVar StreamTable
+recvDatagramQ :: Session -&gt; DatagramQ
+sendStreamQ :: Session -&gt; SendStreamQ
+inputQ :: Session -&gt; InputQ
+peerLimits :: Session -&gt; IORef Limits
+sessionMyLimits :: Session -&gt; Limits
+sessionHooks :: Session -&gt; StreamHooks
+sessionTransport :: Session -&gt; Transport
+sessionRole :: Session -&gt; Role
+sessionRole :: Role
+sessionTransport :: Transport
+sessionHooks :: StreamHooks
+sessionMyLimits :: Limits
+peerLimits :: IORef Limits
+inputQ :: InputQ
+sendStreamQ :: SendStreamQ
+recvDatagramQ :: DatagramQ
+streamTable :: TVar StreamTable
+departedStreams :: TVar (Int64Map Departed)
+myStreamId :: TVar Concurrency
+myUniStreamId :: TVar Concurrency
+peerStreamId :: IORef Concurrency
+peerUniStreamId :: IORef Concurrency
+peerOpened :: IORef OpenedStreams
+peerUniOpened :: IORef OpenedStreams
+flowTx :: TVar TxFlow
+flowRx :: IORef RxFlow
+peerLimitsReset :: TVar Int
+sessionEnd :: TVar (Maybe SomeException)
+sessionEndCause :: TVar (Maybe SomeException)
+</span><a href="Network.QMux.Session.Types.html#sessionEndCause"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span class="hs-special">)</span><span> </span><span id="local-6989586621679129218"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679129218"><span class="hs-identifier hs-var">consumed</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-38"></span><span>    </span><span class="annot"><span class="annottext">IORef RxFlow
+-&gt; (RxFlow -&gt; (RxFlow, Maybe Int64)) -&gt; IO (Maybe Int64)
+forall a b. IORef a -&gt; (a -&gt; (a, b)) -&gt; IO b
+</span><span class="hs-identifier hs-var">atomicModifyIORef'</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow
+</span><a href="#local-6989586621679129214"><span class="hs-identifier hs-var">flowRx</span></a></span><span> </span><span class="annot"><span class="annottext">((RxFlow -&gt; (RxFlow, Maybe Int64)) -&gt; IO (Maybe Int64))
+-&gt; (RxFlow -&gt; (RxFlow, Maybe Int64)) -&gt; IO (Maybe Int64)
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; FlowControlType -&gt; RxFlow -&gt; (RxFlow, Maybe Int64)
+</span><span class="hs-identifier hs-var">maybeOpenRxWindow</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679129218"><span class="hs-identifier hs-var">consumed</span></a></span><span> </span><span class="annot"><span class="annottext">FlowControlType
+</span><span class="hs-identifier hs-var">FCTMaxData</span></span><span>
+</span><span id="line-39"></span><span>
+</span><span id="line-40"></span><span id="local-6989586621679129021"><span class="annot"><a href="Network.QMux.Session.Flow.html#checkRxMaxData"><span class="hs-identifier hs-type">checkRxMaxData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129021"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679129021"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span></span><span>
+</span><span id="line-41"></span><span id="checkRxMaxData"><span class="annot"><span class="annottext">checkRxMaxData :: forall c. HasSession c =&gt; c -&gt; Int64 -&gt; IO Bool
+</span><a href="Network.QMux.Session.Flow.html#checkRxMaxData"><span class="hs-identifier hs-var hs-var">checkRxMaxData</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Session"><span class="hs-identifier hs-type">Session</span></a></span><span class="hs-special">{</span><span id="local-6989586621679129225"><span id="local-6989586621679129226"><span id="local-6989586621679129227"><span id="local-6989586621679129228"><span id="local-6989586621679129229"><span id="local-6989586621679129230"><span id="local-6989586621679129231"><span id="local-6989586621679129232"><span id="local-6989586621679129233"><span id="local-6989586621679129234"><span id="local-6989586621679129235"><span id="local-6989586621679129236"><span id="local-6989586621679129237"><span id="local-6989586621679129238"><span id="local-6989586621679129239"><span id="local-6989586621679129240"><span id="local-6989586621679129241"><span id="local-6989586621679129242"><span id="local-6989586621679129243"><span id="local-6989586621679129244"><span id="local-6989586621679129245"><span class="annot"><span class="annottext">TVar Int
+TVar (Maybe SomeException)
+TVar TxFlow
+TVar (Int64Map Departed)
+TVar StreamTable
+TVar Concurrency
+IORef RxFlow
+IORef Limits
+IORef OpenedStreams
+IORef Concurrency
+SendStreamQ
+InputQ
+DatagramQ
+Role
+StreamHooks
+Limits
+Transport
+sessionEndCause :: Session -&gt; TVar (Maybe SomeException)
+sessionEnd :: Session -&gt; TVar (Maybe SomeException)
+peerLimitsReset :: Session -&gt; TVar Int
+flowRx :: Session -&gt; IORef RxFlow
+flowTx :: Session -&gt; TVar TxFlow
+peerUniOpened :: Session -&gt; IORef OpenedStreams
+peerOpened :: Session -&gt; IORef OpenedStreams
+peerUniStreamId :: Session -&gt; IORef Concurrency
+peerStreamId :: Session -&gt; IORef Concurrency
+myUniStreamId :: Session -&gt; TVar Concurrency
+myStreamId :: Session -&gt; TVar Concurrency
+departedStreams :: Session -&gt; TVar (Int64Map Departed)
+streamTable :: Session -&gt; TVar StreamTable
+recvDatagramQ :: Session -&gt; DatagramQ
+sendStreamQ :: Session -&gt; SendStreamQ
+inputQ :: Session -&gt; InputQ
+peerLimits :: Session -&gt; IORef Limits
+sessionMyLimits :: Session -&gt; Limits
+sessionHooks :: Session -&gt; StreamHooks
+sessionTransport :: Session -&gt; Transport
+sessionRole :: Session -&gt; Role
+sessionRole :: Role
+sessionTransport :: Transport
+sessionHooks :: StreamHooks
+sessionMyLimits :: Limits
+peerLimits :: IORef Limits
+inputQ :: InputQ
+sendStreamQ :: SendStreamQ
+recvDatagramQ :: DatagramQ
+streamTable :: TVar StreamTable
+departedStreams :: TVar (Int64Map Departed)
+myStreamId :: TVar Concurrency
+myUniStreamId :: TVar Concurrency
+peerStreamId :: IORef Concurrency
+peerUniStreamId :: IORef Concurrency
+peerOpened :: IORef OpenedStreams
+peerUniOpened :: IORef OpenedStreams
+flowTx :: TVar TxFlow
+flowRx :: IORef RxFlow
+peerLimitsReset :: TVar Int
+sessionEnd :: TVar (Maybe SomeException)
+sessionEndCause :: TVar (Maybe SomeException)
+</span><a href="Network.QMux.Session.Types.html#sessionEndCause"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span class="hs-special">)</span><span> </span><span id="local-6989586621679129246"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679129246"><span class="hs-identifier hs-var">len</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-42"></span><span>    </span><span class="annot"><span class="annottext">IORef RxFlow -&gt; (RxFlow -&gt; (RxFlow, Bool)) -&gt; IO Bool
+forall a b. IORef a -&gt; (a -&gt; (a, b)) -&gt; IO b
+</span><span class="hs-identifier hs-var">atomicModifyIORef'</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow
+</span><a href="#local-6989586621679129242"><span class="hs-identifier hs-var">flowRx</span></a></span><span> </span><span class="annot"><span class="annottext">((RxFlow -&gt; (RxFlow, Bool)) -&gt; IO Bool)
+-&gt; (RxFlow -&gt; (RxFlow, Bool)) -&gt; IO Bool
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; RxFlow -&gt; (RxFlow, Bool)
+</span><span class="hs-identifier hs-var">checkRxLimit</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679129246"><span class="hs-identifier hs-var">len</span></a></span><span>
+</span><span id="line-43"></span></pre></body></html>

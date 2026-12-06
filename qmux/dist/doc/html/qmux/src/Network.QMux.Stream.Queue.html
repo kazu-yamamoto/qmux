@@ -1,0 +1,236 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" type="text/css" href="style.css" /><script type="text/javascript" src="highlight.js"></script></head><body><pre><span class="hs-pragma">{-# LANGUAGE RecordWildCards #-}</span><span>
+</span><span id="line-2"></span><span>
+</span><span id="line-3"></span><span class="hs-keyword">module</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Queue.html"><span class="hs-identifier">Network.QMux.Stream.Queue</span></a></span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-4"></span><span>
+</span><span id="line-5"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Control.Concurrent.STM</span></span><span>
+</span><span id="line-6"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Control.Monad</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">unless</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="hs-identifier">void</span></span><span class="hs-special">)</span><span>
+</span><span id="line-7"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Data.ByteString</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">ByteString</span></span><span class="hs-special">)</span><span>
+</span><span id="line-8"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Data.Maybe</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">isJust</span></span><span class="hs-special">)</span><span>
+</span><span id="line-9"></span><span>
+</span><span id="line-10"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html"><span class="hs-identifier">Network.QMux.Session.Types</span></a></span><span> </span><span class="hs-special">(</span><span>
+</span><span id="line-11"></span><span>    </span><span class="annot"><a href="Network.QMux.Session.Types.html#connectionEndedSTM"><span class="hs-identifier">connectionEndedSTM</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-12"></span><span>    </span><span class="annot"><a href="Network.QMux.Session.Types.html#waitFinishedSTM"><span class="hs-identifier">waitFinishedSTM</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-13"></span><span> </span><span class="hs-special">)</span><span>
+</span><span id="line-14"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html"><span class="hs-identifier">Network.QMux.Stream.Types</span></a></span><span>
+</span><span id="line-15"></span><span>
+</span><span id="line-16"></span><span class="annot"><a href="Network.QMux.Stream.Queue.html#putRecvStreamQ"><span class="hs-identifier hs-type">putRecvStreamQ</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-17"></span><span id="putRecvStreamQ"><span class="annot"><span class="annottext">putRecvStreamQ :: Stream -&gt; ByteString -&gt; IO ()
+</span><a href="Network.QMux.Stream.Queue.html#putRecvStreamQ"><span class="hs-identifier hs-var hs-var">putRecvStreamQ</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126378"><span id="local-6989586621679126379"><span id="local-6989586621679126380"><span id="local-6989586621679126381"><span id="local-6989586621679126382"><span id="local-6989586621679126383"><span id="local-6989586621679126384"><span id="local-6989586621679126385"><span id="local-6989586621679126386"><span id="local-6989586621679126387"><span id="local-6989586621679126388"><span id="local-6989586621679126389"><span id="local-6989586621679126390"><span class="annot"><span class="annottext">StreamId
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamId :: StreamId
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; StreamId
+</span><a href="#local-6989586621679126378"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; (ByteString -&gt; STM ()) -&gt; ByteString -&gt; IO ()
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="annot"><span class="annottext">TQueue ByteString -&gt; ByteString -&gt; STM ()
+forall a. TQueue a -&gt; a -&gt; STM ()
+</span><span class="hs-identifier hs-var">writeTQueue</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">RecvStreamQ -&gt; TQueue ByteString
+</span><a href="Network.QMux.Stream.Types.html#recvStreamQ"><span class="hs-identifier hs-var">recvStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">RecvStreamQ
+</span><a href="#local-6989586621679126384"><span class="hs-identifier hs-var">streamRecvQ</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-18"></span><span>
+</span><span id="line-19"></span><span class="annot"><a href="Network.QMux.Stream.Queue.html#takeRecvStreamQ"><span class="hs-identifier hs-type">takeRecvStreamQ</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span>
+</span><span id="line-20"></span><span id="takeRecvStreamQ"><span class="annot"><span class="annottext">takeRecvStreamQ :: Stream -&gt; IO ByteString
+</span><a href="Network.QMux.Stream.Queue.html#takeRecvStreamQ"><span class="hs-identifier hs-var hs-var">takeRecvStreamQ</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126409"><span id="local-6989586621679126410"><span id="local-6989586621679126411"><span id="local-6989586621679126412"><span id="local-6989586621679126413"><span id="local-6989586621679126414"><span id="local-6989586621679126415"><span id="local-6989586621679126416"><span id="local-6989586621679126417"><span id="local-6989586621679126418"><span id="local-6989586621679126419"><span id="local-6989586621679126420"><span id="local-6989586621679126421"><span class="annot"><span class="annottext">StreamId
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; StreamId
+streamId :: StreamId
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-21"></span><span>    </span><span class="annot"><span class="annottext">STM ByteString -&gt; IO ByteString
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM ByteString -&gt; IO ByteString)
+-&gt; STM ByteString -&gt; IO ByteString
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span>
+</span><span id="line-22"></span><span>        </span><span class="annot"><span class="annottext">TQueue ByteString -&gt; STM ByteString
+forall a. TQueue a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTQueue</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">RecvStreamQ -&gt; TQueue ByteString
+</span><a href="Network.QMux.Stream.Types.html#recvStreamQ"><span class="hs-identifier hs-var">recvStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">RecvStreamQ
+</span><a href="#local-6989586621679126415"><span class="hs-identifier hs-var">streamRecvQ</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">STM ByteString -&gt; STM ByteString -&gt; STM ByteString
+forall a. STM a -&gt; STM a -&gt; STM a
+</span><span class="hs-operator hs-var">`orElse`</span></span><span> </span><span class="annot"><span class="annottext">Session -&gt; STM ByteString
+forall c a. HasSession c =&gt; c -&gt; STM a
+</span><a href="Network.QMux.Session.Types.html#waitFinishedSTM"><span class="hs-identifier hs-var">waitFinishedSTM</span></a></span><span> </span><span class="annot"><span class="annottext">Session
+</span><a href="#local-6989586621679126410"><span class="hs-identifier hs-var">streamSession</span></a></span><span>
+</span><span id="line-23"></span><span>
+</span><span id="line-24"></span><span class="hs-comment">-- | Waiting until 'Network.QUIC.recvStream' would not block: something</span><span>
+</span><span id="line-25"></span><span class="hs-comment">--   is pending from a read before, the end of the stream has been read,</span><span>
+</span><span id="line-26"></span><span class="hs-comment">--   something is in the queue (data, a FIN or a reset), or the connection</span><span>
+</span><span id="line-27"></span><span class="hs-comment">--   has ended.</span><span>
+</span><span id="line-28"></span><span class="hs-comment">--</span><span>
+</span><span id="line-29"></span><span class="hs-comment">--   @since 0.3.25</span><span>
+</span><span id="line-30"></span><span class="annot"><a href="Network.QMux.Stream.Queue.html#waitReadableSTM"><span class="hs-identifier hs-type">waitReadableSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-31"></span><span id="waitReadableSTM"><span class="annot"><span class="annottext">waitReadableSTM :: Stream -&gt; STM ()
+</span><a href="Network.QMux.Stream.Queue.html#waitReadableSTM"><span class="hs-identifier hs-var hs-var">waitReadableSTM</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126425"><span id="local-6989586621679126426"><span id="local-6989586621679126427"><span id="local-6989586621679126428"><span id="local-6989586621679126429"><span id="local-6989586621679126430"><span id="local-6989586621679126431"><span id="local-6989586621679126432"><span id="local-6989586621679126433"><span id="local-6989586621679126434"><span id="local-6989586621679126435"><span id="local-6989586621679126436"><span id="local-6989586621679126437"><span class="annot"><span class="annottext">StreamId
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; StreamId
+streamId :: StreamId
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-32"></span><span>    </span><span id="local-6989586621679126438"><span class="annot"><a href="#local-6989586621679126438"><span class="hs-identifier hs-var">eos</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">TVar Bool -&gt; STM Bool
+forall a. TVar a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTVar</span></span><span> </span><span class="annot"><span class="annottext">(TVar Bool -&gt; STM Bool) -&gt; TVar Bool -&gt; STM Bool
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">RecvStreamQ -&gt; TVar Bool
+</span><a href="Network.QMux.Stream.Types.html#endOfStream"><span class="hs-identifier hs-var">endOfStream</span></a></span><span> </span><span class="annot"><span class="annottext">RecvStreamQ
+</span><a href="#local-6989586621679126431"><span class="hs-identifier hs-var">streamRecvQ</span></a></span><span>
+</span><span id="line-33"></span><span>    </span><span id="local-6989586621679126441"><span class="annot"><a href="#local-6989586621679126441"><span class="hs-identifier hs-var">pending</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="hs-identifier hs-type">readTVar</span></span><span> </span><span class="annot"><span class="hs-operator hs-type">$</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#pendingData"><span class="hs-identifier hs-var">pendingData</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679126431"><span class="hs-identifier hs-type">streamRecvQ</span></a></span><span>
+</span><span id="line-34"></span><span>    </span><span class="annot"><span class="hs-identifier hs-type">unless</span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="#local-6989586621679126438"><span class="hs-identifier hs-type">eos</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">||</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">isJust</span></span><span> </span><span class="annot"><a href="#local-6989586621679126441"><span class="hs-identifier hs-type">pending</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="hs-operator hs-type">$</span></span><span>
+</span><span id="line-35"></span><span>        </span><span class="annot"><span class="hs-identifier hs-type">void</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">peekTQueue</span></span><span> </span><span class="annot"><span class="hs-operator hs-type">$</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#recvStreamQ"><span class="hs-identifier hs-var">recvStreamQ</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679126431"><span class="hs-identifier hs-type">streamRecvQ</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-36"></span><span>            </span><span class="annot"><span class="hs-operator hs-type">`orElse`</span></span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#connectionEndedSTM"><span class="hs-identifier hs-type">connectionEndedSTM</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679126426"><span class="hs-identifier hs-type">streamSession</span></a></span><span>
+</span><span id="line-37"></span><span>
+</span><span id="line-38"></span><span class="annot"><a href="Network.QMux.Stream.Queue.html#tryTakeRecvStreamQ"><span class="hs-identifier hs-type">tryTakeRecvStreamQ</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Maybe</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span class="hs-special">)</span><span>
+</span><span id="line-39"></span><span id="tryTakeRecvStreamQ"><span class="annot"><span class="annottext">tryTakeRecvStreamQ :: Stream -&gt; IO (Maybe ByteString)
+</span><a href="Network.QMux.Stream.Queue.html#tryTakeRecvStreamQ"><span class="hs-identifier hs-var hs-var">tryTakeRecvStreamQ</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126446"><span id="local-6989586621679126447"><span id="local-6989586621679126448"><span id="local-6989586621679126449"><span id="local-6989586621679126450"><span id="local-6989586621679126451"><span id="local-6989586621679126452"><span id="local-6989586621679126453"><span id="local-6989586621679126454"><span id="local-6989586621679126455"><span id="local-6989586621679126456"><span id="local-6989586621679126457"><span id="local-6989586621679126458"><span class="annot"><span class="annottext">StreamId
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; StreamId
+streamId :: StreamId
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM (Maybe ByteString) -&gt; IO (Maybe ByteString)
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM (Maybe ByteString) -&gt; IO (Maybe ByteString))
+-&gt; STM (Maybe ByteString) -&gt; IO (Maybe ByteString)
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TQueue ByteString -&gt; STM (Maybe ByteString)
+forall a. TQueue a -&gt; STM (Maybe a)
+</span><span class="hs-identifier hs-var">tryReadTQueue</span></span><span> </span><span class="annot"><span class="annottext">(TQueue ByteString -&gt; STM (Maybe ByteString))
+-&gt; TQueue ByteString -&gt; STM (Maybe ByteString)
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">RecvStreamQ -&gt; TQueue ByteString
+</span><a href="Network.QMux.Stream.Types.html#recvStreamQ"><span class="hs-identifier hs-var">recvStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">RecvStreamQ
+</span><a href="#local-6989586621679126452"><span class="hs-identifier hs-var">streamRecvQ</span></a></span><span>
+</span><span id="line-40"></span></pre></body></html>

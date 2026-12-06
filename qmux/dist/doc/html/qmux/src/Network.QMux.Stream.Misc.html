@@ -1,0 +1,1607 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" type="text/css" href="style.css" /><script type="text/javascript" src="highlight.js"></script></head><body><pre><span class="hs-pragma">{-# LANGUAGE OverloadedStrings #-}</span><span>
+</span><span id="line-2"></span><span class="hs-pragma">{-# LANGUAGE RecordWildCards #-}</span><span>
+</span><span id="line-3"></span><span>
+</span><span id="line-4"></span><span class="hs-keyword">module</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Misc.html"><span class="hs-identifier">Network.QMux.Stream.Misc</span></a></span><span> </span><span class="hs-special">(</span><span>
+</span><span id="line-5"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#resetTxStream"><span class="hs-identifier">resetTxStream</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-6"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#isTxStreamReset"><span class="hs-identifier">isTxStreamReset</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-7"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#isTxStreamResetSTM"><span class="hs-identifier">isTxStreamResetSTM</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-8"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getTxStreamOffset"><span class="hs-identifier">getTxStreamOffset</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-9"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#isTxStreamClosed"><span class="hs-identifier">isTxStreamClosed</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-10"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setTxStreamClosed"><span class="hs-identifier">setTxStreamClosed</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-11"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxStreamOffset"><span class="hs-identifier">getRxStreamOffset</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-12"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#isRxStreamClosed"><span class="hs-identifier">isRxStreamClosed</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-13"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setRxStreamClosed"><span class="hs-identifier">setRxStreamClosed</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-14"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#resetReceived"><span class="hs-identifier">resetReceived</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-15"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setResetReceived"><span class="hs-identifier">setResetReceived</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-16"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#markReleased"><span class="hs-identifier">markReleased</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-17"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#FinalSizeProblem"><span class="hs-identifier">FinalSizeProblem</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-glyph">..</span><span class="hs-special">)</span><span class="hs-special">,</span><span>
+</span><span id="line-18"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxBounds"><span class="hs-identifier">getRxBounds</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-19"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#noteRxFrame"><span class="hs-identifier">noteRxFrame</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-20"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#noteRxFrameSTM"><span class="hs-identifier">noteRxFrameSTM</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-21"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#noteRxFinalSize"><span class="hs-identifier">noteRxFinalSize</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-22"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxBoundsSTM"><span class="hs-identifier">getRxBoundsSTM</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-23"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#addRxCredited"><span class="hs-identifier">addRxCredited</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-24"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#addRxCreditedSTM"><span class="hs-identifier">addRxCreditedSTM</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-25"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#takeRxOwedSTM"><span class="hs-identifier">takeRxOwedSTM</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-26"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxConsumed"><span class="hs-identifier">getRxConsumed</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-27"></span><span>    </span><span class="hs-comment">--</span><span>
+</span><span id="line-28"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#readStreamFlowTx"><span class="hs-identifier">readStreamFlowTx</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-29"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#addTxStreamData"><span class="hs-identifier">addTxStreamData</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-30"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setTxMaxStreamData"><span class="hs-identifier">setTxMaxStreamData</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-31"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#resetTxMaxStreamData"><span class="hs-identifier">resetTxMaxStreamData</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-32"></span><span>    </span><span class="hs-comment">--</span><span>
+</span><span id="line-33"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxMaxStreamData"><span class="hs-identifier">getRxMaxStreamData</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-34"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#addRxStreamData"><span class="hs-identifier">addRxStreamData</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-35"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#updateStreamFlowRx"><span class="hs-identifier">updateStreamFlowRx</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-36"></span><span class="hs-special">)</span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-37"></span><span>
+</span><span id="line-38"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Control.Concurrent.STM</span></span><span>
+</span><span id="line-39"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Network.Control</span></span><span>
+</span><span id="line-40"></span><span>
+</span><span id="line-41"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Imports.html"><span class="hs-identifier">Network.QMux.Imports</span></a></span><span>
+</span><span id="line-42"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Queue.html"><span class="hs-identifier">Network.QMux.Stream.Queue</span></a></span><span>
+</span><span id="line-43"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html"><span class="hs-identifier">Network.QMux.Stream.Types</span></a></span><span>
+</span><span id="line-44"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Types.html"><span class="hs-identifier">Network.QMux.Types</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Error.html#ApplicationProtocolError"><span class="hs-identifier">ApplicationProtocolError</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#Offset"><span class="hs-identifier">Offset</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#TxReset"><span class="hs-identifier">TxReset</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-glyph">..</span><span class="hs-special">)</span><span class="hs-special">)</span><span>
+</span><span id="line-45"></span><span>
+</span><span id="line-46"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-47"></span><span>
+</span><span id="line-48"></span><span class="hs-comment">-- | Reset the sending part and return its final size: every octet handed</span><span>
+</span><span id="line-49"></span><span class="hs-comment">--   to the sender, sent or still queued.  The sender drops what is queued,</span><span>
+</span><span id="line-50"></span><span class="hs-comment">--   so nothing goes out past it.</span><span>
+</span><span id="line-51"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#resetTxStream"><span class="hs-identifier hs-type">resetTxStream</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#Offset"><span class="hs-identifier hs-type">Offset</span></a></span><span>
+</span><span id="line-52"></span><span id="resetTxStream"><span class="annot"><span class="annottext">resetTxStream :: Stream -&gt; IO Int64
+</span><a href="Network.QMux.Stream.Misc.html#resetTxStream"><span class="hs-identifier hs-var hs-var">resetTxStream</span></a></span></span><span> </span><span id="local-6989586621679126575"><span class="annot"><span class="annottext">s :: Stream
+</span><a href="#local-6989586621679126575"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-glyph">@</span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126577"><span id="local-6989586621679126578"><span id="local-6989586621679126579"><span id="local-6989586621679126580"><span id="local-6989586621679126581"><span id="local-6989586621679126582"><span id="local-6989586621679126583"><span id="local-6989586621679126584"><span id="local-6989586621679126585"><span id="local-6989586621679126586"><span id="local-6989586621679126587"><span id="local-6989586621679126588"><span id="local-6989586621679126589"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+</span><a href="#local-6989586621679126577"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-53"></span><span>    </span><span class="hs-comment">-- In one transaction with the read: 'queueTx' counts nothing for a</span><span>
+</span><span id="line-54"></span><span>    </span><span class="hs-comment">-- reset stream, so the final size is all the connection counted for it.</span><span>
+</span><span id="line-55"></span><span>    </span><span id="local-6989586621679126603"><span class="annot"><a href="#local-6989586621679126603"><span class="hs-identifier hs-var">final</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">STM Int64 -&gt; IO Int64
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM Int64 -&gt; IO Int64) -&gt; STM Int64 -&gt; IO Int64
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-56"></span><span>        </span><span class="annot"><span class="annottext">TVar TxReset -&gt; TxReset -&gt; STM ()
+forall a. TVar a -&gt; a -&gt; STM ()
+</span><span class="hs-identifier hs-var">writeTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar TxReset
+</span><a href="#local-6989586621679126586"><span class="hs-identifier hs-var">streamResetTx</span></a></span><span> </span><span class="annot"><span class="annottext">TxReset
+</span><a href="Network.QMux.Types.Frame.html#ResetSent"><span class="hs-identifier hs-var">ResetSent</span></a></span><span>
+</span><span id="line-57"></span><span>        </span><span class="annot"><span class="annottext">TxFlow -&gt; Int64
+</span><span class="hs-identifier hs-var">txfSent</span></span><span> </span><span class="annot"><span class="annottext">(TxFlow -&gt; Int64) -&gt; STM TxFlow -&gt; STM Int64
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; STM TxFlow
+forall a. TVar a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679126579"><span class="hs-identifier hs-var">streamFlowTx</span></a></span><span>
+</span><span id="line-58"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setTxStreamClosed"><span class="hs-identifier hs-type">setTxStreamClosed</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679126575"><span class="hs-identifier hs-type">s</span></a></span><span>
+</span><span id="line-59"></span><span>    </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><a href="#local-6989586621679126603"><span class="hs-identifier hs-type">final</span></a></span><span>
+</span><span id="line-60"></span><span>
+</span><span id="line-61"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#isTxStreamReset"><span class="hs-identifier hs-type">isTxStreamReset</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
+</span><span id="line-62"></span><span id="isTxStreamReset"><span class="annot"><span class="annottext">isTxStreamReset :: Stream -&gt; IO Bool
+</span><a href="Network.QMux.Stream.Misc.html#isTxStreamReset"><span class="hs-identifier hs-var hs-var">isTxStreamReset</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126610"><span id="local-6989586621679126611"><span id="local-6989586621679126612"><span id="local-6989586621679126613"><span id="local-6989586621679126614"><span id="local-6989586621679126615"><span id="local-6989586621679126616"><span id="local-6989586621679126617"><span id="local-6989586621679126618"><span id="local-6989586621679126619"><span id="local-6989586621679126620"><span id="local-6989586621679126621"><span id="local-6989586621679126622"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">TxReset -&gt; TxReset -&gt; Bool
+forall a. Eq a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">TxReset
+</span><a href="Network.QMux.Types.Frame.html#ResetSent"><span class="hs-identifier hs-var">ResetSent</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">(TxReset -&gt; Bool) -&gt; IO TxReset -&gt; IO Bool
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">TVar TxReset -&gt; IO TxReset
+forall a. TVar a -&gt; IO a
+</span><span class="hs-identifier hs-var">readTVarIO</span></span><span> </span><span class="annot"><span class="annottext">TVar TxReset
+</span><a href="#local-6989586621679126619"><span class="hs-identifier hs-var">streamResetTx</span></a></span><span>
+</span><span id="line-63"></span><span>
+</span><span id="line-64"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#isTxStreamResetSTM"><span class="hs-identifier hs-type">isTxStreamResetSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
+</span><span id="line-65"></span><span id="isTxStreamResetSTM"><span class="annot"><span class="annottext">isTxStreamResetSTM :: Stream -&gt; STM Bool
+</span><a href="Network.QMux.Stream.Misc.html#isTxStreamResetSTM"><span class="hs-identifier hs-var hs-var">isTxStreamResetSTM</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126624"><span id="local-6989586621679126625"><span id="local-6989586621679126626"><span id="local-6989586621679126627"><span id="local-6989586621679126628"><span id="local-6989586621679126629"><span id="local-6989586621679126630"><span id="local-6989586621679126631"><span id="local-6989586621679126632"><span id="local-6989586621679126633"><span id="local-6989586621679126634"><span id="local-6989586621679126635"><span id="local-6989586621679126636"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">TxReset -&gt; TxReset -&gt; Bool
+forall a. Eq a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">TxReset
+</span><a href="Network.QMux.Types.Frame.html#ResetSent"><span class="hs-identifier hs-var">ResetSent</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">(TxReset -&gt; Bool) -&gt; STM TxReset -&gt; STM Bool
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">TVar TxReset -&gt; STM TxReset
+forall a. TVar a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar TxReset
+</span><a href="#local-6989586621679126633"><span class="hs-identifier hs-var">streamResetTx</span></a></span><span>
+</span><span id="line-66"></span><span>
+</span><span id="line-67"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getTxStreamOffset"><span class="hs-identifier hs-type">getTxStreamOffset</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#Offset"><span class="hs-identifier hs-type">Offset</span></a></span><span>
+</span><span id="line-68"></span><span id="getTxStreamOffset"><span class="annot"><span class="annottext">getTxStreamOffset :: Stream -&gt; Int -&gt; IO Int64
+</span><a href="Network.QMux.Stream.Misc.html#getTxStreamOffset"><span class="hs-identifier hs-var hs-var">getTxStreamOffset</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126637"><span id="local-6989586621679126638"><span id="local-6989586621679126639"><span id="local-6989586621679126640"><span id="local-6989586621679126641"><span id="local-6989586621679126642"><span id="local-6989586621679126643"><span id="local-6989586621679126644"><span id="local-6989586621679126645"><span id="local-6989586621679126646"><span id="local-6989586621679126647"><span id="local-6989586621679126648"><span id="local-6989586621679126649"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126650"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679126650"><span class="hs-identifier hs-var">len</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IORef StreamState
+-&gt; (StreamState -&gt; (StreamState, Int64)) -&gt; IO Int64
+forall a b. IORef a -&gt; (a -&gt; (a, b)) -&gt; IO b
+</span><span class="hs-identifier hs-var">atomicModifyIORef'</span></span><span> </span><span class="annot"><span class="annottext">IORef StreamState
+</span><a href="#local-6989586621679126641"><span class="hs-identifier hs-var">streamStateTx</span></a></span><span> </span><span class="annot"><span class="annottext">StreamState -&gt; (StreamState, Int64)
+</span><a href="#local-6989586621679126652"><span class="hs-identifier hs-var">get</span></a></span><span>
+</span><span id="line-69"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-70"></span><span>    </span><span id="local-6989586621679126652"><span class="annot"><span class="annottext">get :: StreamState -&gt; (StreamState, Int64)
+</span><a href="#local-6989586621679126652"><span class="hs-identifier hs-var hs-var">get</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-type">StreamState</span></a></span><span> </span><span id="local-6989586621679126657"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126657"><span class="hs-identifier hs-var">off</span></a></span></span><span> </span><span id="local-6989586621679126658"><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126658"><span class="hs-identifier hs-var">fin</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Bool -&gt; StreamState
+</span><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-var">StreamState</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126657"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int64
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679126650"><span class="hs-identifier hs-var">len</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126658"><span class="hs-identifier hs-var">fin</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126657"><span class="hs-identifier hs-var">off</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-71"></span><span>
+</span><span id="line-72"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#isTxStreamClosed"><span class="hs-identifier hs-type">isTxStreamClosed</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
+</span><span id="line-73"></span><span id="isTxStreamClosed"><span class="annot"><span class="annottext">isTxStreamClosed :: Stream -&gt; IO Bool
+</span><a href="Network.QMux.Stream.Misc.html#isTxStreamClosed"><span class="hs-identifier hs-var hs-var">isTxStreamClosed</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126660"><span id="local-6989586621679126661"><span id="local-6989586621679126662"><span id="local-6989586621679126663"><span id="local-6989586621679126664"><span id="local-6989586621679126665"><span id="local-6989586621679126666"><span id="local-6989586621679126667"><span id="local-6989586621679126668"><span id="local-6989586621679126669"><span id="local-6989586621679126670"><span id="local-6989586621679126671"><span id="local-6989586621679126672"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-74"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-type">StreamState</span></a></span><span> </span><span class="annot"><span class="hs-identifier">_</span></span><span> </span><span id="local-6989586621679126673"><span class="annot"><a href="#local-6989586621679126673"><span class="hs-identifier hs-var">fin</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">IORef StreamState -&gt; IO StreamState
+forall a. IORef a -&gt; IO a
+</span><span class="hs-identifier hs-var">readIORef</span></span><span> </span><span class="annot"><span class="annottext">IORef StreamState
+</span><a href="#local-6989586621679126664"><span class="hs-identifier hs-var">streamStateTx</span></a></span><span>
+</span><span id="line-75"></span><span>    </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><a href="#local-6989586621679126673"><span class="hs-identifier hs-type">fin</span></a></span><span>
+</span><span id="line-76"></span><span>
+</span><span id="line-77"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setTxStreamClosed"><span class="hs-identifier hs-type">setTxStreamClosed</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-78"></span><span id="setTxStreamClosed"><span class="annot"><span class="annottext">setTxStreamClosed :: Stream -&gt; IO ()
+</span><a href="Network.QMux.Stream.Misc.html#setTxStreamClosed"><span class="hs-identifier hs-var hs-var">setTxStreamClosed</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126675"><span id="local-6989586621679126676"><span id="local-6989586621679126677"><span id="local-6989586621679126678"><span id="local-6989586621679126679"><span id="local-6989586621679126680"><span id="local-6989586621679126681"><span id="local-6989586621679126682"><span id="local-6989586621679126683"><span id="local-6989586621679126684"><span id="local-6989586621679126685"><span id="local-6989586621679126686"><span id="local-6989586621679126687"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IORef StreamState -&gt; (StreamState -&gt; StreamState) -&gt; IO ()
+forall a. IORef a -&gt; (a -&gt; a) -&gt; IO ()
+</span><a href="Network.QMux.Imports.html#atomicModifyIORef%27%27"><span class="hs-identifier hs-var">atomicModifyIORef''</span></a></span><span> </span><span class="annot"><span class="annottext">IORef StreamState
+</span><a href="#local-6989586621679126679"><span class="hs-identifier hs-var">streamStateTx</span></a></span><span> </span><span class="annot"><span class="annottext">StreamState -&gt; StreamState
+</span><a href="#local-6989586621679126689"><span class="hs-identifier hs-var">set</span></a></span><span>
+</span><span id="line-79"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-80"></span><span>    </span><span id="local-6989586621679126689"><span class="annot"><span class="annottext">set :: StreamState -&gt; StreamState
+</span><a href="#local-6989586621679126689"><span class="hs-identifier hs-var hs-var">set</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-type">StreamState</span></a></span><span> </span><span id="local-6989586621679126690"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126690"><span class="hs-identifier hs-var">off</span></a></span></span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier">_</span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Bool -&gt; StreamState
+</span><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-var">StreamState</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126690"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">True</span></span><span>
+</span><span id="line-81"></span><span>
+</span><span id="line-82"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-83"></span><span>
+</span><span id="line-84"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxStreamOffset"><span class="hs-identifier hs-type">getRxStreamOffset</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#Offset"><span class="hs-identifier hs-type">Offset</span></a></span><span>
+</span><span id="line-85"></span><span id="getRxStreamOffset"><span class="annot"><span class="annottext">getRxStreamOffset :: Stream -&gt; Int -&gt; IO Int64
+</span><a href="Network.QMux.Stream.Misc.html#getRxStreamOffset"><span class="hs-identifier hs-var hs-var">getRxStreamOffset</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126691"><span id="local-6989586621679126692"><span id="local-6989586621679126693"><span id="local-6989586621679126694"><span id="local-6989586621679126695"><span id="local-6989586621679126696"><span id="local-6989586621679126697"><span id="local-6989586621679126698"><span id="local-6989586621679126699"><span id="local-6989586621679126700"><span id="local-6989586621679126701"><span id="local-6989586621679126702"><span id="local-6989586621679126703"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126704"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679126704"><span class="hs-identifier hs-var">len</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IORef StreamState
+-&gt; (StreamState -&gt; (StreamState, Int64)) -&gt; IO Int64
+forall a b. IORef a -&gt; (a -&gt; (a, b)) -&gt; IO b
+</span><span class="hs-identifier hs-var">atomicModifyIORef'</span></span><span> </span><span class="annot"><span class="annottext">IORef StreamState
+</span><a href="#local-6989586621679126696"><span class="hs-identifier hs-var">streamStateRx</span></a></span><span> </span><span class="annot"><span class="annottext">StreamState -&gt; (StreamState, Int64)
+</span><a href="#local-6989586621679126705"><span class="hs-identifier hs-var">get</span></a></span><span>
+</span><span id="line-86"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-87"></span><span>    </span><span id="local-6989586621679126705"><span class="annot"><span class="annottext">get :: StreamState -&gt; (StreamState, Int64)
+</span><a href="#local-6989586621679126705"><span class="hs-identifier hs-var hs-var">get</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-type">StreamState</span></a></span><span> </span><span id="local-6989586621679126709"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126709"><span class="hs-identifier hs-var">off</span></a></span></span><span> </span><span id="local-6989586621679126710"><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126710"><span class="hs-identifier hs-var">fin</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Bool -&gt; StreamState
+</span><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-var">StreamState</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126709"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int64
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679126704"><span class="hs-identifier hs-var">len</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126710"><span class="hs-identifier hs-var">fin</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126709"><span class="hs-identifier hs-var">off</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-88"></span><span>
+</span><span id="line-89"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#isRxStreamClosed"><span class="hs-identifier hs-type">isRxStreamClosed</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
+</span><span id="line-90"></span><span id="isRxStreamClosed"><span class="annot"><span class="annottext">isRxStreamClosed :: Stream -&gt; IO Bool
+</span><a href="Network.QMux.Stream.Misc.html#isRxStreamClosed"><span class="hs-identifier hs-var hs-var">isRxStreamClosed</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126711"><span id="local-6989586621679126712"><span id="local-6989586621679126713"><span id="local-6989586621679126714"><span id="local-6989586621679126715"><span id="local-6989586621679126716"><span id="local-6989586621679126717"><span id="local-6989586621679126718"><span id="local-6989586621679126719"><span id="local-6989586621679126720"><span id="local-6989586621679126721"><span id="local-6989586621679126722"><span id="local-6989586621679126723"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-91"></span><span>    </span><span class="annot"><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-type">StreamState</span></a></span><span> </span><span class="annot"><span class="hs-identifier">_</span></span><span> </span><span id="local-6989586621679126724"><span class="annot"><a href="#local-6989586621679126724"><span class="hs-identifier hs-var">fin</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">IORef StreamState -&gt; IO StreamState
+forall a. IORef a -&gt; IO a
+</span><span class="hs-identifier hs-var">readIORef</span></span><span> </span><span class="annot"><span class="annottext">IORef StreamState
+</span><a href="#local-6989586621679126716"><span class="hs-identifier hs-var">streamStateRx</span></a></span><span>
+</span><span id="line-92"></span><span>    </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><a href="#local-6989586621679126724"><span class="hs-identifier hs-type">fin</span></a></span><span>
+</span><span id="line-93"></span><span>
+</span><span id="line-94"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setRxStreamClosed"><span class="hs-identifier hs-type">setRxStreamClosed</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-95"></span><span id="setRxStreamClosed"><span class="annot"><span class="annottext">setRxStreamClosed :: Stream -&gt; IO ()
+</span><a href="Network.QMux.Stream.Misc.html#setRxStreamClosed"><span class="hs-identifier hs-var hs-var">setRxStreamClosed</span></a></span></span><span> </span><span id="local-6989586621679126725"><span class="annot"><span class="annottext">strm :: Stream
+</span><a href="#local-6989586621679126725"><span class="hs-identifier hs-var">strm</span></a></span></span><span class="hs-glyph">@</span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126726"><span id="local-6989586621679126727"><span id="local-6989586621679126728"><span id="local-6989586621679126729"><span id="local-6989586621679126730"><span id="local-6989586621679126731"><span id="local-6989586621679126732"><span id="local-6989586621679126733"><span id="local-6989586621679126734"><span id="local-6989586621679126735"><span id="local-6989586621679126736"><span id="local-6989586621679126737"><span id="local-6989586621679126738"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-96"></span><span>    </span><span class="annot"><span class="annottext">IORef StreamState -&gt; (StreamState -&gt; StreamState) -&gt; IO ()
+forall a. IORef a -&gt; (a -&gt; a) -&gt; IO ()
+</span><a href="Network.QMux.Imports.html#atomicModifyIORef%27%27"><span class="hs-identifier hs-var">atomicModifyIORef''</span></a></span><span> </span><span class="annot"><span class="annottext">IORef StreamState
+</span><a href="#local-6989586621679126731"><span class="hs-identifier hs-var">streamStateRx</span></a></span><span> </span><span class="annot"><span class="annottext">StreamState -&gt; StreamState
+</span><a href="#local-6989586621679126739"><span class="hs-identifier hs-var">set</span></a></span><span>
+</span><span id="line-97"></span><span>    </span><span class="hs-comment">-- Sending a pseudo FIN so that recvStream doesn't block.</span><span>
+</span><span id="line-98"></span><span>    </span><span class="hs-comment">-- See https://github.com/kazu-yamamoto/quic/pull/54</span><span>
+</span><span id="line-99"></span><span>    </span><span class="annot"><span class="annottext">Stream -&gt; ByteString -&gt; IO ()
+</span><a href="Network.QMux.Stream.Queue.html#putRecvStreamQ"><span class="hs-identifier hs-var">putRecvStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679126725"><span class="hs-identifier hs-var">strm</span></a></span><span> </span><span class="annot"><span class="annottext">ByteString
+</span><span class="hs-string">&quot;&quot;</span></span><span>
+</span><span id="line-100"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-101"></span><span>    </span><span id="local-6989586621679126739"><span class="annot"><span class="annottext">set :: StreamState -&gt; StreamState
+</span><a href="#local-6989586621679126739"><span class="hs-identifier hs-var hs-var">set</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-type">StreamState</span></a></span><span> </span><span id="local-6989586621679126741"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126741"><span class="hs-identifier hs-var">off</span></a></span></span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier">_</span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Bool -&gt; StreamState
+</span><a href="Network.QMux.Stream.Types.html#StreamState"><span class="hs-identifier hs-var">StreamState</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126741"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">True</span></span><span>
+</span><span id="line-102"></span><span>
+</span><span id="line-103"></span><span class="hs-comment">-- | The error code of the RESET_STREAM the peer sent for this stream, if it</span><span>
+</span><span id="line-104"></span><span class="hs-comment">--   sent one.</span><span>
+</span><span id="line-105"></span><span class="hs-comment">--</span><span>
+</span><span id="line-106"></span><span class="hs-comment">-- After a RESET_STREAM, 'recvStream' returns an empty 'ByteString', just as</span><span>
+</span><span id="line-107"></span><span class="hs-comment">-- it does at the end of the stream.  This tells the two apart: HTTP/3, for</span><span>
+</span><span id="line-108"></span><span class="hs-comment">-- one, has to tell its QPACK encoder about a request whose reset it saw</span><span>
+</span><span id="line-109"></span><span class="hs-comment">-- (RFC 9204, section 4.4.2), and had no way to know that it was reset.</span><span>
+</span><span id="line-110"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#resetReceived"><span class="hs-identifier hs-type">resetReceived</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Maybe</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Error.html#ApplicationProtocolError"><span class="hs-identifier hs-type">ApplicationProtocolError</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-111"></span><span id="resetReceived"><span class="annot"><span class="annottext">resetReceived :: Stream -&gt; IO (Maybe ApplicationProtocolError)
+</span><a href="Network.QMux.Stream.Misc.html#resetReceived"><span class="hs-identifier hs-var hs-var">resetReceived</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126742"><span id="local-6989586621679126743"><span id="local-6989586621679126744"><span id="local-6989586621679126745"><span id="local-6989586621679126746"><span id="local-6989586621679126747"><span id="local-6989586621679126748"><span id="local-6989586621679126749"><span id="local-6989586621679126750"><span id="local-6989586621679126751"><span id="local-6989586621679126752"><span id="local-6989586621679126753"><span id="local-6989586621679126754"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IORef (Maybe ApplicationProtocolError)
+-&gt; IO (Maybe ApplicationProtocolError)
+forall a. IORef a -&gt; IO a
+</span><span class="hs-identifier hs-var">readIORef</span></span><span> </span><span class="annot"><span class="annottext">IORef (Maybe ApplicationProtocolError)
+</span><a href="#local-6989586621679126752"><span class="hs-identifier hs-var">streamResetRx</span></a></span><span>
+</span><span id="line-112"></span><span>
+</span><span id="line-113"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setResetReceived"><span class="hs-identifier hs-type">setResetReceived</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Error.html#ApplicationProtocolError"><span class="hs-identifier hs-type">ApplicationProtocolError</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-114"></span><span id="setResetReceived"><span class="annot"><span class="annottext">setResetReceived :: Stream -&gt; ApplicationProtocolError -&gt; IO ()
+</span><a href="Network.QMux.Stream.Misc.html#setResetReceived"><span class="hs-identifier hs-var hs-var">setResetReceived</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126755"><span id="local-6989586621679126756"><span id="local-6989586621679126757"><span id="local-6989586621679126758"><span id="local-6989586621679126759"><span id="local-6989586621679126760"><span id="local-6989586621679126761"><span id="local-6989586621679126762"><span id="local-6989586621679126763"><span id="local-6989586621679126764"><span id="local-6989586621679126765"><span id="local-6989586621679126766"><span id="local-6989586621679126767"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126768"><span class="annot"><span class="annottext">ApplicationProtocolError
+</span><a href="#local-6989586621679126768"><span class="hs-identifier hs-var">aerr</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IORef (Maybe ApplicationProtocolError)
+-&gt; Maybe ApplicationProtocolError -&gt; IO ()
+forall a. IORef a -&gt; a -&gt; IO ()
+</span><span class="hs-identifier hs-var">writeIORef</span></span><span> </span><span class="annot"><span class="annottext">IORef (Maybe ApplicationProtocolError)
+</span><a href="#local-6989586621679126765"><span class="hs-identifier hs-var">streamResetRx</span></a></span><span> </span><span class="annot"><span class="annottext">(Maybe ApplicationProtocolError -&gt; IO ())
+-&gt; Maybe ApplicationProtocolError -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">ApplicationProtocolError -&gt; Maybe ApplicationProtocolError
+forall a. a -&gt; Maybe a
+</span><span class="hs-identifier hs-var">Just</span></span><span> </span><span class="annot"><span class="annottext">ApplicationProtocolError
+</span><a href="#local-6989586621679126768"><span class="hs-identifier hs-var">aerr</span></a></span><span>
+</span><span id="line-115"></span><span>
+</span><span id="line-116"></span><span class="annot"><span class="hs-comment">-- | Marking the stream as done with; 'True' only the first time.</span></span><span>
+</span><span id="line-117"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#markReleased"><span class="hs-identifier hs-type">markReleased</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
+</span><span id="line-118"></span><span id="markReleased"><span class="annot"><span class="annottext">markReleased :: Stream -&gt; IO Bool
+</span><a href="Network.QMux.Stream.Misc.html#markReleased"><span class="hs-identifier hs-var hs-var">markReleased</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126770"><span id="local-6989586621679126771"><span id="local-6989586621679126772"><span id="local-6989586621679126773"><span id="local-6989586621679126774"><span id="local-6989586621679126775"><span id="local-6989586621679126776"><span id="local-6989586621679126777"><span id="local-6989586621679126778"><span id="local-6989586621679126779"><span id="local-6989586621679126780"><span id="local-6989586621679126781"><span id="local-6989586621679126782"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IORef Bool -&gt; (Bool -&gt; (Bool, Bool)) -&gt; IO Bool
+forall a b. IORef a -&gt; (a -&gt; (a, b)) -&gt; IO b
+</span><span class="hs-identifier hs-var">atomicModifyIORef'</span></span><span> </span><span class="annot"><span class="annottext">IORef Bool
+</span><a href="#local-6989586621679126781"><span class="hs-identifier hs-var">streamReleased</span></a></span><span> </span><span class="annot"><span class="annottext">((Bool -&gt; (Bool, Bool)) -&gt; IO Bool)
+-&gt; (Bool -&gt; (Bool, Bool)) -&gt; IO Bool
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="hs-glyph">\</span><span id="local-6989586621679126783"><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126783"><span class="hs-identifier hs-var">done</span></a></span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">True</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Bool -&gt; Bool
+</span><span class="hs-identifier hs-var">not</span></span><span> </span><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126783"><span class="hs-identifier hs-var">done</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-119"></span><span>
+</span><span id="line-120"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-121"></span><span>
+</span><span id="line-122"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#readStreamFlowTx"><span class="hs-identifier hs-type">readStreamFlowTx</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">TxFlow</span></span><span>
+</span><span id="line-123"></span><span id="readStreamFlowTx"><span class="annot"><span class="annottext">readStreamFlowTx :: Stream -&gt; STM TxFlow
+</span><a href="Network.QMux.Stream.Misc.html#readStreamFlowTx"><span class="hs-identifier hs-var hs-var">readStreamFlowTx</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126785"><span id="local-6989586621679126786"><span id="local-6989586621679126787"><span id="local-6989586621679126788"><span id="local-6989586621679126789"><span id="local-6989586621679126790"><span id="local-6989586621679126791"><span id="local-6989586621679126792"><span id="local-6989586621679126793"><span id="local-6989586621679126794"><span id="local-6989586621679126795"><span id="local-6989586621679126796"><span id="local-6989586621679126797"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; STM TxFlow
+forall a. TVar a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679126787"><span class="hs-identifier hs-var">streamFlowTx</span></a></span><span>
+</span><span id="line-124"></span><span>
+</span><span id="line-125"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-126"></span><span>
+</span><span id="line-127"></span><span class="annot"><span class="hs-comment">-- | Counting what is queued, answering the offset it starts at.</span></span><span>
+</span><span id="line-128"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#addTxStreamData"><span class="hs-identifier hs-type">addTxStreamData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#Offset"><span class="hs-identifier hs-type">Offset</span></a></span><span>
+</span><span id="line-129"></span><span id="addTxStreamData"><span class="annot"><span class="annottext">addTxStreamData :: Stream -&gt; Int -&gt; STM Int64
+</span><a href="Network.QMux.Stream.Misc.html#addTxStreamData"><span class="hs-identifier hs-var hs-var">addTxStreamData</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126798"><span id="local-6989586621679126799"><span id="local-6989586621679126800"><span id="local-6989586621679126801"><span id="local-6989586621679126802"><span id="local-6989586621679126803"><span id="local-6989586621679126804"><span id="local-6989586621679126805"><span id="local-6989586621679126806"><span id="local-6989586621679126807"><span id="local-6989586621679126808"><span id="local-6989586621679126809"><span id="local-6989586621679126810"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126811"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679126811"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; (TxFlow -&gt; (Int64, TxFlow)) -&gt; STM Int64
+forall s a. TVar s -&gt; (s -&gt; (a, s)) -&gt; STM a
+</span><span class="hs-identifier hs-var">stateTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679126800"><span class="hs-identifier hs-var">streamFlowTx</span></a></span><span> </span><span class="annot"><span class="annottext">((TxFlow -&gt; (Int64, TxFlow)) -&gt; STM Int64)
+-&gt; (TxFlow -&gt; (Int64, TxFlow)) -&gt; STM Int64
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="hs-glyph">\</span><span id="local-6989586621679126813"><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126813"><span class="hs-identifier hs-var">flow</span></a></span></span><span> </span><span class="hs-glyph">-&gt;</span><span>
+</span><span id="line-130"></span><span>    </span><span class="hs-special">(</span><span class="annot"><span class="annottext">TxFlow -&gt; Int64
+</span><span class="hs-identifier hs-var">txfSent</span></span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126813"><span class="hs-identifier hs-var">flow</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126813"><span class="hs-identifier hs-var">flow</span></a></span><span class="hs-special">{</span><span class="annot"><span class="hs-identifier hs-var">txfSent</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-var">txfSent</span></span><span> </span><span class="annot"><a href="#local-6989586621679126813"><span class="hs-identifier hs-type">flow</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">+</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">fromIntegral</span></span><span> </span><span class="annot"><a href="#local-6989586621679126811"><span class="hs-identifier hs-type">n</span></a></span><span class="hs-special">}</span><span class="hs-special">)</span><span>
+</span><span id="line-131"></span><span>
+</span><span id="line-132"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#setTxMaxStreamData"><span class="hs-identifier hs-type">setTxMaxStreamData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-133"></span><span id="setTxMaxStreamData"><span class="annot"><span class="annottext">setTxMaxStreamData :: Stream -&gt; Int64 -&gt; IO ()
+</span><a href="Network.QMux.Stream.Misc.html#setTxMaxStreamData"><span class="hs-identifier hs-var hs-var">setTxMaxStreamData</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126814"><span id="local-6989586621679126815"><span id="local-6989586621679126816"><span id="local-6989586621679126817"><span id="local-6989586621679126818"><span id="local-6989586621679126819"><span id="local-6989586621679126820"><span id="local-6989586621679126821"><span id="local-6989586621679126822"><span id="local-6989586621679126823"><span id="local-6989586621679126824"><span id="local-6989586621679126825"><span id="local-6989586621679126826"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126827"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126827"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; STM () -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; (TxFlow -&gt; TxFlow) -&gt; STM ()
+forall a. TVar a -&gt; (a -&gt; a) -&gt; STM ()
+</span><span class="hs-identifier hs-var">modifyTVar'</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679126816"><span class="hs-identifier hs-var">streamFlowTx</span></a></span><span> </span><span class="annot"><span class="annottext">TxFlow -&gt; TxFlow
+</span><a href="#local-6989586621679126829"><span class="hs-identifier hs-var">set</span></a></span><span>
+</span><span id="line-134"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-135"></span><span>    </span><span id="local-6989586621679126829"><span class="annot"><span class="annottext">set :: TxFlow -&gt; TxFlow
+</span><a href="#local-6989586621679126829"><span class="hs-identifier hs-var hs-var">set</span></a></span></span><span> </span><span id="local-6989586621679126832"><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126832"><span class="hs-identifier hs-var">flow</span></a></span></span><span>
+</span><span id="line-136"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">TxFlow -&gt; Int64
+</span><span class="hs-identifier hs-var">txfLimit</span></span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126832"><span class="hs-identifier hs-var">flow</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126827"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126832"><span class="hs-identifier hs-var">flow</span></a></span><span class="hs-special">{</span><span class="annot"><span class="hs-identifier hs-var">txfLimit</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><a href="#local-6989586621679126827"><span class="hs-identifier hs-type">n</span></a></span><span class="hs-special">}</span><span>
+</span><span id="line-137"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126832"><span class="hs-identifier hs-var">flow</span></a></span><span>
+</span><span id="line-138"></span><span>
+</span><span id="line-139"></span><span class="hs-comment">-- | Setting the limit even lower: only for 0-RTT rejected, when the</span><span>
+</span><span id="line-140"></span><span class="hs-comment">--   remembered limit goes (RFC 9001 Sec 4.6.2).</span><span>
+</span><span id="line-141"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#resetTxMaxStreamData"><span class="hs-identifier hs-type">resetTxMaxStreamData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-142"></span><span id="resetTxMaxStreamData"><span class="annot"><span class="annottext">resetTxMaxStreamData :: Stream -&gt; Int64 -&gt; IO ()
+</span><a href="Network.QMux.Stream.Misc.html#resetTxMaxStreamData"><span class="hs-identifier hs-var hs-var">resetTxMaxStreamData</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126835"><span id="local-6989586621679126836"><span id="local-6989586621679126837"><span id="local-6989586621679126838"><span id="local-6989586621679126839"><span id="local-6989586621679126840"><span id="local-6989586621679126841"><span id="local-6989586621679126842"><span id="local-6989586621679126843"><span id="local-6989586621679126844"><span id="local-6989586621679126845"><span id="local-6989586621679126846"><span id="local-6989586621679126847"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126848"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126848"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-143"></span><span>    </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; STM () -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow -&gt; (TxFlow -&gt; TxFlow) -&gt; STM ()
+forall a. TVar a -&gt; (a -&gt; a) -&gt; STM ()
+</span><span class="hs-identifier hs-var">modifyTVar'</span></span><span> </span><span class="annot"><span class="annottext">TVar TxFlow
+</span><a href="#local-6989586621679126837"><span class="hs-identifier hs-var">streamFlowTx</span></a></span><span> </span><span class="annot"><span class="annottext">((TxFlow -&gt; TxFlow) -&gt; STM ()) -&gt; (TxFlow -&gt; TxFlow) -&gt; STM ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="hs-glyph">\</span><span id="local-6989586621679126849"><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126849"><span class="hs-identifier hs-var">flow</span></a></span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">TxFlow
+</span><a href="#local-6989586621679126849"><span class="hs-identifier hs-var">flow</span></a></span><span class="hs-special">{</span><span class="annot"><span class="hs-identifier hs-var">txfLimit</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><a href="#local-6989586621679126848"><span class="hs-identifier hs-type">n</span></a></span><span class="hs-special">}</span><span>
+</span><span id="line-144"></span><span>
+</span><span id="line-145"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-146"></span><span>
+</span><span id="line-147"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxMaxStreamData"><span class="hs-identifier hs-type">getRxMaxStreamData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
+</span><span id="line-148"></span><span id="getRxMaxStreamData"><span class="annot"><span class="annottext">getRxMaxStreamData :: Stream -&gt; IO Int64
+</span><a href="Network.QMux.Stream.Misc.html#getRxMaxStreamData"><span class="hs-identifier hs-var hs-var">getRxMaxStreamData</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126850"><span id="local-6989586621679126851"><span id="local-6989586621679126852"><span id="local-6989586621679126853"><span id="local-6989586621679126854"><span id="local-6989586621679126855"><span id="local-6989586621679126856"><span id="local-6989586621679126857"><span id="local-6989586621679126858"><span id="local-6989586621679126859"><span id="local-6989586621679126860"><span id="local-6989586621679126861"><span id="local-6989586621679126862"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">RxFlow -&gt; Int64
+</span><span class="hs-identifier hs-var">rxfLimit</span></span><span> </span><span class="annot"><span class="annottext">(RxFlow -&gt; Int64) -&gt; IO RxFlow -&gt; IO Int64
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow -&gt; IO RxFlow
+forall a. IORef a -&gt; IO a
+</span><span class="hs-identifier hs-var">readIORef</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow
+</span><a href="#local-6989586621679126853"><span class="hs-identifier hs-var">streamFlowRx</span></a></span><span>
+</span><span id="line-149"></span><span>
+</span><span id="line-150"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#addRxStreamData"><span class="hs-identifier hs-type">addRxStreamData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-151"></span><span id="addRxStreamData"><span class="annot"><span class="annottext">addRxStreamData :: Stream -&gt; Int64 -&gt; IO ()
+</span><a href="Network.QMux.Stream.Misc.html#addRxStreamData"><span class="hs-identifier hs-var hs-var">addRxStreamData</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126864"><span id="local-6989586621679126865"><span id="local-6989586621679126866"><span id="local-6989586621679126867"><span id="local-6989586621679126868"><span id="local-6989586621679126869"><span id="local-6989586621679126870"><span id="local-6989586621679126871"><span id="local-6989586621679126872"><span id="local-6989586621679126873"><span id="local-6989586621679126874"><span id="local-6989586621679126875"><span id="local-6989586621679126876"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126877"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126877"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IORef RxFlow -&gt; (RxFlow -&gt; RxFlow) -&gt; IO ()
+forall a. IORef a -&gt; (a -&gt; a) -&gt; IO ()
+</span><a href="Network.QMux.Imports.html#atomicModifyIORef%27%27"><span class="hs-identifier hs-var">atomicModifyIORef''</span></a></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow
+</span><a href="#local-6989586621679126867"><span class="hs-identifier hs-var">streamFlowRx</span></a></span><span> </span><span class="annot"><span class="annottext">RxFlow -&gt; RxFlow
+</span><a href="#local-6989586621679126878"><span class="hs-identifier hs-var">add</span></a></span><span>
+</span><span id="line-152"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-153"></span><span>    </span><span id="local-6989586621679126878"><span class="annot"><span class="annottext">add :: RxFlow -&gt; RxFlow
+</span><a href="#local-6989586621679126878"><span class="hs-identifier hs-var hs-var">add</span></a></span></span><span> </span><span id="local-6989586621679126880"><span class="annot"><span class="annottext">RxFlow
+</span><a href="#local-6989586621679126880"><span class="hs-identifier hs-var">flow</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">RxFlow
+</span><a href="#local-6989586621679126880"><span class="hs-identifier hs-var">flow</span></a></span><span class="hs-special">{</span><span class="annot"><span class="hs-identifier hs-var">rxfReceived</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-var">rxfReceived</span></span><span> </span><span class="annot"><a href="#local-6989586621679126880"><span class="hs-identifier hs-type">flow</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">+</span></span><span> </span><span class="annot"><a href="#local-6989586621679126877"><span class="hs-identifier hs-type">n</span></a></span><span class="hs-special">}</span><span>
+</span><span id="line-154"></span><span>
+</span><span id="line-155"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#updateStreamFlowRx"><span class="hs-identifier hs-type">updateStreamFlowRx</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Maybe</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">)</span><span>
+</span><span id="line-156"></span><span id="updateStreamFlowRx"><span class="annot"><span class="annottext">updateStreamFlowRx :: Stream -&gt; Int -&gt; IO (Maybe Int64)
+</span><a href="Network.QMux.Stream.Misc.html#updateStreamFlowRx"><span class="hs-identifier hs-var hs-var">updateStreamFlowRx</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126882"><span id="local-6989586621679126883"><span id="local-6989586621679126884"><span id="local-6989586621679126885"><span id="local-6989586621679126886"><span id="local-6989586621679126887"><span id="local-6989586621679126888"><span id="local-6989586621679126889"><span id="local-6989586621679126890"><span id="local-6989586621679126891"><span id="local-6989586621679126892"><span id="local-6989586621679126893"><span id="local-6989586621679126894"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126895"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679126895"><span class="hs-identifier hs-var">consumed</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-157"></span><span>    </span><span class="annot"><span class="annottext">IORef RxFlow
+-&gt; (RxFlow -&gt; (RxFlow, Maybe Int64)) -&gt; IO (Maybe Int64)
+forall a b. IORef a -&gt; (a -&gt; (a, b)) -&gt; IO b
+</span><span class="hs-identifier hs-var">atomicModifyIORef'</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow
+</span><a href="#local-6989586621679126885"><span class="hs-identifier hs-var">streamFlowRx</span></a></span><span> </span><span class="annot"><span class="annottext">((RxFlow -&gt; (RxFlow, Maybe Int64)) -&gt; IO (Maybe Int64))
+-&gt; (RxFlow -&gt; (RxFlow, Maybe Int64)) -&gt; IO (Maybe Int64)
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span>
+</span><span id="line-158"></span><span>        </span><span class="annot"><span class="annottext">Int64 -&gt; FlowControlType -&gt; RxFlow -&gt; (RxFlow, Maybe Int64)
+</span><span class="hs-identifier hs-var">maybeOpenRxWindow</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int -&gt; Int64
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679126895"><span class="hs-identifier hs-var">consumed</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">FlowControlType
+</span><span class="hs-identifier hs-var">FCTMaxData</span></span><span>
+</span><span id="line-159"></span><span>
+</span><span id="line-160"></span><span class="hs-comment">{- cannot be used due to reassemble.
+checkRxMaxStreamData :: Stream -&gt; Int64 -&gt; IO Bool
+checkRxMaxStreamData Stream{..} len =
+    atomicModifyIORef' streamFlowRx $ checkRxLimit len
+-}</span><span>
+</span><span id="line-165"></span><span>
+</span><span id="line-166"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-167"></span><span>
+</span><span id="line-168"></span><span class="hs-comment">-- | What is wrong with where a peer says its stream ends.</span><span>
+</span><span id="line-169"></span><span class="hs-comment">--</span><span>
+</span><span id="line-170"></span><span class="hs-comment">-- RFC 9000 Sec 4.5: &quot;Once a final size for a stream is known, it cannot</span><span>
+</span><span id="line-171"></span><span class="hs-comment">-- change.  If a RESET_STREAM or STREAM frame is received indicating a change</span><span>
+</span><span id="line-172"></span><span class="hs-comment">-- in the final size for the stream, an endpoint SHOULD respond with an error</span><span>
+</span><span id="line-173"></span><span class="hs-comment">-- of type FINAL_SIZE_ERROR. ... A receiver SHOULD treat receipt of data at or</span><span>
+</span><span id="line-174"></span><span class="hs-comment">-- beyond the final size as an error of type FINAL_SIZE_ERROR, even after a</span><span>
+</span><span id="line-175"></span><span class="hs-comment">-- stream is closed.&quot;</span><span>
+</span><span id="line-176"></span><span class="hs-keyword">data</span><span> </span><span id="FinalSizeProblem"><span class="annot"><a href="Network.QMux.Stream.Misc.html#FinalSizeProblem"><span class="hs-identifier hs-var">FinalSizeProblem</span></a></span></span><span>
+</span><span id="line-177"></span><span>    </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-comment">-- | A final size that is not the one already known</span></span><span>
+</span><span id="line-178"></span><span>      </span><span id="FinalSizeChanged"><span class="annot"><a href="Network.QMux.Stream.Misc.html#FinalSizeChanged"><span class="hs-identifier hs-var">FinalSizeChanged</span></a></span></span><span>
+</span><span id="line-179"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="hs-comment">-- | A final size below what has already been seen of the stream</span></span><span>
+</span><span id="line-180"></span><span>      </span><span id="FinalSizeTooSmall"><span class="annot"><a href="Network.QMux.Stream.Misc.html#FinalSizeTooSmall"><span class="hs-identifier hs-var">FinalSizeTooSmall</span></a></span></span><span>
+</span><span id="line-181"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="hs-comment">-- | Data at or beyond a final size already known</span></span><span>
+</span><span id="line-182"></span><span>      </span><span id="DataPastFinalSize"><span class="annot"><a href="Network.QMux.Stream.Misc.html#DataPastFinalSize"><span class="hs-identifier hs-var">DataPastFinalSize</span></a></span></span><span>
+</span><span id="line-183"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679126902"><span id="local-6989586621679126907"><span class="annot"><span class="annottext">FinalSizeProblem -&gt; FinalSizeProblem -&gt; Bool
+(FinalSizeProblem -&gt; FinalSizeProblem -&gt; Bool)
+-&gt; (FinalSizeProblem -&gt; FinalSizeProblem -&gt; Bool)
+-&gt; Eq FinalSizeProblem
+forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
+$c== :: FinalSizeProblem -&gt; FinalSizeProblem -&gt; Bool
+== :: FinalSizeProblem -&gt; FinalSizeProblem -&gt; Bool
+$c/= :: FinalSizeProblem -&gt; FinalSizeProblem -&gt; Bool
+/= :: FinalSizeProblem -&gt; FinalSizeProblem -&gt; Bool
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679126912"><span id="local-6989586621679126914"><span id="local-6989586621679126918"><span class="annot"><span class="annottext">Int -&gt; FinalSizeProblem -&gt; ShowS
+[FinalSizeProblem] -&gt; ShowS
+FinalSizeProblem -&gt; String
+(Int -&gt; FinalSizeProblem -&gt; ShowS)
+-&gt; (FinalSizeProblem -&gt; String)
+-&gt; ([FinalSizeProblem] -&gt; ShowS)
+-&gt; Show FinalSizeProblem
+forall a.
+(Int -&gt; a -&gt; ShowS) -&gt; (a -&gt; String) -&gt; ([a] -&gt; ShowS) -&gt; Show a
+$cshowsPrec :: Int -&gt; FinalSizeProblem -&gt; ShowS
+showsPrec :: Int -&gt; FinalSizeProblem -&gt; ShowS
+$cshow :: FinalSizeProblem -&gt; String
+show :: FinalSizeProblem -&gt; String
+$cshowList :: [FinalSizeProblem] -&gt; ShowS
+showList :: [FinalSizeProblem] -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Show</span></span></span></span></span><span class="hs-special">)</span><span>
+</span><span id="line-184"></span><span>
+</span><span id="line-185"></span><span class="annot"><span class="hs-comment">-- | What the receiving side has seen of where this stream ends.</span></span><span>
+</span><span id="line-186"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxBounds"><span class="hs-identifier hs-type">getRxBounds</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#RxBounds"><span class="hs-identifier hs-type">RxBounds</span></a></span><span>
+</span><span id="line-187"></span><span id="getRxBounds"><span class="annot"><span class="annottext">getRxBounds :: Stream -&gt; IO RxBounds
+</span><a href="Network.QMux.Stream.Misc.html#getRxBounds"><span class="hs-identifier hs-var hs-var">getRxBounds</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126922"><span id="local-6989586621679126923"><span id="local-6989586621679126924"><span id="local-6989586621679126925"><span id="local-6989586621679126926"><span id="local-6989586621679126927"><span id="local-6989586621679126928"><span id="local-6989586621679126929"><span id="local-6989586621679126930"><span id="local-6989586621679126931"><span id="local-6989586621679126932"><span id="local-6989586621679126933"><span id="local-6989586621679126934"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TVar RxBounds -&gt; IO RxBounds
+forall a. TVar a -&gt; IO a
+</span><span class="hs-identifier hs-var">readTVarIO</span></span><span> </span><span class="annot"><span class="annottext">TVar RxBounds
+</span><a href="#local-6989586621679126934"><span class="hs-identifier hs-var">streamRxBounds</span></a></span><span>
+</span><span id="line-188"></span><span>
+</span><span id="line-189"></span><span class="hs-comment">-- | Answering with how far the frame takes the stream past what has been</span><span>
+</span><span id="line-190"></span><span class="hs-comment">--   seen of it: what the connection's flow controller is to count as</span><span>
+</span><span id="line-191"></span><span class="hs-comment">--   received for it (RFC 9000 Sec 4.1).  A copy of what was seen is 0.</span><span>
+</span><span id="line-192"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#noteRxFrame"><span class="hs-identifier hs-type">noteRxFrame</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Either</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#FinalSizeProblem"><span class="hs-identifier hs-type">FinalSizeProblem</span></a></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">)</span><span>
+</span><span id="line-193"></span><span id="noteRxFrame"><span class="annot"><span class="annottext">noteRxFrame :: Stream -&gt; Int64 -&gt; Bool -&gt; IO (Either FinalSizeProblem Int64)
+</span><a href="Network.QMux.Stream.Misc.html#noteRxFrame"><span class="hs-identifier hs-var hs-var">noteRxFrame</span></a></span></span><span> </span><span id="local-6989586621679126935"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679126935"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span id="local-6989586621679126936"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126936"><span class="hs-identifier hs-var">end</span></a></span></span><span> </span><span id="local-6989586621679126937"><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126937"><span class="hs-identifier hs-var">fin</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM (Either FinalSizeProblem Int64)
+-&gt; IO (Either FinalSizeProblem Int64)
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM (Either FinalSizeProblem Int64)
+ -&gt; IO (Either FinalSizeProblem Int64))
+-&gt; STM (Either FinalSizeProblem Int64)
+-&gt; IO (Either FinalSizeProblem Int64)
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Stream -&gt; Int64 -&gt; Bool -&gt; STM (Either FinalSizeProblem Int64)
+</span><a href="Network.QMux.Stream.Misc.html#noteRxFrameSTM"><span class="hs-identifier hs-var">noteRxFrameSTM</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679126935"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126936"><span class="hs-identifier hs-var">end</span></a></span><span> </span><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126937"><span class="hs-identifier hs-var">fin</span></a></span><span>
+</span><span id="line-194"></span><span>
+</span><span id="line-195"></span><span class="hs-comment">-- | 'noteRxFrame' as part of a transaction: see</span><span>
+</span><span id="line-196"></span><span class="hs-comment">--   'Network.QMux.Session.StreamTable.noteRxArrival'.</span><span>
+</span><span id="line-197"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#noteRxFrameSTM"><span class="hs-identifier hs-type">noteRxFrameSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Either</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#FinalSizeProblem"><span class="hs-identifier hs-type">FinalSizeProblem</span></a></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">)</span><span>
+</span><span id="line-198"></span><span id="noteRxFrameSTM"><span class="annot"><span class="annottext">noteRxFrameSTM :: Stream -&gt; Int64 -&gt; Bool -&gt; STM (Either FinalSizeProblem Int64)
+</span><a href="Network.QMux.Stream.Misc.html#noteRxFrameSTM"><span class="hs-identifier hs-var hs-var">noteRxFrameSTM</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126938"><span id="local-6989586621679126939"><span id="local-6989586621679126940"><span id="local-6989586621679126941"><span id="local-6989586621679126942"><span id="local-6989586621679126943"><span id="local-6989586621679126944"><span id="local-6989586621679126945"><span id="local-6989586621679126946"><span id="local-6989586621679126947"><span id="local-6989586621679126948"><span id="local-6989586621679126949"><span id="local-6989586621679126950"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679126951"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126951"><span class="hs-identifier hs-var">end</span></a></span></span><span> </span><span id="local-6989586621679126952"><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126952"><span class="hs-identifier hs-var">fin</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TVar RxBounds
+-&gt; (RxBounds -&gt; (Either FinalSizeProblem Int64, RxBounds))
+-&gt; STM (Either FinalSizeProblem Int64)
+forall s a. TVar s -&gt; (s -&gt; (a, s)) -&gt; STM a
+</span><span class="hs-identifier hs-var">stateTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar RxBounds
+</span><a href="#local-6989586621679126950"><span class="hs-identifier hs-var">streamRxBounds</span></a></span><span> </span><span class="annot"><span class="annottext">((RxBounds -&gt; (Either FinalSizeProblem Int64, RxBounds))
+ -&gt; STM (Either FinalSizeProblem Int64))
+-&gt; (RxBounds -&gt; (Either FinalSizeProblem Int64, RxBounds))
+-&gt; STM (Either FinalSizeProblem Int64)
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="hs-glyph">\</span><span id="local-6989586621679126953"><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679126953"><span class="hs-identifier hs-var">b</span></a></span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">RxBounds -&gt; (Either FinalSizeProblem Int64, RxBounds)
+</span><a href="#local-6989586621679126954"><span class="hs-identifier hs-var">note</span></a></span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679126953"><span class="hs-identifier hs-var">b</span></a></span><span>
+</span><span id="line-199"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-200"></span><span>    </span><span id="local-6989586621679126954"><span class="annot"><span class="annottext">note :: RxBounds -&gt; (Either FinalSizeProblem Int64, RxBounds)
+</span><a href="#local-6989586621679126954"><span class="hs-identifier hs-var hs-var">note</span></a></span></span><span> </span><span id="local-6989586621679126964"><span class="annot"><span class="annottext">b :: RxBounds
+</span><a href="#local-6989586621679126964"><span class="hs-identifier hs-var">b</span></a></span></span><span class="hs-glyph">@</span><span class="annot"><a href="Network.QMux.Stream.Types.html#RxBounds"><span class="hs-identifier hs-type">RxBounds</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126966"><span id="local-6989586621679126967"><span id="local-6989586621679126968"><span class="annot"><span class="annottext">Int64
+Maybe Int64
+rxHighest :: Int64
+rxFinal :: Maybe Int64
+rxCredited :: Int64
+rxCredited :: RxBounds -&gt; Int64
+rxFinal :: RxBounds -&gt; Maybe Int64
+rxHighest :: RxBounds -&gt; Int64
+</span><a href="#local-6989586621679126966"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span><span class="hs-special">}</span><span>
+</span><span id="line-201"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><a href="#local-6989586621679126952"><span class="hs-identifier hs-var">fin</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">case</span><span> </span><span class="annot"><span class="annottext">Maybe Int64
+</span><a href="#local-6989586621679126967"><span class="hs-identifier hs-var">rxFinal</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-202"></span><span>            </span><span class="annot"><span class="hs-identifier hs-type">Just</span></span><span> </span><span id="local-6989586621679126972"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126972"><span class="hs-identifier hs-var">f</span></a></span></span><span>
+</span><span id="line-203"></span><span>                </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126972"><span class="hs-identifier hs-var">f</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+forall a. Eq a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">/=</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126951"><span class="hs-identifier hs-var">end</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">FinalSizeProblem -&gt; Either FinalSizeProblem Int64
+forall a b. a -&gt; Either a b
+</span><span class="hs-identifier hs-var">Left</span></span><span> </span><span class="annot"><span class="annottext">FinalSizeProblem
+</span><a href="Network.QMux.Stream.Misc.html#FinalSizeChanged"><span class="hs-identifier hs-var">FinalSizeChanged</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679126964"><span class="hs-identifier hs-var">b</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-204"></span><span>            </span><span class="annot"><span class="annottext">Maybe Int64
+</span><span class="hs-identifier">_</span></span><span>
+</span><span id="line-205"></span><span>                </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126951"><span class="hs-identifier hs-var">end</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126966"><span class="hs-identifier hs-var">rxHighest</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">FinalSizeProblem -&gt; Either FinalSizeProblem Int64
+forall a b. a -&gt; Either a b
+</span><span class="hs-identifier hs-var">Left</span></span><span> </span><span class="annot"><span class="annottext">FinalSizeProblem
+</span><a href="Network.QMux.Stream.Misc.html#FinalSizeTooSmall"><span class="hs-identifier hs-var">FinalSizeTooSmall</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679126964"><span class="hs-identifier hs-var">b</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-206"></span><span>                </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Either FinalSizeProblem Int64
+forall a b. b -&gt; Either a b
+</span><span class="hs-identifier hs-var">Right</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126951"><span class="hs-identifier hs-var">end</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126966"><span class="hs-identifier hs-var">rxHighest</span></a></span><span class="hs-special">)</span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679126964"><span class="hs-identifier hs-var">b</span></a></span><span class="hs-special">{</span><span class="annot"><a href="Network.QMux.Stream.Types.html#rxFinal"><span class="hs-identifier hs-var">rxFinal</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Just</span></span><span> </span><span class="annot"><a href="#local-6989586621679126951"><span class="hs-identifier hs-type">end</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#rxHighest"><span class="hs-identifier hs-var">rxHighest</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><a href="#local-6989586621679126951"><span class="hs-identifier hs-type">end</span></a></span><span class="hs-special">}</span><span class="hs-special">)</span><span>
+</span><span id="line-207"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">case</span><span> </span><span class="annot"><span class="annottext">Maybe Int64
+</span><a href="#local-6989586621679126967"><span class="hs-identifier hs-var">rxFinal</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-208"></span><span>            </span><span class="annot"><span class="hs-identifier hs-type">Just</span></span><span> </span><span id="local-6989586621679126974"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126974"><span class="hs-identifier hs-var">f</span></a></span></span><span>
+</span><span id="line-209"></span><span>                </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126951"><span class="hs-identifier hs-var">end</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&gt;</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126974"><span class="hs-identifier hs-var">f</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">FinalSizeProblem -&gt; Either FinalSizeProblem Int64
+forall a b. a -&gt; Either a b
+</span><span class="hs-identifier hs-var">Left</span></span><span> </span><span class="annot"><span class="annottext">FinalSizeProblem
+</span><a href="Network.QMux.Stream.Misc.html#DataPastFinalSize"><span class="hs-identifier hs-var">DataPastFinalSize</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679126964"><span class="hs-identifier hs-var">b</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-210"></span><span>            </span><span class="annot"><span class="annottext">Maybe Int64
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Either FinalSizeProblem Int64
+forall a b. b -&gt; Either a b
+</span><span class="hs-identifier hs-var">Right</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Ord a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-identifier hs-var">max</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><span class="hs-number">0</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126951"><span class="hs-identifier hs-var">end</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126966"><span class="hs-identifier hs-var">rxHighest</span></a></span><span class="hs-special">)</span><span class="hs-special">)</span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679126964"><span class="hs-identifier hs-var">b</span></a></span><span class="hs-special">{</span><span class="annot"><a href="Network.QMux.Stream.Types.html#rxHighest"><span class="hs-identifier hs-var">rxHighest</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-type">max</span></span><span> </span><span class="annot"><a href="#local-6989586621679126966"><span class="hs-identifier hs-type">rxHighest</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679126951"><span class="hs-identifier hs-type">end</span></a></span><span class="hs-special">}</span><span class="hs-special">)</span><span>
+</span><span id="line-211"></span><span>
+</span><span id="line-212"></span><span class="annot"><span class="hs-comment">-- | The same for the final size a RESET_STREAM carries.</span></span><span>
+</span><span id="line-213"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#noteRxFinalSize"><span class="hs-identifier hs-type">noteRxFinalSize</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Either</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Misc.html#FinalSizeProblem"><span class="hs-identifier hs-type">FinalSizeProblem</span></a></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">)</span><span>
+</span><span id="line-214"></span><span id="noteRxFinalSize"><span class="annot"><span class="annottext">noteRxFinalSize :: Stream -&gt; Int64 -&gt; IO (Either FinalSizeProblem Int64)
+</span><a href="Network.QMux.Stream.Misc.html#noteRxFinalSize"><span class="hs-identifier hs-var hs-var">noteRxFinalSize</span></a></span></span><span> </span><span id="local-6989586621679126977"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679126977"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span id="local-6989586621679126978"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126978"><span class="hs-identifier hs-var">end</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Stream -&gt; Int64 -&gt; Bool -&gt; IO (Either FinalSizeProblem Int64)
+</span><a href="Network.QMux.Stream.Misc.html#noteRxFrame"><span class="hs-identifier hs-var">noteRxFrame</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679126977"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126978"><span class="hs-identifier hs-var">end</span></a></span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">True</span></span><span>
+</span><span id="line-215"></span><span>
+</span><span id="line-216"></span><span class="annot"><span class="hs-comment">-- | 'getRxBounds' as part of a transaction.</span></span><span>
+</span><span id="line-217"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxBoundsSTM"><span class="hs-identifier hs-type">getRxBoundsSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#RxBounds"><span class="hs-identifier hs-type">RxBounds</span></a></span><span>
+</span><span id="line-218"></span><span id="getRxBoundsSTM"><span class="annot"><span class="annottext">getRxBoundsSTM :: Stream -&gt; STM RxBounds
+</span><a href="Network.QMux.Stream.Misc.html#getRxBoundsSTM"><span class="hs-identifier hs-var hs-var">getRxBoundsSTM</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126979"><span id="local-6989586621679126980"><span id="local-6989586621679126981"><span id="local-6989586621679126982"><span id="local-6989586621679126983"><span id="local-6989586621679126984"><span id="local-6989586621679126985"><span id="local-6989586621679126986"><span id="local-6989586621679126987"><span id="local-6989586621679126988"><span id="local-6989586621679126989"><span id="local-6989586621679126990"><span id="local-6989586621679126991"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TVar RxBounds -&gt; STM RxBounds
+forall a. TVar a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar RxBounds
+</span><a href="#local-6989586621679126991"><span class="hs-identifier hs-var">streamRxBounds</span></a></span><span>
+</span><span id="line-219"></span><span>
+</span><span id="line-220"></span><span class="hs-comment">-- | Counting octets as consumed on the stream's behalf though the</span><span>
+</span><span id="line-221"></span><span class="hs-comment">--   application has not read them.</span><span>
+</span><span id="line-222"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#addRxCredited"><span class="hs-identifier hs-type">addRxCredited</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-223"></span><span id="addRxCredited"><span class="annot"><span class="annottext">addRxCredited :: Stream -&gt; Int64 -&gt; IO ()
+</span><a href="Network.QMux.Stream.Misc.html#addRxCredited"><span class="hs-identifier hs-var hs-var">addRxCredited</span></a></span></span><span> </span><span id="local-6989586621679126992"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679126992"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span id="local-6989586621679126993"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126993"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; STM () -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Stream -&gt; Int64 -&gt; STM ()
+</span><a href="Network.QMux.Stream.Misc.html#addRxCreditedSTM"><span class="hs-identifier hs-var">addRxCreditedSTM</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679126992"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679126993"><span class="hs-identifier hs-var">n</span></a></span><span>
+</span><span id="line-224"></span><span>
+</span><span id="line-225"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#addRxCreditedSTM"><span class="hs-identifier hs-type">addRxCreditedSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
+</span><span id="line-226"></span><span id="addRxCreditedSTM"><span class="annot"><span class="annottext">addRxCreditedSTM :: Stream -&gt; Int64 -&gt; STM ()
+</span><a href="Network.QMux.Stream.Misc.html#addRxCreditedSTM"><span class="hs-identifier hs-var hs-var">addRxCreditedSTM</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679126994"><span id="local-6989586621679126995"><span id="local-6989586621679126996"><span id="local-6989586621679126997"><span id="local-6989586621679126998"><span id="local-6989586621679126999"><span id="local-6989586621679127000"><span id="local-6989586621679127001"><span id="local-6989586621679127002"><span id="local-6989586621679127003"><span id="local-6989586621679127004"><span id="local-6989586621679127005"><span id="local-6989586621679127006"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679127007"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679127007"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-227"></span><span>    </span><span class="annot"><span class="annottext">TVar RxBounds -&gt; (RxBounds -&gt; RxBounds) -&gt; STM ()
+forall a. TVar a -&gt; (a -&gt; a) -&gt; STM ()
+</span><span class="hs-identifier hs-var">modifyTVar'</span></span><span> </span><span class="annot"><span class="annottext">TVar RxBounds
+</span><a href="#local-6989586621679127006"><span class="hs-identifier hs-var">streamRxBounds</span></a></span><span> </span><span class="annot"><span class="annottext">((RxBounds -&gt; RxBounds) -&gt; STM ())
+-&gt; (RxBounds -&gt; RxBounds) -&gt; STM ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="hs-glyph">\</span><span id="local-6989586621679127008"><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679127008"><span class="hs-identifier hs-var">b</span></a></span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679127008"><span class="hs-identifier hs-var">b</span></a></span><span class="hs-special">{</span><span class="annot"><a href="Network.QMux.Stream.Types.html#rxCredited"><span class="hs-identifier hs-var">rxCredited</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#rxCredited"><span class="hs-identifier hs-var">rxCredited</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127008"><span class="hs-identifier hs-type">b</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">+</span></span><span> </span><span class="annot"><a href="#local-6989586621679127007"><span class="hs-identifier hs-type">n</span></a></span><span class="hs-special">}</span><span>
+</span><span id="line-228"></span><span>
+</span><span id="line-229"></span><span class="hs-comment">-- | What the connection's flow controller has counted as received for the</span><span>
+</span><span id="line-230"></span><span class="hs-comment">--   stream and nobody has counted as consumed, given what the application</span><span>
+</span><span id="line-231"></span><span class="hs-comment">--   has consumed: what is owed back once the application is done with it.</span><span>
+</span><span id="line-232"></span><span class="hs-comment">--</span><span>
+</span><span id="line-233"></span><span class="hs-comment">-- What it read it has already counted itself, in 'recvStream'.  The rest --</span><span>
+</span><span id="line-234"></span><span class="hs-comment">-- a request body a server answers without reading, or what was lost on the</span><span>
+</span><span id="line-235"></span><span class="hs-comment">-- way of a stream whose end is known -- was spent by the peer all the same,</span><span>
+</span><span id="line-236"></span><span class="hs-comment">-- and left uncounted the window we advertise stays that much smaller for</span><span>
+</span><span id="line-237"></span><span class="hs-comment">-- the rest of the connection.</span><span>
+</span><span id="line-238"></span><span class="hs-comment">--</span><span>
+</span><span id="line-239"></span><span class="hs-comment">-- Answered once for each octet: what is answered here is counted as</span><span>
+</span><span id="line-240"></span><span class="hs-comment">-- credited.</span><span>
+</span><span id="line-241"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#takeRxOwedSTM"><span class="hs-identifier hs-type">takeRxOwedSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
+</span><span id="line-242"></span><span id="takeRxOwedSTM"><span class="annot"><span class="annottext">takeRxOwedSTM :: Stream -&gt; Int64 -&gt; STM Int64
+</span><a href="Network.QMux.Stream.Misc.html#takeRxOwedSTM"><span class="hs-identifier hs-var hs-var">takeRxOwedSTM</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679127009"><span id="local-6989586621679127010"><span id="local-6989586621679127011"><span id="local-6989586621679127012"><span id="local-6989586621679127013"><span id="local-6989586621679127014"><span id="local-6989586621679127015"><span id="local-6989586621679127016"><span id="local-6989586621679127017"><span id="local-6989586621679127018"><span id="local-6989586621679127019"><span id="local-6989586621679127020"><span id="local-6989586621679127021"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span id="local-6989586621679127022"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679127022"><span class="hs-identifier hs-var">consumed</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TVar RxBounds -&gt; (RxBounds -&gt; (Int64, RxBounds)) -&gt; STM Int64
+forall s a. TVar s -&gt; (s -&gt; (a, s)) -&gt; STM a
+</span><span class="hs-identifier hs-var">stateTVar</span></span><span> </span><span class="annot"><span class="annottext">TVar RxBounds
+</span><a href="#local-6989586621679127021"><span class="hs-identifier hs-var">streamRxBounds</span></a></span><span> </span><span class="annot"><span class="annottext">RxBounds -&gt; (Int64, RxBounds)
+</span><a href="#local-6989586621679127023"><span class="hs-identifier hs-var">take'</span></a></span><span>
+</span><span id="line-243"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-244"></span><span>    </span><span id="local-6989586621679127023"><span class="annot"><span class="annottext">take' :: RxBounds -&gt; (Int64, RxBounds)
+</span><a href="#local-6989586621679127023"><span class="hs-identifier hs-var hs-var">take'</span></a></span></span><span> </span><span id="local-6989586621679127028"><span class="annot"><span class="annottext">b :: RxBounds
+</span><a href="#local-6989586621679127028"><span class="hs-identifier hs-var">b</span></a></span></span><span class="hs-glyph">@</span><span class="annot"><a href="Network.QMux.Stream.Types.html#RxBounds"><span class="hs-identifier hs-type">RxBounds</span></a></span><span class="hs-special">{</span><span id="local-6989586621679127029"><span id="local-6989586621679127030"><span id="local-6989586621679127031"><span class="annot"><span class="annottext">Int64
+Maybe Int64
+rxCredited :: RxBounds -&gt; Int64
+rxFinal :: RxBounds -&gt; Maybe Int64
+rxHighest :: RxBounds -&gt; Int64
+rxHighest :: Int64
+rxFinal :: Maybe Int64
+rxCredited :: Int64
+</span><a href="Network.QMux.Stream.Types.html#rxCredited"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span><span class="hs-special">}</span><span>
+</span><span id="line-245"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679127032"><span class="hs-identifier hs-var">owed</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&gt;</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><span class="hs-number">0</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679127032"><span class="hs-identifier hs-var">owed</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679127028"><span class="hs-identifier hs-var">b</span></a></span><span class="hs-special">{</span><span class="annot"><a href="Network.QMux.Stream.Types.html#rxCredited"><span class="hs-identifier hs-var">rxCredited</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><a href="#local-6989586621679127031"><span class="hs-identifier hs-type">rxCredited</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">+</span></span><span> </span><span class="annot"><a href="#local-6989586621679127032"><span class="hs-identifier hs-type">owed</span></a></span><span class="hs-special">}</span><span class="hs-special">)</span><span>
+</span><span id="line-246"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><span class="hs-number">0</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">RxBounds
+</span><a href="#local-6989586621679127028"><span class="hs-identifier hs-var">b</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-247"></span><span>      </span><span class="hs-keyword">where</span><span>
+</span><span id="line-248"></span><span>        </span><span id="local-6989586621679127032"><span class="annot"><span class="annottext">owed :: Int64
+</span><a href="#local-6989586621679127032"><span class="hs-identifier hs-var hs-var">owed</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679127029"><span class="hs-identifier hs-var">rxHighest</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679127022"><span class="hs-identifier hs-var">consumed</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679127031"><span class="hs-identifier hs-var">rxCredited</span></a></span><span>
+</span><span id="line-249"></span><span>
+</span><span id="line-250"></span><span class="annot"><span class="hs-comment">-- | What the application has read of the stream, as its window counts it.</span></span><span>
+</span><span id="line-251"></span><span class="annot"><a href="Network.QMux.Stream.Misc.html#getRxConsumed"><span class="hs-identifier hs-type">getRxConsumed</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
+</span><span id="line-252"></span><span id="getRxConsumed"><span class="annot"><span class="annottext">getRxConsumed :: Stream -&gt; IO Int64
+</span><a href="Network.QMux.Stream.Misc.html#getRxConsumed"><span class="hs-identifier hs-var hs-var">getRxConsumed</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">{</span><span id="local-6989586621679127035"><span id="local-6989586621679127036"><span id="local-6989586621679127037"><span id="local-6989586621679127038"><span id="local-6989586621679127039"><span id="local-6989586621679127040"><span id="local-6989586621679127041"><span id="local-6989586621679127042"><span id="local-6989586621679127043"><span id="local-6989586621679127044"><span id="local-6989586621679127045"><span id="local-6989586621679127046"><span id="local-6989586621679127047"><span class="annot"><span class="annottext">Int64
+TVar TxFlow
+TVar TxReset
+TVar RxBounds
+IORef Bool
+IORef (Maybe ApplicationProtocolError)
+IORef RxFlow
+IORef StreamState
+IORef Reass
+TMVar ()
+Session
+RecvStreamQ
+streamRxBounds :: Stream -&gt; TVar RxBounds
+streamReleased :: Stream -&gt; IORef Bool
+streamResetRx :: Stream -&gt; IORef (Maybe ApplicationProtocolError)
+streamResetTx :: Stream -&gt; TVar TxReset
+streamSyncFinTx :: Stream -&gt; TMVar ()
+streamReass :: Stream -&gt; IORef Reass
+streamRecvQ :: Stream -&gt; RecvStreamQ
+streamStateRx :: Stream -&gt; IORef StreamState
+streamStateTx :: Stream -&gt; IORef StreamState
+streamFlowRx :: Stream -&gt; IORef RxFlow
+streamFlowTx :: Stream -&gt; TVar TxFlow
+streamSession :: Stream -&gt; Session
+streamId :: Stream -&gt; Int64
+streamId :: Int64
+streamSession :: Session
+streamFlowTx :: TVar TxFlow
+streamFlowRx :: IORef RxFlow
+streamStateTx :: IORef StreamState
+streamStateRx :: IORef StreamState
+streamRecvQ :: RecvStreamQ
+streamReass :: IORef Reass
+streamSyncFinTx :: TMVar ()
+streamResetTx :: TVar TxReset
+streamResetRx :: IORef (Maybe ApplicationProtocolError)
+streamReleased :: IORef Bool
+streamRxBounds :: TVar RxBounds
+</span><a href="Network.QMux.Stream.Types.html#streamRxBounds"><span class="hs-glyph hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">..</span></a></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">}</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">RxFlow -&gt; Int64
+</span><span class="hs-identifier hs-var">rxfConsumed</span></span><span> </span><span class="annot"><span class="annottext">(RxFlow -&gt; Int64) -&gt; IO RxFlow -&gt; IO Int64
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow -&gt; IO RxFlow
+forall a. IORef a -&gt; IO a
+</span><span class="hs-identifier hs-var">readIORef</span></span><span> </span><span class="annot"><span class="annottext">IORef RxFlow
+</span><a href="#local-6989586621679127038"><span class="hs-identifier hs-var">streamFlowRx</span></a></span><span>
+</span><span id="line-253"></span></pre></body></html>

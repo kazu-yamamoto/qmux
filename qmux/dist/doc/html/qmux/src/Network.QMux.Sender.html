@@ -1,0 +1,467 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" type="text/css" href="style.css" /><script type="text/javascript" src="highlight.js"></script></head><body><pre><span class="hs-comment">-- | Taking what the streams have queued as STREAM frames, as much as the</span><span>
+</span><span id="line-2"></span><span class="hs-comment">--   transport has room for.  The transport decides when and how much: it</span><span>
+</span><span id="line-3"></span><span class="hs-comment">--   pulls, and what it has no room for stays queued.</span><span>
+</span><span id="line-4"></span><span class="hs-keyword">module</span><span> </span><span class="annot"><a href="Network.QMux.Sender.html"><span class="hs-identifier">Network.QMux.Sender</span></a></span><span> </span><span class="hs-special">(</span><span>
+</span><span id="line-5"></span><span>    </span><span class="annot"><a href="Network.QMux.Sender.html#StreamFrames"><span class="hs-identifier">StreamFrames</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-glyph">..</span><span class="hs-special">)</span><span class="hs-special">,</span><span>
+</span><span id="line-6"></span><span>    </span><span class="annot"><a href="Network.QMux.Sender.html#streamFrameMaxOverhead"><span class="hs-identifier">streamFrameMaxOverhead</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-7"></span><span>    </span><span class="annot"><a href="Network.QMux.Sender.html#takeStreamFrames"><span class="hs-identifier">takeStreamFrames</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-8"></span><span class="hs-special">)</span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-9"></span><span>
+</span><span id="line-10"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Control.Concurrent</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">yield</span></span><span class="hs-special">)</span><span>
+</span><span id="line-11"></span><span class="hs-keyword">import</span><span> </span><span class="hs-keyword">qualified</span><span> </span><span class="annot"><span class="hs-identifier">Data.ByteString</span></span><span> </span><span class="hs-keyword">as</span><span> </span><span class="annot"><span class="hs-identifier">BS</span></span><span>
+</span><span id="line-12"></span><span>
+</span><span id="line-13"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Imports.html"><span class="hs-identifier">Network.QMux.Imports</span></a></span><span>
+</span><span id="line-14"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Session.html"><span class="hs-identifier">Network.QMux.Session</span></a></span><span>
+</span><span id="line-15"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Stream.html"><span class="hs-identifier">Network.QMux.Stream</span></a></span><span>
+</span><span id="line-16"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Types.html"><span class="hs-identifier">Network.QMux.Types</span></a></span><span>
+</span><span id="line-17"></span><span>
+</span><span id="line-18"></span><span class="hs-keyword">data</span><span> </span><span id="StreamFrames"><span class="annot"><a href="Network.QMux.Sender.html#StreamFrames"><span class="hs-identifier hs-var">StreamFrames</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="StreamFrames"><span class="annot"><a href="Network.QMux.Sender.html#StreamFrames"><span class="hs-identifier hs-var">StreamFrames</span></a></span></span><span>
+</span><span id="line-19"></span><span>    </span><span class="hs-special">{</span><span> </span><span id="sfFrames"><span class="annot"><span class="annottext">StreamFrames -&gt; [Frame]
+</span><a href="Network.QMux.Sender.html#sfFrames"><span class="hs-identifier hs-var hs-var">sfFrames</span></a></span></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Types.Frame.html#Frame"><span class="hs-identifier hs-type">Frame</span></a></span><span class="hs-special">]</span><span>
+</span><span id="line-20"></span><span>    </span><span class="hs-special">,</span><span> </span><span id="sfFinished"><span class="annot"><span class="annottext">StreamFrames -&gt; [Stream]
+</span><a href="Network.QMux.Sender.html#sfFinished"><span class="hs-identifier hs-var hs-var">sfFinished</span></a></span></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">]</span><span>
+</span><span id="line-21"></span><span>    </span><span class="annot"><span class="hs-comment">-- ^ The streams whose FIN is among the frames, to 'syncFinTx' once sent</span></span><span>
+</span><span id="line-22"></span><span>    </span><span class="hs-special">,</span><span> </span><span id="sfCarried"><span class="annot"><span class="annottext">StreamFrames -&gt; [Stream]
+</span><a href="Network.QMux.Sender.html#sfCarried"><span class="hs-identifier hs-var hs-var">sfCarried</span></a></span></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">]</span><span>
+</span><span id="line-23"></span><span>    </span><span class="annot"><span class="hs-comment">-- ^ The streams the frames carry data of</span></span><span>
+</span><span id="line-24"></span><span>    </span><span class="hs-special">}</span><span>
+</span><span id="line-25"></span><span>
+</span><span id="line-26"></span><span class="annot"><span class="hs-comment">-- | Upper bound on what a stream frame takes on top of its data</span></span><span>
+</span><span id="line-27"></span><span class="annot"><a href="Network.QMux.Sender.html#streamFrameMaxOverhead"><span class="hs-identifier hs-type">streamFrameMaxOverhead</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span>
+</span><span id="line-28"></span><span id="streamFrameMaxOverhead"><span class="annot"><span class="annottext">streamFrameMaxOverhead :: Int
+</span><a href="Network.QMux.Sender.html#streamFrameMaxOverhead"><span class="hs-identifier hs-var hs-var">streamFrameMaxOverhead</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-29"></span><span>    </span><span class="annot"><span class="annottext">[Int] -&gt; Int
+forall a. Num a =&gt; [a] -&gt; a
+forall (t :: * -&gt; *) a. (Foldable t, Num a) =&gt; t a -&gt; a
+</span><span class="hs-identifier hs-var">sum</span></span><span>
+</span><span id="line-30"></span><span>        </span><span class="hs-special">[</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">1</span></span><span> </span><span class="hs-comment">-- type</span><span>
+</span><span id="line-31"></span><span>        </span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">8</span></span><span> </span><span class="hs-comment">-- stream ID</span><span>
+</span><span id="line-32"></span><span>        </span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">8</span></span><span> </span><span class="hs-comment">-- offset</span><span>
+</span><span id="line-33"></span><span>        </span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">2</span></span><span> </span><span class="hs-comment">-- length</span><span>
+</span><span id="line-34"></span><span>        </span><span class="hs-special">]</span><span>
+</span><span id="line-35"></span><span>
+</span><span id="line-36"></span><span class="hs-comment">-- | STREAM frames taking at most the given octets, or 'Nothing' if nothing</span><span>
+</span><span id="line-37"></span><span class="hs-comment">--   is queued.  Entries are merged into one frame where they follow on in</span><span>
+</span><span id="line-38"></span><span class="hs-comment">--   the same stream.  An entry too large for the room left stops the taking;</span><span>
+</span><span id="line-39"></span><span class="hs-comment">--   the first one is split instead, and the rest put back in its place.</span><span>
+</span><span id="line-40"></span><span id="local-6989586621679129383"><span class="annot"><a href="Network.QMux.Sender.html#takeStreamFrames"><span class="hs-identifier hs-type">takeStreamFrames</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129383"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679129383"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Maybe</span></span><span> </span><span class="annot"><a href="Network.QMux.Sender.html#StreamFrames"><span class="hs-identifier hs-type">StreamFrames</span></a></span><span class="hs-special">)</span></span><span>
+</span><span id="line-41"></span><span id="takeStreamFrames"><span class="annot"><span class="annottext">takeStreamFrames :: forall c. HasSession c =&gt; c -&gt; Int -&gt; IO (Maybe StreamFrames)
+</span><a href="Network.QMux.Sender.html#takeStreamFrames"><span class="hs-identifier hs-var hs-var">takeStreamFrames</span></a></span></span><span> </span><span id="local-6989586621679129455"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129455"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span id="local-6989586621679129456"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129456"><span class="hs-identifier hs-var">budget</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-42"></span><span>    </span><span id="local-6989586621679129457"><span class="annot"><a href="#local-6989586621679129457"><span class="hs-identifier hs-var">mx</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">IO (Maybe TxStreamData)
+</span><a href="#local-6989586621679129458"><span class="hs-identifier hs-var">peekLive</span></a></span><span>
+</span><span id="line-43"></span><span>    </span><span class="hs-keyword">case</span><span> </span><span class="annot"><a href="#local-6989586621679129457"><span class="hs-identifier hs-type">mx</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-44"></span><span>        </span><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><span class="hs-identifier hs-var">Nothing</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">Maybe StreamFrames -&gt; IO (Maybe StreamFrames)
+forall a. a -&gt; IO a
+forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
+</span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="annot"><span class="annottext">Maybe StreamFrames
+forall a. Maybe a
+</span><span class="hs-identifier hs-var">Nothing</span></span><span>
+</span><span id="line-45"></span><span>        </span><span class="annot"><span class="hs-identifier hs-type">Just</span></span><span> </span><span id="local-6989586621679129459"><span class="annot"><span class="annottext">TxStreamData
+</span><a href="#local-6989586621679129459"><span class="hs-identifier hs-var">tx</span></a></span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">StreamFrames -&gt; Maybe StreamFrames
+forall a. a -&gt; Maybe a
+</span><span class="hs-identifier hs-var">Just</span></span><span> </span><span class="annot"><span class="annottext">(StreamFrames -&gt; Maybe StreamFrames)
+-&gt; IO StreamFrames -&gt; IO (Maybe StreamFrames)
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">TxStreamData -&gt; IO StreamFrames
+</span><a href="#local-6989586621679129461"><span class="hs-identifier hs-var">first</span></a></span><span> </span><span class="annot"><span class="annottext">TxStreamData
+</span><a href="#local-6989586621679129459"><span class="hs-identifier hs-var">tx</span></a></span><span>
+</span><span id="line-46"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-47"></span><span>    </span><span id="local-6989586621679129461"><span class="annot"><span class="annottext">first :: TxStreamData -&gt; IO StreamFrames
+</span><a href="#local-6989586621679129461"><span class="hs-identifier hs-var hs-var">first</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span><span> </span><span id="local-6989586621679129479"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129479"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span id="local-6989586621679129480"><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129480"><span class="hs-identifier hs-var">off</span></a></span></span><span> </span><span id="local-6989586621679129481"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129481"><span class="hs-identifier hs-var">dats</span></a></span></span><span> </span><span id="local-6989586621679129482"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129482"><span class="hs-identifier hs-var">len</span></a></span></span><span> </span><span id="local-6989586621679129483"><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129483"><span class="hs-identifier hs-var">fin</span></a></span></span><span class="hs-special">)</span><span>
+</span><span id="line-48"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129482"><span class="hs-identifier hs-var">len</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="Network.QMux.Sender.html#streamFrameMaxOverhead"><span class="hs-identifier hs-var">streamFrameMaxOverhead</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Fin
+forall a. Ord a =&gt; a -&gt; a -&gt; Fin
+</span><span class="hs-operator hs-var">&gt;</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129456"><span class="hs-identifier hs-var">budget</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-49"></span><span>            </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679129487"><span class="annot"><span class="annottext">n :: Int
+</span><a href="#local-6989586621679129487"><span class="hs-identifier hs-var hs-var hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129456"><span class="hs-identifier hs-var">budget</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="Network.QMux.Sender.html#streamFrameMaxOverhead"><span class="hs-identifier hs-var">streamFrameMaxOverhead</span></a></span><span>
+</span><span id="line-50"></span><span>                </span><span class="hs-special">(</span><span id="local-6989586621679129488"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129488"><span class="hs-identifier hs-var hs-var">dats1</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679129489"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129489"><span class="hs-identifier hs-var hs-var">dats2</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; [StreamData] -&gt; ([StreamData], [StreamData])
+</span><a href="Network.QMux.Sender.html#splitData"><span class="hs-identifier hs-var">splitData</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129487"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129481"><span class="hs-identifier hs-var">dats</span></a></span><span>
+</span><span id="line-51"></span><span>            </span><span class="annot"><span class="annottext">c -&gt; TxStreamData -&gt; IO ()
+forall c. HasSession c =&gt; c -&gt; TxStreamData -&gt; IO ()
+</span><a href="Network.QMux.Session.Queue.html#replaceSendStreamQ"><span class="hs-identifier hs-var">replaceSendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129455"><span class="hs-identifier hs-var">conn</span></a></span><span> </span><span class="annot"><span class="annottext">(TxStreamData -&gt; IO ()) -&gt; TxStreamData -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span>
+</span><span id="line-52"></span><span>                </span><span class="annot"><span class="annottext">Stream -&gt; Offset -&gt; [StreamData] -&gt; Int -&gt; Fin -&gt; TxStreamData
+</span><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-var">TxStreamData</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129479"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129480"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; Offset
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Offset
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129487"><span class="hs-identifier hs-var">n</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129489"><span class="hs-identifier hs-var">dats2</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129482"><span class="hs-identifier hs-var">len</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129487"><span class="hs-identifier hs-var">n</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129483"><span class="hs-identifier hs-var">fin</span></a></span><span>
+</span><span id="line-53"></span><span>            </span><span class="annot"><span class="annottext">StreamFrames -&gt; IO StreamFrames
+forall a. a -&gt; IO a
+forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
+</span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="annot"><span class="annottext">(StreamFrames -&gt; IO StreamFrames)
+-&gt; StreamFrames -&gt; IO StreamFrames
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">[Frame] -&gt; [Stream] -&gt; [Stream] -&gt; StreamFrames
+</span><a href="Network.QMux.Sender.html#StreamFrames"><span class="hs-identifier hs-var">StreamFrames</span></a></span><span> </span><span class="hs-special">[</span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; [StreamData] -&gt; Fin -&gt; Frame
+</span><a href="Network.QMux.Types.Frame.html#StreamF"><span class="hs-identifier hs-var">StreamF</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Stream -&gt; Offset
+</span><a href="Network.QMux.Stream.Types.html#streamId"><span class="hs-identifier hs-var">streamId</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129479"><span class="hs-identifier hs-var">s</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129480"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129488"><span class="hs-identifier hs-var">dats1</span></a></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">False</span></span><span class="hs-special">]</span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span class="hs-special">[</span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129479"><span class="hs-identifier hs-var">s</span></a></span><span class="hs-special">]</span><span>
+</span><span id="line-54"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-55"></span><span>            </span><span class="annot"><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">c -&gt; IO TxStreamData
+forall c. HasSession c =&gt; c -&gt; IO TxStreamData
+</span><a href="Network.QMux.Session.Queue.html#takeSendStreamQ"><span class="hs-identifier hs-var">takeSendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129455"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-56"></span><span>            </span><span id="local-6989586621679129495"><span class="annot"><a href="#local-6989586621679129495"><span class="hs-identifier hs-var">fin'</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><a href="Network.QMux.Sender.html#packFin"><span class="hs-identifier hs-type">packFin</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129455"><span class="hs-identifier hs-type">conn</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129479"><span class="hs-identifier hs-type">s</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129483"><span class="hs-identifier hs-type">fin</span></a></span><span>
+</span><span id="line-57"></span><span>            </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679129497"><span class="annot"><a href="#local-6989586621679129497"><span class="hs-identifier hs-var hs-var">frame</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; [StreamData] -&gt; Fin -&gt; Frame
+</span><a href="Network.QMux.Types.Frame.html#StreamF"><span class="hs-identifier hs-var">StreamF</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Stream -&gt; Offset
+</span><a href="Network.QMux.Stream.Types.html#streamId"><span class="hs-identifier hs-var">streamId</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129479"><span class="hs-identifier hs-var">s</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129480"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129481"><span class="hs-identifier hs-var">dats</span></a></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129495"><span class="hs-identifier hs-var">fin'</span></a></span><span>
+</span><span id="line-58"></span><span>                </span><span id="local-6989586621679129498"><span class="annot"><a href="#local-6989586621679129498"><span class="hs-identifier hs-var hs-var">sb</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">if</span><span> </span><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129495"><span class="hs-identifier hs-var">fin'</span></a></span><span> </span><span class="hs-keyword">then</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129479"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="annot"><span class="annottext">Stream -&gt; [Stream] -&gt; [Stream]
+forall a. a -&gt; [a] -&gt; [a]
+</span><span class="hs-glyph hs-var">:</span></span><span class="hs-special">)</span><span> </span><span class="hs-keyword">else</span><span> </span><span class="annot"><span class="annottext">[Stream] -&gt; [Stream]
+forall a. a -&gt; a
+</span><span class="hs-identifier hs-var">id</span></span><span>
+</span><span id="line-59"></span><span>            </span><span class="annot"><a href="#local-6989586621679129500"><span class="hs-identifier hs-type">loop</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129479"><span class="hs-identifier hs-type">s</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129497"><span class="hs-identifier hs-type">frame</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="#local-6989586621679129482"><span class="hs-identifier hs-type">len</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">+</span></span><span> </span><span class="annot"><a href="Network.QMux.Sender.html#streamFrameMaxOverhead"><span class="hs-identifier hs-type">streamFrameMaxOverhead</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="hs-identifier hs-type">id</span></span><span> </span><span class="annot"><a href="#local-6989586621679129498"><span class="hs-identifier hs-type">sb</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">s</span></span><span> </span><span class="annot"><span class="hs-glyph">:</span></span><span class="hs-special">)</span><span>
+</span><span id="line-60"></span><span>    </span><span class="hs-comment">-- Giving the application a moment, so that what it is about to queue</span><span>
+</span><span id="line-61"></span><span>    </span><span class="hs-comment">-- goes out in the same packet.</span><span>
+</span><span id="line-62"></span><span>    </span><span id="local-6989586621679129504"><span class="annot"><span class="annottext">peekMore :: IO (Maybe TxStreamData)
+</span><a href="#local-6989586621679129504"><span class="hs-identifier hs-var hs-var">peekMore</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-63"></span><span>        </span><span id="local-6989586621679129505"><span class="annot"><a href="#local-6989586621679129505"><span class="hs-identifier hs-var">mx</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">c -&gt; IO (Maybe TxStreamData)
+forall c. HasSession c =&gt; c -&gt; IO (Maybe TxStreamData)
+</span><a href="Network.QMux.Session.Queue.html#tryPeekSendStreamQ"><span class="hs-identifier hs-var">tryPeekSendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129455"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-64"></span><span>        </span><span class="hs-keyword">case</span><span> </span><span class="annot"><a href="#local-6989586621679129505"><span class="hs-identifier hs-type">mx</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-65"></span><span>            </span><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><span class="hs-identifier hs-var">Nothing</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">IO ()
+</span><span class="hs-identifier hs-var">yield</span></span><span> </span><span class="annot"><span class="annottext">IO () -&gt; IO (Maybe TxStreamData) -&gt; IO (Maybe TxStreamData)
+forall a b. IO a -&gt; IO b -&gt; IO b
+forall (m :: * -&gt; *) a b. Monad m =&gt; m a -&gt; m b -&gt; m b
+</span><span class="hs-operator hs-var">&gt;&gt;</span></span><span> </span><span class="annot"><span class="annottext">IO (Maybe TxStreamData)
+</span><a href="#local-6989586621679129458"><span class="hs-identifier hs-var">peekLive</span></a></span><span>
+</span><span id="line-66"></span><span>            </span><span class="annot"><span class="hs-identifier hs-type">Just</span></span><span> </span><span class="annot"><span class="annottext">TxStreamData
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">Maybe TxStreamData -&gt; IO (Maybe TxStreamData)
+</span><a href="#local-6989586621679129507"><span class="hs-identifier hs-var">dropReset</span></a></span><span> </span><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><a href="#local-6989586621679129505"><span class="hs-identifier hs-var">mx</span></a></span><span>
+</span><span id="line-67"></span><span>    </span><span id="local-6989586621679129458"><span class="annot"><span class="annottext">peekLive :: IO (Maybe TxStreamData)
+</span><a href="#local-6989586621679129458"><span class="hs-identifier hs-var hs-var">peekLive</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">c -&gt; IO (Maybe TxStreamData)
+forall c. HasSession c =&gt; c -&gt; IO (Maybe TxStreamData)
+</span><a href="Network.QMux.Session.Queue.html#tryPeekSendStreamQ"><span class="hs-identifier hs-var">tryPeekSendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129455"><span class="hs-identifier hs-var">conn</span></a></span><span> </span><span class="annot"><span class="annottext">IO (Maybe TxStreamData)
+-&gt; (Maybe TxStreamData -&gt; IO (Maybe TxStreamData))
+-&gt; IO (Maybe TxStreamData)
+forall a b. IO a -&gt; (a -&gt; IO b) -&gt; IO b
+forall (m :: * -&gt; *) a b. Monad m =&gt; m a -&gt; (a -&gt; m b) -&gt; m b
+</span><span class="hs-operator hs-var">&gt;&gt;=</span></span><span> </span><span class="annot"><span class="annottext">Maybe TxStreamData -&gt; IO (Maybe TxStreamData)
+</span><a href="#local-6989586621679129507"><span class="hs-identifier hs-var">dropReset</span></a></span><span>
+</span><span id="line-68"></span><span>    </span><span class="hs-comment">-- RFC 9000 Sec 3.3: no STREAM frame for a stream in &quot;Reset Sent&quot;, so</span><span>
+</span><span id="line-69"></span><span>    </span><span class="hs-comment">-- what a reset stream has queued goes nowhere.</span><span>
+</span><span id="line-70"></span><span>    </span><span id="local-6989586621679129507"><span class="annot"><span class="annottext">dropReset :: Maybe TxStreamData -&gt; IO (Maybe TxStreamData)
+</span><a href="#local-6989586621679129507"><span class="hs-identifier hs-var hs-var">dropReset</span></a></span></span><span> </span><span id="local-6989586621679129518"><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><a href="#local-6989586621679129518"><span class="hs-identifier hs-var">mx</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">case</span><span> </span><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><a href="#local-6989586621679129518"><span class="hs-identifier hs-var">mx</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-71"></span><span>        </span><span class="annot"><span class="hs-identifier hs-type">Just</span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span><span> </span><span id="local-6989586621679129519"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129519"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><span class="hs-identifier">_</span></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><span class="hs-identifier">_</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-identifier">_</span></span><span> </span><span id="local-6989586621679129520"><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129520"><span class="hs-identifier hs-var">fin</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-72"></span><span>            </span><span id="local-6989586621679129521"><span class="annot"><a href="#local-6989586621679129521"><span class="hs-identifier hs-var">reset</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">Stream -&gt; IO Fin
+</span><a href="Network.QMux.Stream.Misc.html#isTxStreamReset"><span class="hs-identifier hs-var">isTxStreamReset</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129519"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-73"></span><span>            </span><span class="hs-keyword">if</span><span> </span><span class="annot"><a href="#local-6989586621679129521"><span class="hs-identifier hs-type">reset</span></a></span><span>
+</span><span id="line-74"></span><span>                </span><span class="hs-keyword">then</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-75"></span><span>                    </span><span class="annot"><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><a href="Network.QMux.Session.Queue.html#takeSendStreamQ"><span class="hs-identifier hs-type">takeSendStreamQ</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129455"><span class="hs-identifier hs-type">conn</span></a></span><span>
+</span><span id="line-76"></span><span>                    </span><span class="annot"><span class="hs-identifier hs-type">when</span></span><span> </span><span class="annot"><a href="#local-6989586621679129520"><span class="hs-identifier hs-type">fin</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">$</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#syncFinTx"><span class="hs-identifier hs-type">syncFinTx</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129519"><span class="hs-identifier hs-type">s</span></a></span><span>
+</span><span id="line-77"></span><span>                    </span><span class="annot"><a href="#local-6989586621679129458"><span class="hs-identifier hs-type">peekLive</span></a></span><span>
+</span><span id="line-78"></span><span>                </span><span class="hs-keyword">else</span><span> </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><a href="#local-6989586621679129518"><span class="hs-identifier hs-type">mx</span></a></span><span>
+</span><span id="line-79"></span><span>        </span><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><span class="hs-identifier hs-var">Nothing</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">Maybe TxStreamData -&gt; IO (Maybe TxStreamData)
+forall a. a -&gt; IO a
+forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
+</span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><a href="#local-6989586621679129518"><span class="hs-identifier hs-var">mx</span></a></span><span>
+</span><span id="line-80"></span><span>    </span><span class="annot"><a href="#local-6989586621679129500"><span class="hs-identifier hs-type">loop</span></a></span><span>
+</span><span id="line-81"></span><span>        </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span>
+</span><span id="line-82"></span><span>        </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#Frame"><span class="hs-identifier hs-type">Frame</span></a></span><span>
+</span><span id="line-83"></span><span>        </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span>
+</span><span id="line-84"></span><span>        </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Types.Frame.html#Frame"><span class="hs-identifier hs-type">Frame</span></a></span><span class="hs-special">]</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Types.Frame.html#Frame"><span class="hs-identifier hs-type">Frame</span></a></span><span class="hs-special">]</span><span class="hs-special">)</span><span>
+</span><span id="line-85"></span><span>        </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">]</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">]</span><span class="hs-special">)</span><span>
+</span><span id="line-86"></span><span>        </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">]</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span class="hs-special">]</span><span class="hs-special">)</span><span>
+</span><span id="line-87"></span><span>        </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Sender.html#StreamFrames"><span class="hs-identifier hs-type">StreamFrames</span></a></span><span>
+</span><span id="line-88"></span><span>    </span><span id="local-6989586621679129500"><span class="annot"><span class="annottext">loop :: Stream
+-&gt; Frame
+-&gt; Int
+-&gt; ([Frame] -&gt; [Frame])
+-&gt; ([Stream] -&gt; [Stream])
+-&gt; ([Stream] -&gt; [Stream])
+-&gt; IO StreamFrames
+</span><a href="#local-6989586621679129500"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span id="local-6989586621679129524"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129524"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span id="local-6989586621679129525"><span class="annot"><span class="annottext">Frame
+</span><a href="#local-6989586621679129525"><span class="hs-identifier hs-var">frame</span></a></span></span><span> </span><span id="local-6989586621679129526"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129526"><span class="hs-identifier hs-var">total</span></a></span></span><span> </span><span id="local-6989586621679129527"><span class="annot"><span class="annottext">[Frame] -&gt; [Frame]
+</span><a href="#local-6989586621679129527"><span class="hs-identifier hs-var">build</span></a></span></span><span> </span><span id="local-6989586621679129528"><span class="annot"><span class="annottext">[Stream] -&gt; [Stream]
+</span><a href="#local-6989586621679129528"><span class="hs-identifier hs-var">sb</span></a></span></span><span> </span><span id="local-6989586621679129529"><span class="annot"><span class="annottext">[Stream] -&gt; [Stream]
+</span><a href="#local-6989586621679129529"><span class="hs-identifier hs-var">cb</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-89"></span><span>        </span><span id="local-6989586621679129530"><span class="annot"><a href="#local-6989586621679129530"><span class="hs-identifier hs-var">mx</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">IO (Maybe TxStreamData)
+</span><a href="#local-6989586621679129504"><span class="hs-identifier hs-var">peekMore</span></a></span><span>
+</span><span id="line-90"></span><span>        </span><span class="hs-keyword">case</span><span> </span><span class="annot"><a href="#local-6989586621679129530"><span class="hs-identifier hs-type">mx</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-91"></span><span>            </span><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><span class="hs-identifier hs-var">Nothing</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">IO StreamFrames
+</span><a href="#local-6989586621679129531"><span class="hs-identifier hs-var">done</span></a></span><span>
+</span><span id="line-92"></span><span>            </span><span class="annot"><span class="hs-identifier hs-type">Just</span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span><span> </span><span id="local-6989586621679129532"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129532"><span class="hs-identifier hs-var">s1</span></a></span></span><span> </span><span id="local-6989586621679129533"><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129533"><span class="hs-identifier hs-var">off1</span></a></span></span><span> </span><span id="local-6989586621679129534"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129534"><span class="hs-identifier hs-var">dats1</span></a></span></span><span> </span><span id="local-6989586621679129535"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129535"><span class="hs-identifier hs-var">len1</span></a></span></span><span> </span><span id="local-6989586621679129536"><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129536"><span class="hs-identifier hs-var">fin1</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-93"></span><span>                </span><span class="hs-comment">-- Entries of the same stream are merged into one frame,</span><span>
+</span><span id="line-94"></span><span>                </span><span class="hs-comment">-- any other stream needs a frame of its own.</span><span>
+</span><span id="line-95"></span><span>                </span><span class="hs-comment">-- Merged only where it follows on.</span><span>
+</span><span id="line-96"></span><span>                </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679129537"><span class="annot"><span class="annottext">sid :: Offset
+</span><a href="#local-6989586621679129537"><span class="hs-identifier hs-var hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Stream -&gt; Offset
+</span><a href="Network.QMux.Stream.Types.html#streamId"><span class="hs-identifier hs-var">streamId</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129524"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-97"></span><span>                    </span><span id="local-6989586621679129538"><span class="annot"><span class="annottext">sid1 :: Offset
+</span><a href="#local-6989586621679129538"><span class="hs-identifier hs-var hs-var">sid1</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Stream -&gt; Offset
+</span><a href="Network.QMux.Stream.Types.html#streamId"><span class="hs-identifier hs-var">streamId</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129532"><span class="hs-identifier hs-var">s1</span></a></span><span>
+</span><span id="line-98"></span><span>                    </span><span class="hs-special">(</span><span id="local-6989586621679129541"><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129541"><span class="hs-identifier hs-var">off</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679129542"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129542"><span class="hs-identifier hs-var">dats</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">case</span><span> </span><span class="annot"><span class="annottext">Frame
+</span><a href="#local-6989586621679129525"><span class="hs-identifier hs-var">frame</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-99"></span><span>                        </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamF"><span class="hs-identifier hs-type">StreamF</span></a></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><span class="hs-identifier">_</span></span><span> </span><span id="local-6989586621679129543"><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129543"><span class="hs-identifier hs-var">o</span></a></span></span><span> </span><span id="local-6989586621679129544"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129544"><span class="hs-identifier hs-var">d</span></a></span></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129543"><span class="hs-identifier hs-var">o</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129544"><span class="hs-identifier hs-var">d</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-100"></span><span>                        </span><span class="annot"><span class="annottext">Frame
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">[Char] -&gt; (Offset, [StreamData])
+forall a. HasCallStack =&gt; [Char] -&gt; a
+</span><span class="hs-identifier hs-var">error</span></span><span> </span><span class="annot"><span class="annottext">[Char]
+</span><span class="hs-string">&quot;takeStreamFrames&quot;</span></span><span>
+</span><span id="line-101"></span><span>                    </span><span id="local-6989586621679129552"><span class="annot"><span class="annottext">merged :: Fin
+</span><a href="#local-6989586621679129552"><span class="hs-identifier hs-var hs-var">merged</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129537"><span class="hs-identifier hs-var">sid</span></a></span><span> </span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; Fin
+forall a. Eq a =&gt; a -&gt; a -&gt; Fin
+</span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129538"><span class="hs-identifier hs-var">sid1</span></a></span><span> </span><span class="annot"><span class="annottext">Fin -&gt; Fin -&gt; Fin
+</span><span class="hs-operator hs-var">&amp;&amp;</span></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129541"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; Offset
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Offset
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">[StreamData] -&gt; Int
+</span><a href="Network.QMux.Utils.html#totalLen"><span class="hs-identifier hs-var">totalLen</span></a></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129542"><span class="hs-identifier hs-var">dats</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; Fin
+forall a. Eq a =&gt; a -&gt; a -&gt; Fin
+</span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129533"><span class="hs-identifier hs-var">off1</span></a></span><span>
+</span><span id="line-102"></span><span>                    </span><span id="local-6989586621679129556"><span class="annot"><span class="annottext">cost :: Int
+</span><a href="#local-6989586621679129556"><span class="hs-identifier hs-var hs-var">cost</span></a></span></span><span>
+</span><span id="line-103"></span><span>                        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129552"><span class="hs-identifier hs-var">merged</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129535"><span class="hs-identifier hs-var">len1</span></a></span><span>
+</span><span id="line-104"></span><span>                        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129535"><span class="hs-identifier hs-var">len1</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="Network.QMux.Sender.html#streamFrameMaxOverhead"><span class="hs-identifier hs-var">streamFrameMaxOverhead</span></a></span><span>
+</span><span id="line-105"></span><span>                    </span><span id="local-6989586621679129558"><span class="annot"><span class="annottext">total1 :: Int
+</span><a href="#local-6989586621679129558"><span class="hs-identifier hs-var hs-var">total1</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129556"><span class="hs-identifier hs-var">cost</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129526"><span class="hs-identifier hs-var">total</span></a></span><span>
+</span><span id="line-106"></span><span>                </span><span class="hs-keyword">if</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129558"><span class="hs-identifier hs-var">total1</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Fin
+forall a. Ord a =&gt; a -&gt; a -&gt; Fin
+</span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129456"><span class="hs-identifier hs-var">budget</span></a></span><span>
+</span><span id="line-107"></span><span>                    </span><span class="hs-keyword">then</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-108"></span><span>                        </span><span class="annot"><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">c -&gt; IO TxStreamData
+forall c. HasSession c =&gt; c -&gt; IO TxStreamData
+</span><a href="Network.QMux.Session.Queue.html#takeSendStreamQ"><span class="hs-identifier hs-var">takeSendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129455"><span class="hs-identifier hs-var">conn</span></a></span><span> </span><span class="hs-comment">-- cf peekMore</span><span>
+</span><span id="line-109"></span><span>                        </span><span id="local-6989586621679129560"><span class="annot"><a href="#local-6989586621679129560"><span class="hs-identifier hs-var">fin1'</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><a href="Network.QMux.Sender.html#packFin"><span class="hs-identifier hs-type">packFin</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129455"><span class="hs-identifier hs-type">conn</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129532"><span class="hs-identifier hs-type">s1</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129536"><span class="hs-identifier hs-type">fin1</span></a></span><span> </span><span class="hs-comment">-- must be after takeSendStreamQ</span><span>
+</span><span id="line-110"></span><span>                        </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679129561"><span class="annot"><a href="#local-6989586621679129561"><span class="hs-identifier hs-var hs-var">sb1</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">if</span><span> </span><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129560"><span class="hs-identifier hs-var">fin1'</span></a></span><span> </span><span class="hs-keyword">then</span><span> </span><span class="annot"><span class="annottext">[Stream] -&gt; [Stream]
+</span><a href="#local-6989586621679129528"><span class="hs-identifier hs-var">sb</span></a></span><span> </span><span class="annot"><span class="annottext">([Stream] -&gt; [Stream])
+-&gt; ([Stream] -&gt; [Stream]) -&gt; [Stream] -&gt; [Stream]
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129532"><span class="hs-identifier hs-var">s1</span></a></span><span> </span><span class="annot"><span class="annottext">Stream -&gt; [Stream] -&gt; [Stream]
+forall a. a -&gt; [a] -&gt; [a]
+</span><span class="hs-glyph hs-var">:</span></span><span class="hs-special">)</span><span> </span><span class="hs-keyword">else</span><span> </span><span class="annot"><span class="annottext">[Stream] -&gt; [Stream]
+</span><a href="#local-6989586621679129528"><span class="hs-identifier hs-var">sb</span></a></span><span>
+</span><span id="line-111"></span><span>                        </span><span class="hs-keyword">if</span><span> </span><span class="annot"><a href="#local-6989586621679129552"><span class="hs-identifier hs-type">merged</span></a></span><span>
+</span><span id="line-112"></span><span>                            </span><span class="hs-keyword">then</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-113"></span><span>                                </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679129563"><span class="annot"><a href="#local-6989586621679129563"><span class="hs-identifier hs-var hs-var">frame1</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; [StreamData] -&gt; Fin -&gt; Frame
+</span><a href="Network.QMux.Types.Frame.html#StreamF"><span class="hs-identifier hs-var">StreamF</span></a></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129537"><span class="hs-identifier hs-var">sid</span></a></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129541"><span class="hs-identifier hs-var">off</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129542"><span class="hs-identifier hs-var">dats</span></a></span><span> </span><span class="annot"><span class="annottext">[StreamData] -&gt; [StreamData] -&gt; [StreamData]
+forall a. [a] -&gt; [a] -&gt; [a]
+</span><span class="hs-operator hs-var">++</span></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129534"><span class="hs-identifier hs-var">dats1</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129560"><span class="hs-identifier hs-var">fin1'</span></a></span><span>
+</span><span id="line-114"></span><span>                                </span><span class="annot"><a href="#local-6989586621679129500"><span class="hs-identifier hs-type">loop</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129532"><span class="hs-identifier hs-type">s1</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129563"><span class="hs-identifier hs-type">frame1</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129558"><span class="hs-identifier hs-type">total1</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129527"><span class="hs-identifier hs-type">build</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129561"><span class="hs-identifier hs-type">sb1</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129529"><span class="hs-identifier hs-type">cb</span></a></span><span>
+</span><span id="line-115"></span><span>                            </span><span class="hs-keyword">else</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-116"></span><span>                                </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679129564"><span class="annot"><a href="#local-6989586621679129564"><span class="hs-identifier hs-var hs-var">frame1</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; [StreamData] -&gt; Fin -&gt; Frame
+</span><a href="Network.QMux.Types.Frame.html#StreamF"><span class="hs-identifier hs-var">StreamF</span></a></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129538"><span class="hs-identifier hs-var">sid1</span></a></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><a href="#local-6989586621679129533"><span class="hs-identifier hs-var">off1</span></a></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129534"><span class="hs-identifier hs-var">dats1</span></a></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><a href="#local-6989586621679129560"><span class="hs-identifier hs-var">fin1'</span></a></span><span>
+</span><span id="line-117"></span><span>                                </span><span class="annot"><a href="#local-6989586621679129500"><span class="hs-identifier hs-type">loop</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129532"><span class="hs-identifier hs-type">s1</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129564"><span class="hs-identifier hs-type">frame1</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129558"><span class="hs-identifier hs-type">total1</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="#local-6989586621679129527"><span class="hs-identifier hs-type">build</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">.</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">frame</span></span><span> </span><span class="annot"><span class="hs-glyph">:</span></span><span class="hs-special">)</span><span class="hs-special">)</span><span> </span><span class="annot"><a href="#local-6989586621679129561"><span class="hs-identifier hs-type">sb1</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="#local-6989586621679129529"><span class="hs-identifier hs-type">cb</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">.</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">s1</span></span><span> </span><span class="annot"><span class="hs-glyph">:</span></span><span class="hs-special">)</span><span class="hs-special">)</span><span>
+</span><span id="line-118"></span><span>                    </span><span class="hs-keyword">else</span><span> </span><span class="annot"><span class="annottext">IO StreamFrames
+</span><a href="#local-6989586621679129531"><span class="hs-identifier hs-var">done</span></a></span><span>
+</span><span id="line-119"></span><span>      </span><span class="hs-keyword">where</span><span>
+</span><span id="line-120"></span><span>        </span><span id="local-6989586621679129531"><span class="annot"><span class="annottext">done :: IO StreamFrames
+</span><a href="#local-6989586621679129531"><span class="hs-identifier hs-var hs-var">done</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">StreamFrames -&gt; IO StreamFrames
+forall a. a -&gt; IO a
+forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
+</span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="annot"><span class="annottext">(StreamFrames -&gt; IO StreamFrames)
+-&gt; StreamFrames -&gt; IO StreamFrames
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">[Frame] -&gt; [Stream] -&gt; [Stream] -&gt; StreamFrames
+</span><a href="Network.QMux.Sender.html#StreamFrames"><span class="hs-identifier hs-var">StreamFrames</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">[Frame] -&gt; [Frame]
+</span><a href="#local-6989586621679129527"><span class="hs-identifier hs-var">build</span></a></span><span> </span><span class="hs-special">[</span><span class="annot"><span class="annottext">Frame
+</span><a href="#local-6989586621679129525"><span class="hs-identifier hs-var">frame</span></a></span><span class="hs-special">]</span><span class="hs-special">)</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">[Stream] -&gt; [Stream]
+</span><a href="#local-6989586621679129528"><span class="hs-identifier hs-var">sb</span></a></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span class="hs-special">)</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">[Stream] -&gt; [Stream]
+</span><a href="#local-6989586621679129529"><span class="hs-identifier hs-var">cb</span></a></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span class="hs-special">)</span><span>
+</span><span id="line-121"></span><span>
+</span><span id="line-122"></span><span class="annot"><span class="hs-comment">-- | Taking the FIN queued right after, if it is for the same stream.</span></span><span>
+</span><span id="line-123"></span><span id="local-6989586621679129405"><span class="annot"><a href="Network.QMux.Sender.html#packFin"><span class="hs-identifier hs-type">packFin</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679129405"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679129405"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#Stream"><span class="hs-identifier hs-type">Stream</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span></span><span>
+</span><span id="line-124"></span><span id="packFin"><span class="annot"><span class="annottext">packFin :: forall c. HasSession c =&gt; c -&gt; Stream -&gt; Fin -&gt; IO Fin
+</span><a href="Network.QMux.Sender.html#packFin"><span class="hs-identifier hs-var hs-var">packFin</span></a></span></span><span> </span><span class="annot"><span class="annottext">c
+</span><span class="hs-identifier">_</span></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><span class="hs-identifier">_</span></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">True</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Fin -&gt; IO Fin
+forall a. a -&gt; IO a
+forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
+</span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">True</span></span><span>
+</span><span id="line-125"></span><span class="annot"><a href="Network.QMux.Sender.html#packFin"><span class="hs-identifier hs-var">packFin</span></a></span><span> </span><span id="local-6989586621679129580"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129580"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span id="local-6989586621679129581"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129581"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">False</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-126"></span><span>    </span><span id="local-6989586621679129582"><span class="annot"><a href="#local-6989586621679129582"><span class="hs-identifier hs-var">mx</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">c -&gt; IO (Maybe TxStreamData)
+forall c. HasSession c =&gt; c -&gt; IO (Maybe TxStreamData)
+</span><a href="Network.QMux.Session.Queue.html#tryPeekSendStreamQ"><span class="hs-identifier hs-var">tryPeekSendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129580"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-127"></span><span>    </span><span class="hs-keyword">case</span><span> </span><span class="annot"><a href="#local-6989586621679129582"><span class="hs-identifier hs-type">mx</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-128"></span><span>        </span><span class="annot"><span class="hs-identifier hs-type">Just</span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span><span> </span><span id="local-6989586621679129583"><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129583"><span class="hs-identifier hs-var">s1</span></a></span></span><span> </span><span class="annot"><span class="annottext">Offset
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">True</span></span><span class="hs-special">)</span><span>
+</span><span id="line-129"></span><span>            </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Stream -&gt; Offset
+</span><a href="Network.QMux.Stream.Types.html#streamId"><span class="hs-identifier hs-var">streamId</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129581"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="annot"><span class="annottext">Offset -&gt; Offset -&gt; Fin
+forall a. Eq a =&gt; a -&gt; a -&gt; Fin
+</span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">Stream -&gt; Offset
+</span><a href="Network.QMux.Stream.Types.html#streamId"><span class="hs-identifier hs-var">streamId</span></a></span><span> </span><span class="annot"><span class="annottext">Stream
+</span><a href="#local-6989586621679129583"><span class="hs-identifier hs-var">s1</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-130"></span><span>                </span><span class="annot"><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">c -&gt; IO TxStreamData
+forall c. HasSession c =&gt; c -&gt; IO TxStreamData
+</span><a href="Network.QMux.Session.Queue.html#takeSendStreamQ"><span class="hs-identifier hs-var">takeSendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679129580"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-131"></span><span>                </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">True</span></span><span>
+</span><span id="line-132"></span><span>        </span><span class="annot"><span class="annottext">Maybe TxStreamData
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">Fin -&gt; IO Fin
+forall a. a -&gt; IO a
+forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
+</span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">False</span></span><span>
+</span><span id="line-133"></span><span>
+</span><span id="line-134"></span><span class="annot"><span class="hs-comment">-- | Splitting data at the given octets, slicing one piece if it must.</span></span><span>
+</span><span id="line-135"></span><span class="annot"><a href="Network.QMux.Sender.html#splitData"><span class="hs-identifier hs-type">splitData</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">[</span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span class="hs-special">]</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="hs-special">[</span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span class="hs-special">]</span><span class="hs-special">,</span><span> </span><span class="hs-special">[</span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span class="hs-special">]</span><span class="hs-special">)</span><span>
+</span><span id="line-136"></span><span id="splitData"><span class="annot"><span class="annottext">splitData :: Int -&gt; [StreamData] -&gt; ([StreamData], [StreamData])
+</span><a href="Network.QMux.Sender.html#splitData"><span class="hs-identifier hs-var hs-var">splitData</span></a></span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="hs-special">[</span><span class="hs-special">]</span><span class="hs-special">,</span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span class="hs-special">)</span><span>
+</span><span id="line-137"></span><span class="annot"><a href="Network.QMux.Sender.html#splitData"><span class="hs-identifier hs-var">splitData</span></a></span><span> </span><span id="local-6989586621679129585"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129585"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span id="local-6989586621679129586"><span class="annot"><span class="annottext">bbs :: [StreamData]
+</span><a href="#local-6989586621679129586"><span class="hs-identifier hs-var">bbs</span></a></span></span><span class="hs-glyph">@</span><span class="hs-special">(</span><span id="local-6989586621679129587"><span class="annot"><span class="annottext">StreamData
+</span><a href="#local-6989586621679129587"><span class="hs-identifier hs-var">b</span></a></span></span><span> </span><span class="annot"><span class="hs-glyph hs-type">:</span></span><span> </span><span id="local-6989586621679129588"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129588"><span class="hs-identifier hs-var">bs</span></a></span></span><span class="hs-special">)</span><span>
+</span><span id="line-138"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129585"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Fin
+forall a. Ord a =&gt; a -&gt; a -&gt; Fin
+</span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">0</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="hs-special">[</span><span class="hs-special">]</span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129586"><span class="hs-identifier hs-var">bbs</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-139"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129589"><span class="hs-identifier hs-var">len</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Fin
+forall a. Ord a =&gt; a -&gt; a -&gt; Fin
+</span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129585"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">let</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679129591"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129591"><span class="hs-identifier hs-var">xs</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679129592"><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129592"><span class="hs-identifier hs-var">ys</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; [StreamData] -&gt; ([StreamData], [StreamData])
+</span><a href="Network.QMux.Sender.html#splitData"><span class="hs-identifier hs-var">splitData</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129585"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129589"><span class="hs-identifier hs-var">len</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129588"><span class="hs-identifier hs-var">bs</span></a></span><span> </span><span class="hs-keyword">in</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamData
+</span><a href="#local-6989586621679129587"><span class="hs-identifier hs-var">b</span></a></span><span> </span><span class="annot"><span class="annottext">StreamData -&gt; [StreamData] -&gt; [StreamData]
+forall a. a -&gt; [a] -&gt; [a]
+</span><span class="hs-glyph hs-var">:</span></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129591"><span class="hs-identifier hs-var">xs</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129592"><span class="hs-identifier hs-var">ys</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-140"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Fin
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">let</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679129593"><span class="annot"><span class="annottext">StreamData
+</span><a href="#local-6989586621679129593"><span class="hs-identifier hs-var">u</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679129594"><span class="annot"><span class="annottext">StreamData
+</span><a href="#local-6989586621679129594"><span class="hs-identifier hs-var">v</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; StreamData -&gt; (StreamData, StreamData)
+</span><span class="hs-identifier hs-var">BS.splitAt</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679129585"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">StreamData
+</span><a href="#local-6989586621679129587"><span class="hs-identifier hs-var">b</span></a></span><span> </span><span class="hs-keyword">in</span><span> </span><span class="hs-special">(</span><span class="hs-special">[</span><span class="annot"><span class="annottext">StreamData
+</span><a href="#local-6989586621679129593"><span class="hs-identifier hs-var">u</span></a></span><span class="hs-special">]</span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">StreamData
+</span><a href="#local-6989586621679129594"><span class="hs-identifier hs-var">v</span></a></span><span> </span><span class="annot"><span class="annottext">StreamData -&gt; [StreamData] -&gt; [StreamData]
+forall a. a -&gt; [a] -&gt; [a]
+</span><span class="hs-glyph hs-var">:</span></span><span> </span><span class="annot"><span class="annottext">[StreamData]
+</span><a href="#local-6989586621679129588"><span class="hs-identifier hs-var">bs</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-141"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-142"></span><span>    </span><span id="local-6989586621679129589"><span class="annot"><span class="annottext">len :: Int
+</span><a href="#local-6989586621679129589"><span class="hs-identifier hs-var hs-var">len</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">StreamData -&gt; Int
+</span><span class="hs-identifier hs-var">BS.length</span></span><span> </span><span class="annot"><span class="annottext">StreamData
+</span><a href="#local-6989586621679129587"><span class="hs-identifier hs-var">b</span></a></span><span>
+</span><span id="line-143"></span></pre></body></html>

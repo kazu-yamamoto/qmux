@@ -1,0 +1,215 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" type="text/css" href="style.css" /><script type="text/javascript" src="highlight.js"></script></head><body><pre><span class="hs-comment">-- | The queues between the stream layer and the application, and the</span><span>
+</span><span id="line-2"></span><span class="hs-comment">--   transport.</span><span>
+</span><span id="line-3"></span><span class="hs-keyword">module</span><span> </span><span class="annot"><a href="Network.QMux.Session.Queue.html"><span class="hs-identifier">Network.QMux.Session.Queue</span></a></span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-4"></span><span>
+</span><span id="line-5"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Control.Concurrent.STM</span></span><span>
+</span><span id="line-6"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Control.Monad</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">void</span></span><span class="hs-special">)</span><span>
+</span><span id="line-7"></span><span>
+</span><span id="line-8"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html"><span class="hs-identifier">Network.QMux.Session.Types</span></a></span><span>
+</span><span id="line-9"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Stream.html"><span class="hs-identifier">Network.QMux.Stream</span></a></span><span>
+</span><span id="line-10"></span><span>
+</span><span id="line-11"></span><span id="local-6989586621679127649"><span class="annot"><a href="Network.QMux.Session.Queue.html#takeInput"><span class="hs-identifier hs-type">takeInput</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127649"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127649"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Input"><span class="hs-identifier hs-type">Input</span></a></span></span><span>
+</span><span id="line-12"></span><span id="takeInput"><span class="annot"><span class="annottext">takeInput :: forall c. HasSession c =&gt; c -&gt; IO Input
+</span><a href="Network.QMux.Session.Queue.html#takeInput"><span class="hs-identifier hs-var hs-var">takeInput</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM Input -&gt; IO Input
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM Input -&gt; IO Input) -&gt; (c -&gt; STM Input) -&gt; c -&gt; IO Input
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; STM Input
+forall c. HasSession c =&gt; c -&gt; STM Input
+</span><a href="Network.QMux.Session.Queue.html#takeInputSTM"><span class="hs-identifier hs-var">takeInputSTM</span></a></span><span>
+</span><span id="line-13"></span><span>
+</span><span id="line-14"></span><span id="local-6989586621679127658"><span class="annot"><a href="Network.QMux.Session.Queue.html#takeInputSTM"><span class="hs-identifier hs-type">takeInputSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127658"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127658"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Input"><span class="hs-identifier hs-type">Input</span></a></span></span><span>
+</span><span id="line-15"></span><span id="takeInputSTM"><span class="annot"><span class="annottext">takeInputSTM :: forall c. HasSession c =&gt; c -&gt; STM Input
+</span><a href="Network.QMux.Session.Queue.html#takeInputSTM"><span class="hs-identifier hs-var hs-var">takeInputSTM</span></a></span></span><span> </span><span id="local-6989586621679127704"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127704"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TQueue Input -&gt; STM Input
+forall a. TQueue a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTQueue</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Session -&gt; TQueue Input
+</span><a href="Network.QMux.Session.Types.html#inputQ"><span class="hs-identifier hs-var">inputQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue Input) -&gt; Session -&gt; TQueue Input
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127704"><span class="hs-identifier hs-var">conn</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">STM Input -&gt; STM Input -&gt; STM Input
+forall a. STM a -&gt; STM a -&gt; STM a
+</span><span class="hs-operator hs-var">`orElse`</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; STM Input
+forall c a. HasSession c =&gt; c -&gt; STM a
+</span><a href="Network.QMux.Session.Types.html#waitFinishedSTM"><span class="hs-identifier hs-var">waitFinishedSTM</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127704"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-16"></span><span>
+</span><span id="line-17"></span><span class="hs-comment">-- | Waiting until 'Network.QUIC.acceptStream' would not block: a stream</span><span>
+</span><span id="line-18"></span><span class="hs-comment">--   the peer opened is waiting, or the connection has ended.</span><span>
+</span><span id="line-19"></span><span class="hs-comment">--</span><span>
+</span><span id="line-20"></span><span class="hs-comment">--   @since 0.3.25</span><span>
+</span><span id="line-21"></span><span id="local-6989586621679127671"><span class="annot"><a href="Network.QMux.Session.Queue.html#waitAcceptableSTM"><span class="hs-identifier hs-type">waitAcceptableSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127671"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127671"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span></span><span>
+</span><span id="line-22"></span><span id="waitAcceptableSTM"><span class="annot"><span class="annottext">waitAcceptableSTM :: forall c. HasSession c =&gt; c -&gt; STM ()
+</span><a href="Network.QMux.Session.Queue.html#waitAcceptableSTM"><span class="hs-identifier hs-var hs-var">waitAcceptableSTM</span></a></span></span><span> </span><span id="local-6989586621679127716"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127716"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-23"></span><span>    </span><span class="annot"><span class="annottext">STM Input -&gt; STM ()
+forall (f :: * -&gt; *) a. Functor f =&gt; f a -&gt; f ()
+</span><span class="hs-identifier hs-var">void</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">TQueue Input -&gt; STM Input
+forall a. TQueue a -&gt; STM a
+</span><span class="hs-identifier hs-var">peekTQueue</span></span><span> </span><span class="annot"><span class="annottext">(TQueue Input -&gt; STM Input) -&gt; TQueue Input -&gt; STM Input
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Session -&gt; TQueue Input
+</span><a href="Network.QMux.Session.Types.html#inputQ"><span class="hs-identifier hs-var">inputQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue Input) -&gt; Session -&gt; TQueue Input
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127716"><span class="hs-identifier hs-var">conn</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">STM () -&gt; STM () -&gt; STM ()
+forall a. STM a -&gt; STM a -&gt; STM a
+</span><span class="hs-operator hs-var">`orElse`</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; STM ()
+forall c. HasSession c =&gt; c -&gt; STM ()
+</span><a href="Network.QMux.Session.Types.html#connectionEndedSTM"><span class="hs-identifier hs-var">connectionEndedSTM</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127716"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-24"></span><span>
+</span><span id="line-25"></span><span id="local-6989586621679127675"><span class="annot"><a href="Network.QMux.Session.Queue.html#putInput"><span class="hs-identifier hs-type">putInput</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127675"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127675"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#Input"><span class="hs-identifier hs-type">Input</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span></span><span>
+</span><span id="line-26"></span><span id="putInput"><span class="annot"><span class="annottext">putInput :: forall c. HasSession c =&gt; c -&gt; Input -&gt; IO ()
+</span><a href="Network.QMux.Session.Queue.html#putInput"><span class="hs-identifier hs-var hs-var">putInput</span></a></span></span><span> </span><span id="local-6989586621679127722"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127722"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span id="local-6989586621679127723"><span class="annot"><span class="annottext">Input
+</span><a href="#local-6989586621679127723"><span class="hs-identifier hs-var">inp</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; STM () -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TQueue Input -&gt; Input -&gt; STM ()
+forall a. TQueue a -&gt; a -&gt; STM ()
+</span><span class="hs-identifier hs-var">writeTQueue</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Session -&gt; TQueue Input
+</span><a href="Network.QMux.Session.Types.html#inputQ"><span class="hs-identifier hs-var">inputQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue Input) -&gt; Session -&gt; TQueue Input
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127722"><span class="hs-identifier hs-var">conn</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Input
+</span><a href="#local-6989586621679127723"><span class="hs-identifier hs-var">inp</span></a></span><span>
+</span><span id="line-27"></span><span>
+</span><span id="line-28"></span><span id="local-6989586621679127678"><span class="annot"><a href="Network.QMux.Session.Queue.html#takeSendStreamQ"><span class="hs-identifier hs-type">takeSendStreamQ</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127678"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127678"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span></span><span>
+</span><span id="line-29"></span><span id="takeSendStreamQ"><span class="annot"><span class="annottext">takeSendStreamQ :: forall c. HasSession c =&gt; c -&gt; IO TxStreamData
+</span><a href="Network.QMux.Session.Queue.html#takeSendStreamQ"><span class="hs-identifier hs-var hs-var">takeSendStreamQ</span></a></span></span><span> </span><span id="local-6989586621679127728"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127728"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM TxStreamData -&gt; IO TxStreamData
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM TxStreamData -&gt; IO TxStreamData)
+-&gt; STM TxStreamData -&gt; IO TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TQueue TxStreamData -&gt; STM TxStreamData
+forall a. TQueue a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTQueue</span></span><span> </span><span class="annot"><span class="annottext">(TQueue TxStreamData -&gt; STM TxStreamData)
+-&gt; TQueue TxStreamData -&gt; STM TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Session -&gt; TQueue TxStreamData
+</span><a href="Network.QMux.Session.Types.html#sendStreamQ"><span class="hs-identifier hs-var">sendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue TxStreamData) -&gt; Session -&gt; TQueue TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127728"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-30"></span><span>
+</span><span id="line-31"></span><span id="local-6989586621679127681"><span class="annot"><a href="Network.QMux.Session.Queue.html#takeSendStreamQSTM"><span class="hs-identifier hs-type">takeSendStreamQSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127681"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127681"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span></span><span>
+</span><span id="line-32"></span><span id="takeSendStreamQSTM"><span class="annot"><span class="annottext">takeSendStreamQSTM :: forall c. HasSession c =&gt; c -&gt; STM TxStreamData
+</span><a href="Network.QMux.Session.Queue.html#takeSendStreamQSTM"><span class="hs-identifier hs-var hs-var">takeSendStreamQSTM</span></a></span></span><span> </span><span id="local-6989586621679127733"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127733"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TQueue TxStreamData -&gt; STM TxStreamData
+forall a. TQueue a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTQueue</span></span><span> </span><span class="annot"><span class="annottext">(TQueue TxStreamData -&gt; STM TxStreamData)
+-&gt; TQueue TxStreamData -&gt; STM TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Session -&gt; TQueue TxStreamData
+</span><a href="Network.QMux.Session.Types.html#sendStreamQ"><span class="hs-identifier hs-var">sendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue TxStreamData) -&gt; Session -&gt; TQueue TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127733"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-33"></span><span>
+</span><span id="line-34"></span><span id="local-6989586621679127683"><span class="annot"><a href="Network.QMux.Session.Queue.html#tryPeekSendStreamQ"><span class="hs-identifier hs-type">tryPeekSendStreamQ</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127683"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127683"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Maybe</span></span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span><span class="hs-special">)</span></span><span>
+</span><span id="line-35"></span><span id="tryPeekSendStreamQ"><span class="annot"><span class="annottext">tryPeekSendStreamQ :: forall c. HasSession c =&gt; c -&gt; IO (Maybe TxStreamData)
+</span><a href="Network.QMux.Session.Queue.html#tryPeekSendStreamQ"><span class="hs-identifier hs-var hs-var">tryPeekSendStreamQ</span></a></span></span><span> </span><span id="local-6989586621679127737"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127737"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM (Maybe TxStreamData) -&gt; IO (Maybe TxStreamData)
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM (Maybe TxStreamData) -&gt; IO (Maybe TxStreamData))
+-&gt; STM (Maybe TxStreamData) -&gt; IO (Maybe TxStreamData)
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TQueue TxStreamData -&gt; STM (Maybe TxStreamData)
+forall a. TQueue a -&gt; STM (Maybe a)
+</span><span class="hs-identifier hs-var">tryPeekTQueue</span></span><span> </span><span class="annot"><span class="annottext">(TQueue TxStreamData -&gt; STM (Maybe TxStreamData))
+-&gt; TQueue TxStreamData -&gt; STM (Maybe TxStreamData)
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Session -&gt; TQueue TxStreamData
+</span><a href="Network.QMux.Session.Types.html#sendStreamQ"><span class="hs-identifier hs-var">sendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue TxStreamData) -&gt; Session -&gt; TQueue TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127737"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-36"></span><span>
+</span><span id="line-37"></span><span class="hs-comment">-- | Putting back, in place of what was taken, the part of it that did</span><span>
+</span><span id="line-38"></span><span class="hs-comment">--   not fit: it stays ahead of what the stream queued after it.</span><span>
+</span><span id="line-39"></span><span id="local-6989586621679127686"><span class="annot"><a href="Network.QMux.Session.Queue.html#replaceSendStreamQ"><span class="hs-identifier hs-type">replaceSendStreamQ</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127686"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127686"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span></span><span>
+</span><span id="line-40"></span><span id="replaceSendStreamQ"><span class="annot"><span class="annottext">replaceSendStreamQ :: forall c. HasSession c =&gt; c -&gt; TxStreamData -&gt; IO ()
+</span><a href="Network.QMux.Session.Queue.html#replaceSendStreamQ"><span class="hs-identifier hs-var hs-var">replaceSendStreamQ</span></a></span></span><span> </span><span id="local-6989586621679127743"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127743"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span id="local-6989586621679127744"><span class="annot"><span class="annottext">TxStreamData
+</span><a href="#local-6989586621679127744"><span class="hs-identifier hs-var">rest</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; STM () -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-41"></span><span>    </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679127746"><span class="annot"><span class="annottext">q :: TQueue TxStreamData
+</span><a href="#local-6989586621679127746"><span class="hs-identifier hs-var hs-var hs-var">q</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Session -&gt; TQueue TxStreamData
+</span><a href="Network.QMux.Session.Types.html#sendStreamQ"><span class="hs-identifier hs-var">sendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue TxStreamData) -&gt; Session -&gt; TQueue TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127743"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-42"></span><span>    </span><span class="annot"><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">TQueue TxStreamData -&gt; STM TxStreamData
+forall a. TQueue a -&gt; STM a
+</span><span class="hs-identifier hs-var">readTQueue</span></span><span> </span><span class="annot"><span class="annottext">TQueue TxStreamData
+</span><a href="#local-6989586621679127746"><span class="hs-identifier hs-var">q</span></a></span><span>
+</span><span id="line-43"></span><span>    </span><span class="annot"><span class="hs-identifier hs-type">unGetTQueue</span></span><span> </span><span class="annot"><a href="#local-6989586621679127746"><span class="hs-identifier hs-type">q</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127744"><span class="hs-identifier hs-type">rest</span></a></span><span>
+</span><span id="line-44"></span><span>
+</span><span id="line-45"></span><span id="local-6989586621679127688"><span class="annot"><a href="Network.QMux.Session.Queue.html#putSendStreamQSTM"><span class="hs-identifier hs-type">putSendStreamQSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127688"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127688"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span></span><span>
+</span><span id="line-46"></span><span id="putSendStreamQSTM"><span class="annot"><span class="annottext">putSendStreamQSTM :: forall c. HasSession c =&gt; c -&gt; TxStreamData -&gt; STM ()
+</span><a href="Network.QMux.Session.Queue.html#putSendStreamQSTM"><span class="hs-identifier hs-var hs-var">putSendStreamQSTM</span></a></span></span><span> </span><span id="local-6989586621679127751"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127751"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TQueue TxStreamData -&gt; TxStreamData -&gt; STM ()
+forall a. TQueue a -&gt; a -&gt; STM ()
+</span><span class="hs-identifier hs-var">writeTQueue</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Session -&gt; TQueue TxStreamData
+</span><a href="Network.QMux.Session.Types.html#sendStreamQ"><span class="hs-identifier hs-var">sendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue TxStreamData) -&gt; Session -&gt; TQueue TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127751"><span class="hs-identifier hs-var">conn</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-47"></span><span>
+</span><span id="line-48"></span><span id="local-6989586621679127752"><span class="annot"><a href="Network.QMux.Session.Queue.html#putSendStreamQ"><span class="hs-identifier hs-type">putSendStreamQ</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127752"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127752"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Stream.Types.html#TxStreamData"><span class="hs-identifier hs-type">TxStreamData</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span></span><span>
+</span><span id="line-49"></span><span id="putSendStreamQ"><span class="annot"><span class="annottext">putSendStreamQ :: forall c. HasSession c =&gt; c -&gt; TxStreamData -&gt; IO ()
+</span><a href="Network.QMux.Session.Queue.html#putSendStreamQ"><span class="hs-identifier hs-var hs-var">putSendStreamQ</span></a></span></span><span> </span><span id="local-6989586621679127756"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127756"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span id="local-6989586621679127757"><span class="annot"><span class="annottext">TxStreamData
+</span><a href="#local-6989586621679127757"><span class="hs-identifier hs-var">out</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">STM () -&gt; IO ()
+forall a. STM a -&gt; IO a
+</span><span class="hs-identifier hs-var">atomically</span></span><span> </span><span class="annot"><span class="annottext">(STM () -&gt; IO ()) -&gt; STM () -&gt; IO ()
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">TQueue TxStreamData -&gt; TxStreamData -&gt; STM ()
+forall a. TQueue a -&gt; a -&gt; STM ()
+</span><span class="hs-identifier hs-var">writeTQueue</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Session -&gt; TQueue TxStreamData
+</span><a href="Network.QMux.Session.Types.html#sendStreamQ"><span class="hs-identifier hs-var">sendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue TxStreamData) -&gt; Session -&gt; TQueue TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127756"><span class="hs-identifier hs-var">conn</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">TxStreamData
+</span><a href="#local-6989586621679127757"><span class="hs-identifier hs-var">out</span></a></span><span>
+</span><span id="line-50"></span><span>
+</span><span id="line-51"></span><span id="local-6989586621679127691"><span class="annot"><a href="Network.QMux.Session.Queue.html#isEmptyStreamSTM"><span class="hs-identifier hs-type">isEmptyStreamSTM</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Session.Types.html#HasSession"><span class="hs-identifier hs-type">HasSession</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679127691"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">=&gt;</span><span> </span><span class="annot"><a href="#local-6989586621679127691"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">STM</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span></span><span>
+</span><span id="line-52"></span><span id="isEmptyStreamSTM"><span class="annot"><span class="annottext">isEmptyStreamSTM :: forall c. HasSession c =&gt; c -&gt; STM Bool
+</span><a href="Network.QMux.Session.Queue.html#isEmptyStreamSTM"><span class="hs-identifier hs-var hs-var">isEmptyStreamSTM</span></a></span></span><span> </span><span id="local-6989586621679127761"><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127761"><span class="hs-identifier hs-var">conn</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">TQueue TxStreamData -&gt; STM Bool
+forall a. TQueue a -&gt; STM Bool
+</span><span class="hs-identifier hs-var">isEmptyTQueue</span></span><span> </span><span class="annot"><span class="annottext">(TQueue TxStreamData -&gt; STM Bool)
+-&gt; TQueue TxStreamData -&gt; STM Bool
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Session -&gt; TQueue TxStreamData
+</span><a href="Network.QMux.Session.Types.html#sendStreamQ"><span class="hs-identifier hs-var">sendStreamQ</span></a></span><span> </span><span class="annot"><span class="annottext">(Session -&gt; TQueue TxStreamData) -&gt; Session -&gt; TQueue TxStreamData
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">c -&gt; Session
+forall c. HasSession c =&gt; c -&gt; Session
+</span><a href="Network.QMux.Session.Types.html#toSession"><span class="hs-identifier hs-var">toSession</span></a></span><span> </span><span class="annot"><span class="annottext">c
+</span><a href="#local-6989586621679127761"><span class="hs-identifier hs-var">conn</span></a></span><span>
+</span><span id="line-53"></span></pre></body></html>
