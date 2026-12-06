@@ -1,0 +1,61 @@
+cabal-version:      2.0
+name:               qmux-tls
+version:            0.0.0
+license:            BSD3
+license-file:       LICENSE
+maintainer:         kazu@iij.ad.jp
+author:             Kazu Yamamoto
+synopsis:           QMux over TLS
+description:
+    QMux over TLS over TCP
+
+category:           Network
+build-type:         Simple
+extra-source-files:
+    ChangeLog.md
+    test/servercert.pem
+    test/serverkey.pem
+
+source-repository head
+    type:     git
+    location: https://github.com/kazu-yamamoto/qmux
+
+library
+    exposed-modules:
+        Network.QMux.TLS
+        Network.QMux.TLS.Client
+        Network.QMux.TLS.Server
+
+    other-modules:      Network.QMux.TLS.Internal
+    default-language:   Haskell2010
+    default-extensions: Strict StrictData
+    ghc-options:        -Wall -Wcompat
+    build-depends:
+        base >=4.9 && <5,
+        bytestring >=0.10,
+        crypton-x509-store >=1.9.0 && <1.11,
+        crypton-x509-system >=1.9.0 && <1.11,
+        network >=4.0 && <4.1,
+        qmux >=0.0 && <0.1,
+        qmux-socket >=0.0 && <0.1,
+        stm >=2.5 && <2.6,
+        tls >=2.7 && <2.8
+
+test-suite spec
+    type:               exitcode-stdio-1.0
+    main-is:            Spec.hs
+    build-tool-depends: hspec-discover:hspec-discover
+    hs-source-dirs:     test
+    other-modules:      TLSSpec
+    default-language:   Haskell2010
+    default-extensions: Strict StrictData
+    ghc-options:        -Wall -threaded
+    build-depends:
+        base >=4.9 && <5,
+        bytestring,
+        hspec,
+        network,
+        qmux,
+        qmux-tls,
+        stm,
+        tls
