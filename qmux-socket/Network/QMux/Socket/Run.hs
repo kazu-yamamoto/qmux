@@ -29,7 +29,7 @@ connectTCP host port tmout = do
         late <- if tmout > 0 then registerDelay tmout else newTVarIO False
         r <- E.try $ connectWith s (addrAddress addr) (readTVar late >>= check)
         case r of
-            Right (Right ()) -> return s
+            Right (Right ()) -> noDelay s >> return s
             Right (Left ())
                 | null addrs -> close s >> E.throwIO (userError "connectTCP: timed out")
                 | otherwise -> next s
@@ -75,6 +75,7 @@ serveSockets grace stop lsocks server = do
                 accepting mgr lsock
             Right (Left ()) -> return ()
             Right (Right (s, _)) -> do
+                noDelay s
                 forkManaged mgr "QMux connection" $ connection mgr s
                 accepting mgr lsock
     -- What the connection ended with is its own business; only being
@@ -84,3 +85,10 @@ serveSockets grace stop lsocks server = do
             case E.fromException e of
                 Just (E.SomeAsyncException _) -> E.throwIO e
                 Nothing -> return ()
+
+-- | Sending what is written at once: a small record, a MAX_STREAM_DATA
+--   say, held back for the ACK of the last one stalls the peer.  Only for
+--   TCP; other sockets refuse it, and lose nothing.
+noDelay :: Socket -> IO ()
+noDelay s =
+    setSocketOption s NoDelay 1 `E.catch` \(_ :: E.IOException) -> return ()
