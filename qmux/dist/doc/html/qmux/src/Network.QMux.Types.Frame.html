@@ -13,7 +13,7 @@
 </span><span id="line-13"></span><span>
 </span><span id="line-14"></span><span class="hs-keyword">type</span><span> </span><span id="FrameType"><span class="annot"><a href="Network.QMux.Types.Frame.html#FrameType"><span class="hs-identifier hs-var">FrameType</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
 </span><span id="line-15"></span><span>
-</span><span id="line-16"></span><span class="hs-keyword">data</span><span> </span><span id="Direction"><span class="annot"><a href="Network.QMux.Types.Frame.html#Direction"><span class="hs-identifier hs-var">Direction</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="Unidirectional"><span class="annot"><a href="Network.QMux.Types.Frame.html#Unidirectional"><span class="hs-identifier hs-var">Unidirectional</span></a></span></span><span> </span><span class="hs-glyph">|</span><span> </span><span id="Bidirectional"><span class="annot"><a href="Network.QMux.Types.Frame.html#Bidirectional"><span class="hs-identifier hs-var">Bidirectional</span></a></span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679103972"><span id="local-6989586621679103977"><span class="annot"><span class="annottext">Direction -&gt; Direction -&gt; Bool
+</span><span id="line-16"></span><span class="hs-keyword">data</span><span> </span><span id="Direction"><span class="annot"><a href="Network.QMux.Types.Frame.html#Direction"><span class="hs-identifier hs-var">Direction</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="Unidirectional"><span class="annot"><a href="Network.QMux.Types.Frame.html#Unidirectional"><span class="hs-identifier hs-var">Unidirectional</span></a></span></span><span> </span><span class="hs-glyph">|</span><span> </span><span id="Bidirectional"><span class="annot"><a href="Network.QMux.Types.Frame.html#Bidirectional"><span class="hs-identifier hs-var">Bidirectional</span></a></span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679124970"><span id="local-6989586621679124975"><span class="annot"><span class="annottext">Direction -&gt; Direction -&gt; Bool
 (Direction -&gt; Direction -&gt; Bool)
 -&gt; (Direction -&gt; Direction -&gt; Bool) -&gt; Eq Direction
 forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
@@ -21,7 +21,7 @@ $c== :: Direction -&gt; Direction -&gt; Bool
 == :: Direction -&gt; Direction -&gt; Bool
 $c/= :: Direction -&gt; Direction -&gt; Bool
 /= :: Direction -&gt; Direction -&gt; Bool
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103982"><span id="local-6989586621679103984"><span id="local-6989586621679103988"><span class="annot"><span class="annottext">Int -&gt; Direction -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124980"><span id="local-6989586621679124982"><span id="local-6989586621679124986"><span class="annot"><span class="annottext">Int -&gt; Direction -&gt; ShowS
 [Direction] -&gt; ShowS
 Direction -&gt; String
 (Int -&gt; Direction -&gt; ShowS)
@@ -68,14 +68,14 @@ showList :: [Direction] -&gt; ShowS
 </span><span id="line-45"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span id="HandshakeDone"><span class="annot"><a href="Network.QMux.Types.Frame.html#HandshakeDone"><span class="hs-identifier hs-var">HandshakeDone</span></a></span></span><span>
 </span><span id="line-46"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span id="Datagram"><span class="annot"><a href="Network.QMux.Types.Frame.html#Datagram"><span class="hs-identifier hs-var">Datagram</span></a></span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span>
 </span><span id="line-47"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span id="UnknownFrame"><span class="annot"><a href="Network.QMux.Types.Frame.html#UnknownFrame"><span class="hs-identifier hs-var">UnknownFrame</span></a></span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
-</span><span id="line-48"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679104023"><span id="local-6989586621679104076"><span class="annot"><span class="annottext">Frame -&gt; Frame -&gt; Bool
+</span><span id="line-48"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679125021"><span id="local-6989586621679125074"><span class="annot"><span class="annottext">Frame -&gt; Frame -&gt; Bool
 (Frame -&gt; Frame -&gt; Bool) -&gt; (Frame -&gt; Frame -&gt; Bool) -&gt; Eq Frame
 forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
 $c== :: Frame -&gt; Frame -&gt; Bool
 == :: Frame -&gt; Frame -&gt; Bool
 $c/= :: Frame -&gt; Frame -&gt; Bool
 /= :: Frame -&gt; Frame -&gt; Bool
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679104080"><span id="local-6989586621679104154"><span id="local-6989586621679104158"><span class="annot"><span class="annottext">Int -&gt; Frame -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679125078"><span id="local-6989586621679125152"><span id="local-6989586621679125156"><span class="annot"><span class="annottext">Int -&gt; Frame -&gt; ShowS
 [Frame] -&gt; ShowS
 Frame -&gt; String
 (Int -&gt; Frame -&gt; ShowS)
@@ -95,7 +95,7 @@ showList :: [Frame] -&gt; ShowS
 </span><span id="line-52"></span><span>
 </span><span id="line-53"></span><span class="hs-comment">-- | Whether we have reset the sending part of a stream, sending RESET_STREAM</span><span>
 </span><span id="line-54"></span><span class="hs-comment">--   (RFC 9000 Sec 3.1).  Once reset, never back.</span><span>
-</span><span id="line-55"></span><span class="hs-keyword">data</span><span> </span><span id="TxReset"><span class="annot"><a href="Network.QMux.Types.Frame.html#TxReset"><span class="hs-identifier hs-var">TxReset</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="NotReset"><span class="annot"><a href="Network.QMux.Types.Frame.html#NotReset"><span class="hs-identifier hs-var">NotReset</span></a></span></span><span> </span><span class="hs-glyph">|</span><span> </span><span id="ResetSent"><span class="annot"><a href="Network.QMux.Types.Frame.html#ResetSent"><span class="hs-identifier hs-var">ResetSent</span></a></span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679104163"><span id="local-6989586621679104167"><span class="annot"><span class="annottext">TxReset -&gt; TxReset -&gt; Bool
+</span><span id="line-55"></span><span class="hs-keyword">data</span><span> </span><span id="TxReset"><span class="annot"><a href="Network.QMux.Types.Frame.html#TxReset"><span class="hs-identifier hs-var">TxReset</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="NotReset"><span class="annot"><a href="Network.QMux.Types.Frame.html#NotReset"><span class="hs-identifier hs-var">NotReset</span></a></span></span><span> </span><span class="hs-glyph">|</span><span> </span><span id="ResetSent"><span class="annot"><a href="Network.QMux.Types.Frame.html#ResetSent"><span class="hs-identifier hs-var">ResetSent</span></a></span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679125161"><span id="local-6989586621679125165"><span class="annot"><span class="annottext">TxReset -&gt; TxReset -&gt; Bool
 (TxReset -&gt; TxReset -&gt; Bool)
 -&gt; (TxReset -&gt; TxReset -&gt; Bool) -&gt; Eq TxReset
 forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
@@ -103,7 +103,7 @@ $c== :: TxReset -&gt; TxReset -&gt; Bool
 == :: TxReset -&gt; TxReset -&gt; Bool
 $c/= :: TxReset -&gt; TxReset -&gt; Bool
 /= :: TxReset -&gt; TxReset -&gt; Bool
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679104171"><span id="local-6989586621679104173"><span id="local-6989586621679104177"><span class="annot"><span class="annottext">Int -&gt; TxReset -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679125169"><span id="local-6989586621679125171"><span id="local-6989586621679125175"><span class="annot"><span class="annottext">Int -&gt; TxReset -&gt; ShowS
 [TxReset] -&gt; ShowS
 TxReset -&gt; String
 (Int -&gt; TxReset -&gt; ShowS)
@@ -121,12 +121,12 @@ showList :: [TxReset] -&gt; ShowS
 </span><span id="line-57"></span><span class="annot"><span class="hs-comment">-- | Checking if a stream is client-initiated bidirectional.</span></span><span>
 </span><span id="line-58"></span><span class="annot"><a href="Network.QMux.Types.Frame.html#isClientInitiatedBidirectional"><span class="hs-identifier hs-type">isClientInitiatedBidirectional</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamId"><span class="hs-identifier hs-type">StreamId</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
 </span><span id="line-59"></span><span id="isClientInitiatedBidirectional"><span class="annot"><span class="annottext">isClientInitiatedBidirectional :: StreamId -&gt; Bool
-</span><a href="Network.QMux.Types.Frame.html#isClientInitiatedBidirectional"><span class="hs-identifier hs-var hs-var">isClientInitiatedBidirectional</span></a></span></span><span> </span><span id="local-6989586621679104180"><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104180"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
+</span><a href="Network.QMux.Types.Frame.html#isClientInitiatedBidirectional"><span class="hs-identifier hs-var hs-var">isClientInitiatedBidirectional</span></a></span></span><span> </span><span id="local-6989586621679125178"><span class="annot"><span class="annottext">StreamId
+</span><a href="#local-6989586621679125178"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0b11</span></span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; StreamId
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104180"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
+</span><a href="#local-6989586621679125178"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
 forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0</span></span><span>
@@ -134,12 +134,12 @@ forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span id="line-61"></span><span class="annot"><span class="hs-comment">-- | Checking if a stream is server-initiated bidirectional.</span></span><span>
 </span><span id="line-62"></span><span class="annot"><a href="Network.QMux.Types.Frame.html#isServerInitiatedBidirectional"><span class="hs-identifier hs-type">isServerInitiatedBidirectional</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamId"><span class="hs-identifier hs-type">StreamId</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
 </span><span id="line-63"></span><span id="isServerInitiatedBidirectional"><span class="annot"><span class="annottext">isServerInitiatedBidirectional :: StreamId -&gt; Bool
-</span><a href="Network.QMux.Types.Frame.html#isServerInitiatedBidirectional"><span class="hs-identifier hs-var hs-var">isServerInitiatedBidirectional</span></a></span></span><span> </span><span id="local-6989586621679104183"><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104183"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
+</span><a href="Network.QMux.Types.Frame.html#isServerInitiatedBidirectional"><span class="hs-identifier hs-var hs-var">isServerInitiatedBidirectional</span></a></span></span><span> </span><span id="local-6989586621679125181"><span class="annot"><span class="annottext">StreamId
+</span><a href="#local-6989586621679125181"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0b11</span></span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; StreamId
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104183"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
+</span><a href="#local-6989586621679125181"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
 forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">1</span></span><span>
@@ -147,12 +147,12 @@ forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span id="line-65"></span><span class="annot"><span class="hs-comment">-- | Checking if a stream is client-initiated unidirectional.</span></span><span>
 </span><span id="line-66"></span><span class="annot"><a href="Network.QMux.Types.Frame.html#isClientInitiatedUnidirectional"><span class="hs-identifier hs-type">isClientInitiatedUnidirectional</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamId"><span class="hs-identifier hs-type">StreamId</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
 </span><span id="line-67"></span><span id="isClientInitiatedUnidirectional"><span class="annot"><span class="annottext">isClientInitiatedUnidirectional :: StreamId -&gt; Bool
-</span><a href="Network.QMux.Types.Frame.html#isClientInitiatedUnidirectional"><span class="hs-identifier hs-var hs-var">isClientInitiatedUnidirectional</span></a></span></span><span> </span><span id="local-6989586621679104185"><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104185"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
+</span><a href="Network.QMux.Types.Frame.html#isClientInitiatedUnidirectional"><span class="hs-identifier hs-var hs-var">isClientInitiatedUnidirectional</span></a></span></span><span> </span><span id="local-6989586621679125183"><span class="annot"><span class="annottext">StreamId
+</span><a href="#local-6989586621679125183"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0b11</span></span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; StreamId
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104185"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
+</span><a href="#local-6989586621679125183"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
 forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">2</span></span><span>
@@ -160,60 +160,60 @@ forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span id="line-69"></span><span class="annot"><span class="hs-comment">-- | Checking if a stream is server-initiated unidirectional.</span></span><span>
 </span><span id="line-70"></span><span class="annot"><a href="Network.QMux.Types.Frame.html#isServerInitiatedUnidirectional"><span class="hs-identifier hs-type">isServerInitiatedUnidirectional</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamId"><span class="hs-identifier hs-type">StreamId</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
 </span><span id="line-71"></span><span id="isServerInitiatedUnidirectional"><span class="annot"><span class="annottext">isServerInitiatedUnidirectional :: StreamId -&gt; Bool
-</span><a href="Network.QMux.Types.Frame.html#isServerInitiatedUnidirectional"><span class="hs-identifier hs-var hs-var">isServerInitiatedUnidirectional</span></a></span></span><span> </span><span id="local-6989586621679104187"><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104187"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
+</span><a href="Network.QMux.Types.Frame.html#isServerInitiatedUnidirectional"><span class="hs-identifier hs-var hs-var">isServerInitiatedUnidirectional</span></a></span></span><span> </span><span id="local-6989586621679125185"><span class="annot"><span class="annottext">StreamId
+</span><a href="#local-6989586621679125185"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0b11</span></span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; StreamId
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104187"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
+</span><a href="#local-6989586621679125185"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
 forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">3</span></span><span>
 </span><span id="line-72"></span><span>
 </span><span id="line-73"></span><span class="annot"><a href="Network.QMux.Types.Frame.html#isClientInitiated"><span class="hs-identifier hs-type">isClientInitiated</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamId"><span class="hs-identifier hs-type">StreamId</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
 </span><span id="line-74"></span><span id="isClientInitiated"><span class="annot"><span class="annottext">isClientInitiated :: StreamId -&gt; Bool
-</span><a href="Network.QMux.Types.Frame.html#isClientInitiated"><span class="hs-identifier hs-var hs-var">isClientInitiated</span></a></span></span><span> </span><span id="local-6989586621679104189"><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104189"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
+</span><a href="Network.QMux.Types.Frame.html#isClientInitiated"><span class="hs-identifier hs-var hs-var">isClientInitiated</span></a></span></span><span> </span><span id="local-6989586621679125187"><span class="annot"><span class="annottext">StreamId
+</span><a href="#local-6989586621679125187"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0b1</span></span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; StreamId
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104189"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
+</span><a href="#local-6989586621679125187"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
 forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0</span></span><span>
 </span><span id="line-75"></span><span>
 </span><span id="line-76"></span><span class="annot"><a href="Network.QMux.Types.Frame.html#isServerInitiated"><span class="hs-identifier hs-type">isServerInitiated</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamId"><span class="hs-identifier hs-type">StreamId</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
 </span><span id="line-77"></span><span id="isServerInitiated"><span class="annot"><span class="annottext">isServerInitiated :: StreamId -&gt; Bool
-</span><a href="Network.QMux.Types.Frame.html#isServerInitiated"><span class="hs-identifier hs-var hs-var">isServerInitiated</span></a></span></span><span> </span><span id="local-6989586621679104191"><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104191"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
+</span><a href="Network.QMux.Types.Frame.html#isServerInitiated"><span class="hs-identifier hs-var hs-var">isServerInitiated</span></a></span></span><span> </span><span id="local-6989586621679125189"><span class="annot"><span class="annottext">StreamId
+</span><a href="#local-6989586621679125189"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0b1</span></span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; StreamId
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104191"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
+</span><a href="#local-6989586621679125189"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
 forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">1</span></span><span>
 </span><span id="line-78"></span><span>
 </span><span id="line-79"></span><span class="annot"><a href="Network.QMux.Types.Frame.html#isBidirectional"><span class="hs-identifier hs-type">isBidirectional</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamId"><span class="hs-identifier hs-type">StreamId</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
 </span><span id="line-80"></span><span id="isBidirectional"><span class="annot"><span class="annottext">isBidirectional :: StreamId -&gt; Bool
-</span><a href="Network.QMux.Types.Frame.html#isBidirectional"><span class="hs-identifier hs-var hs-var">isBidirectional</span></a></span></span><span> </span><span id="local-6989586621679104193"><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104193"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
+</span><a href="Network.QMux.Types.Frame.html#isBidirectional"><span class="hs-identifier hs-var hs-var">isBidirectional</span></a></span></span><span> </span><span id="local-6989586621679125191"><span class="annot"><span class="annottext">StreamId
+</span><a href="#local-6989586621679125191"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0b10</span></span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; StreamId
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104193"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
+</span><a href="#local-6989586621679125191"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
 forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0</span></span><span>
 </span><span id="line-81"></span><span>
 </span><span id="line-82"></span><span class="annot"><a href="Network.QMux.Types.Frame.html#isUnidirectional"><span class="hs-identifier hs-type">isUnidirectional</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Frame.html#StreamId"><span class="hs-identifier hs-type">StreamId</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
 </span><span id="line-83"></span><span id="isUnidirectional"><span class="annot"><span class="annottext">isUnidirectional :: StreamId -&gt; Bool
-</span><a href="Network.QMux.Types.Frame.html#isUnidirectional"><span class="hs-identifier hs-var hs-var">isUnidirectional</span></a></span></span><span> </span><span id="local-6989586621679104195"><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104195"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
+</span><a href="Network.QMux.Types.Frame.html#isUnidirectional"><span class="hs-identifier hs-var hs-var">isUnidirectional</span></a></span></span><span> </span><span id="local-6989586621679125193"><span class="annot"><span class="annottext">StreamId
+</span><a href="#local-6989586621679125193"><span class="hs-identifier hs-var">sid</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">0b10</span></span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; StreamId
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">StreamId
-</span><a href="#local-6989586621679104195"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
+</span><a href="#local-6989586621679125193"><span class="hs-identifier hs-var">sid</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">StreamId -&gt; StreamId -&gt; Bool
 forall a. Eq a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">StreamId
 </span><span class="hs-number">2</span></span><span>

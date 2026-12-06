@@ -1,7 +1,6 @@
 module Network.QMux.Types.Exception where
 
 import qualified Control.Exception as E
-import qualified Network.TLS as TLS
 
 import Network.QMux.Imports
 import Network.QMux.Types.Error
@@ -17,7 +16,6 @@ data QUICException
     | ConnectionIsTimeout String
     | ConnectionIsReset
     | StreamIsClosed
-    | HandshakeFailed TLS.AlertDescription -- failed in my side
     | VersionIsUnknown Word32
     | NoVersionIsSpecified
     | VersionNegotiationFailed

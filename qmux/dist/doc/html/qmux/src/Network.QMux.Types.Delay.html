@@ -15,14 +15,14 @@
 </span><span id="line-15"></span><span>
 </span><span id="line-16"></span><span class="hs-comment">-- | The ACK Delay field as sent, in units of 2 ^ ack_delay_exponent</span><span>
 </span><span id="line-17"></span><span class="hs-comment">--   microseconds of the ACK's sender (RFC 9000 Sec 19.3).</span><span>
-</span><span id="line-18"></span><span class="hs-keyword">newtype</span><span> </span><span id="Delay"><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-var">Delay</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="Delay"><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-var">Delay</span></a></span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679103547"><span id="local-6989586621679103552"><span class="annot"><span class="annottext">Delay -&gt; Delay -&gt; Bool
+</span><span id="line-18"></span><span class="hs-keyword">newtype</span><span> </span><span id="Delay"><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-var">Delay</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="Delay"><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-var">Delay</span></a></span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679124545"><span id="local-6989586621679124550"><span class="annot"><span class="annottext">Delay -&gt; Delay -&gt; Bool
 (Delay -&gt; Delay -&gt; Bool) -&gt; (Delay -&gt; Delay -&gt; Bool) -&gt; Eq Delay
 forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
 $c== :: Delay -&gt; Delay -&gt; Bool
 == :: Delay -&gt; Delay -&gt; Bool
 $c/= :: Delay -&gt; Delay -&gt; Bool
 /= :: Delay -&gt; Delay -&gt; Bool
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103559"><span id="local-6989586621679103565"><span id="local-6989586621679103569"><span class="annot"><span class="annottext">Int -&gt; Delay -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124557"><span id="local-6989586621679124563"><span id="local-6989586621679124567"><span class="annot"><span class="annottext">Int -&gt; Delay -&gt; ShowS
 [Delay] -&gt; ShowS
 Delay -&gt; String
 (Int -&gt; Delay -&gt; ShowS)
@@ -48,18 +48,18 @@ showList :: [Delay] -&gt; ShowS
 </span><span id="line-25"></span><span class="hs-comment">--   saturating rather than overflowing on a value out of range.</span><span>
 </span><span id="line-26"></span><span class="annot"><a href="Network.QMux.Types.Delay.html#ackDelayMicro"><span class="hs-identifier hs-type">ackDelayMicro</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-type">Delay</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span>
 </span><span id="line-27"></span><span id="ackDelayMicro"><span class="annot"><span class="annottext">ackDelayMicro :: Int -&gt; Delay -&gt; Microseconds
-</span><a href="Network.QMux.Types.Delay.html#ackDelayMicro"><span class="hs-identifier hs-var hs-var">ackDelayMicro</span></a></span></span><span> </span><span id="local-6989586621679103573"><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103573"><span class="hs-identifier hs-var">e</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-type">Delay</span></a></span><span> </span><span id="local-6989586621679103574"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103574"><span class="hs-identifier hs-var">d</span></a></span></span><span class="hs-special">)</span><span>
+</span><a href="Network.QMux.Types.Delay.html#ackDelayMicro"><span class="hs-identifier hs-var hs-var">ackDelayMicro</span></a></span></span><span> </span><span id="local-6989586621679124571"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124571"><span class="hs-identifier hs-var">e</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-type">Delay</span></a></span><span> </span><span id="local-6989586621679124572"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124572"><span class="hs-identifier hs-var">d</span></a></span></span><span class="hs-special">)</span><span>
 </span><span id="line-28"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103574"><span class="hs-identifier hs-var">d</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+</span><a href="#local-6989586621679124572"><span class="hs-identifier hs-var">d</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
 forall a. Ord a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">&gt;</span></span><span> </span><span class="annot"><span class="annottext">Int64
 forall a. Bounded a =&gt; a
 </span><span class="hs-identifier hs-var">maxBound</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">`shiftR`</span></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103573"><span class="hs-identifier hs-var">e</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Microseconds
+</span><a href="#local-6989586621679124571"><span class="hs-identifier hs-var">e</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Microseconds
 </span><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-var">Microseconds</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
 forall a. Bounded a =&gt; a
 </span><span class="hs-identifier hs-var">maxBound</span></span><span>
@@ -68,28 +68,28 @@ forall a. Bounded a =&gt; a
 </span><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-var">Microseconds</span></a></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; Microseconds) -&gt; Int64 -&gt; Microseconds
 forall a b. (a -&gt; b) -&gt; a -&gt; b
 </span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103574"><span class="hs-identifier hs-var">d</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><a href="#local-6989586621679124572"><span class="hs-identifier hs-var">d</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">`shiftL`</span></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103573"><span class="hs-identifier hs-var">e</span></a></span><span>
+</span><a href="#local-6989586621679124571"><span class="hs-identifier hs-var">e</span></a></span><span>
 </span><span id="line-30"></span><span>
 </span><span id="line-31"></span><span class="annot"><a href="Network.QMux.Types.Delay.html#encodeDelay"><span class="hs-identifier hs-type">encodeDelay</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">WriteBuffer</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-type">Delay</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
 </span><span id="line-32"></span><span id="encodeDelay"><span class="annot"><span class="annottext">encodeDelay :: WriteBuffer -&gt; Delay -&gt; IO ()
-</span><a href="Network.QMux.Types.Delay.html#encodeDelay"><span class="hs-identifier hs-var hs-var">encodeDelay</span></a></span></span><span> </span><span id="local-6989586621679103580"><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103580"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-type">Delay</span></a></span><span> </span><span id="local-6989586621679103581"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103581"><span class="hs-identifier hs-var">d</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">WriteBuffer -&gt; Int64 -&gt; IO ()
+</span><a href="Network.QMux.Types.Delay.html#encodeDelay"><span class="hs-identifier hs-var hs-var">encodeDelay</span></a></span></span><span> </span><span id="local-6989586621679124578"><span class="annot"><span class="annottext">WriteBuffer
+</span><a href="#local-6989586621679124578"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-type">Delay</span></a></span><span> </span><span id="local-6989586621679124579"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124579"><span class="hs-identifier hs-var">d</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">WriteBuffer -&gt; Int64 -&gt; IO ()
 </span><a href="Network.QMux.Types.Integer.html#encodeInt%27"><span class="hs-identifier hs-var">encodeInt'</span></a></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103580"><span class="hs-identifier hs-var">wbuf</span></a></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; IO ()) -&gt; Int64 -&gt; IO ()
+</span><a href="#local-6989586621679124578"><span class="hs-identifier hs-var">wbuf</span></a></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; IO ()) -&gt; Int64 -&gt; IO ()
 forall a b. (a -&gt; b) -&gt; a -&gt; b
 </span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64
 forall a b. (Integral a, Num b) =&gt; a -&gt; b
 </span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103581"><span class="hs-identifier hs-var">d</span></a></span><span>
+</span><a href="#local-6989586621679124579"><span class="hs-identifier hs-var">d</span></a></span><span>
 </span><span id="line-33"></span><span>
 </span><span id="line-34"></span><span class="annot"><a href="Network.QMux.Types.Delay.html#decodeDelay"><span class="hs-identifier hs-type">decodeDelay</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ReadBuffer</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-type">Delay</span></a></span><span>
 </span><span id="line-35"></span><span id="decodeDelay"><span class="annot"><span class="annottext">decodeDelay :: ReadBuffer -&gt; IO Delay
-</span><a href="Network.QMux.Types.Delay.html#decodeDelay"><span class="hs-identifier hs-var hs-var">decodeDelay</span></a></span></span><span> </span><span id="local-6989586621679103583"><span class="annot"><span class="annottext">ReadBuffer
-</span><a href="#local-6989586621679103583"><span class="hs-identifier hs-var">rbuf</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Delay
+</span><a href="Network.QMux.Types.Delay.html#decodeDelay"><span class="hs-identifier hs-var hs-var">decodeDelay</span></a></span></span><span> </span><span id="local-6989586621679124581"><span class="annot"><span class="annottext">ReadBuffer
+</span><a href="#local-6989586621679124581"><span class="hs-identifier hs-var">rbuf</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Delay
 </span><a href="Network.QMux.Types.Delay.html#Delay"><span class="hs-identifier hs-var">Delay</span></a></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; Delay) -&gt; (Int64 -&gt; Int64) -&gt; Int64 -&gt; Delay
 forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
 </span><span class="hs-operator hs-var">.</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64
@@ -98,5 +98,5 @@ forall a b. (Integral a, Num b) =&gt; a -&gt; b
 forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
 </span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">ReadBuffer -&gt; IO Int64
 </span><a href="Network.QMux.Types.Integer.html#decodeInt%27"><span class="hs-identifier hs-var">decodeInt'</span></a></span><span> </span><span class="annot"><span class="annottext">ReadBuffer
-</span><a href="#local-6989586621679103583"><span class="hs-identifier hs-var">rbuf</span></a></span><span>
+</span><a href="#local-6989586621679124581"><span class="hs-identifier hs-var">rbuf</span></a></span><span>
 </span><span id="line-36"></span></pre></body></html>

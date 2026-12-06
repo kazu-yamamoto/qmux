@@ -50,7 +50,7 @@ catchIO = Exception.catch
 
 -- |The package version.
 version :: Version
-version = Version [0,1,0] []
+version = Version [0,0,0] []
 
 -- |If the argument is a filename, the result is the name of a corresponding
 -- file on the system on which the program is running, if the file were listed
@@ -97,10 +97,10 @@ getSysconfDir :: IO FilePath
 
 bindir, libdir, dynlibdir, datadir, libexecdir, sysconfdir :: FilePath
 bindir     = "/Users/kazu/.cabal/bin"
-libdir     = "/Users/kazu/.cabal/lib/aarch64-osx-ghc-9.12.4-6f4d/qmux-0.1.0-BVaN98XjREeGG01O4crkkz"
+libdir     = "/Users/kazu/.cabal/lib/aarch64-osx-ghc-9.12.4-6f4d/qmux-0.0.0-Axcsz8tkD34Fwev5iV5FZl"
 dynlibdir  = "/Users/kazu/.cabal/lib/aarch64-osx-ghc-9.12.4-6f4d"
-datadir    = "/Users/kazu/.cabal/share/aarch64-osx-ghc-9.12.4-6f4d/qmux-0.1.0"
-libexecdir = "/Users/kazu/.cabal/libexec/aarch64-osx-ghc-9.12.4-6f4d/qmux-0.1.0"
+datadir    = "/Users/kazu/.cabal/share/aarch64-osx-ghc-9.12.4-6f4d/qmux-0.0.0"
+libexecdir = "/Users/kazu/.cabal/libexec/aarch64-osx-ghc-9.12.4-6f4d/qmux-0.0.0"
 sysconfdir = "/Users/kazu/.cabal/etc"
 
 getBinDir     = catchIO (getEnv "qmux_bindir")     (\_ -> return bindir)

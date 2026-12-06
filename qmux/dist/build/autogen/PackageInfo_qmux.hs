@@ -33,7 +33,7 @@ name :: String
 name = "qmux"
 -- |The content of the @version@ field of the package's Cabal file.
 version :: Version
-version = Version [0,1,0] []
+version = Version [0,0,0] []
 
 -- |The content of the @synopsis@ field of the package's Cabal file.
 synopsis :: String

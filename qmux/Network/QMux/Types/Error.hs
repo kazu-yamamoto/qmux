@@ -3,8 +3,7 @@
 module Network.QMux.Types.Error where
 
 import Data.Int (Int64)
-import qualified Network.TLS as TLS
-import Network.TLS.QUIC
+import Data.Word (Word8)
 import Text.Printf
 
 -- | Transport errors of QUIC.
@@ -85,16 +84,52 @@ instance Show TransportError where
     show (TransportError   0x10) = "NoViablePath"
     show (TransportError   0x11) = "VersionNegotiationError"
     show (TransportError      x)
-      | 0x100 <= x && x <= 0x01ff = "TLS" ++ show (toAlertDescription $ fromIntegral (x - 0x100))
+      | 0x100 <= x && x <= 0x01ff = "TLS" ++ alertName (fromIntegral (x - 0x100))
       | otherwise = "TransportError " ++ printf "%x" x
 {- FOURMOLU_ENABLE -}
 
 -- | Converting a TLS alert to a corresponding transport error.
-cryptoError :: TLS.AlertDescription -> TransportError
-cryptoError ad = TransportError ec
-  where
-    ec = 0x100 + fromIntegral (fromAlertDescription ad)
+{- FOURMOLU_DISABLE -}
+-- | The name of a TLS alert (RFC 8446 Sec 6), as tls shows it: what a
+--   CRYPTO_ERROR carries in QUIC (RFC 9001 Sec 4.8).
+alertName :: Word8 -> String
+alertName   0 = "CloseNotify"
+alertName  10 = "UnexpectedMessage"
+alertName  20 = "BadRecordMac"
+alertName  21 = "DecryptionFailed"
+alertName  22 = "RecordOverflow"
+alertName  30 = "DecompressionFailure"
+alertName  40 = "HandshakeFailure"
+alertName  42 = "BadCertificate"
+alertName  43 = "UnsupportedCertificate"
+alertName  44 = "CertificateRevoked"
+alertName  45 = "CertificateExpired"
+alertName  46 = "CertificateUnknown"
+alertName  47 = "IllegalParameter"
+alertName  48 = "UnknownCa"
+alertName  49 = "AccessDenied"
+alertName  50 = "DecodeError"
+alertName  51 = "DecryptError"
+alertName  60 = "ExportRestriction"
+alertName  70 = "ProtocolVersion"
+alertName  71 = "InsufficientSecurity"
+alertName  80 = "InternalError"
+alertName  86 = "InappropriateFallback"
+alertName  90 = "UserCanceled"
+alertName 100 = "NoRenegotiation"
+alertName 109 = "MissingExtension"
+alertName 110 = "UnsupportedExtension"
+alertName 111 = "CertificateUnobtainable"
+alertName 112 = "UnrecognizedName"
+alertName 113 = "BadCertificateStatusResponse"
+alertName 114 = "BadCertificateHashValue"
+alertName 115 = "UnknownPskIdentity"
+alertName 116 = "CertificateRequired"
+alertName 117 = "GeneralError"
+alertName 120 = "NoApplicationProtocol"
+alertName 121 = "EchRequired"
+alertName   x = "AlertDescription " ++ show x
+{- FOURMOLU_ENABLE -}
 
--- | Application protocol errors of QUIC.
 newtype ApplicationProtocolError = ApplicationProtocolError Int64
     deriving (Eq, Show)

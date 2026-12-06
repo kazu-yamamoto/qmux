@@ -36,148 +36,148 @@
 </span><span id="line-36"></span><span class="hs-comment">-- &quot;25&quot;</span><span>
 </span><span id="line-37"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#encodeInt"><span class="hs-identifier hs-type">encodeInt</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span>
 </span><span id="line-38"></span><span id="encodeInt"><span class="annot"><span class="annottext">encodeInt :: Int64 -&gt; ByteString
-</span><a href="Network.QMux.Types.Integer.html#encodeInt"><span class="hs-identifier hs-var hs-var">encodeInt</span></a></span></span><span> </span><span id="local-6989586621679103336"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103336"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; (Ptr Word8 -&gt; IO ()) -&gt; ByteString
+</span><a href="Network.QMux.Types.Integer.html#encodeInt"><span class="hs-identifier hs-var hs-var">encodeInt</span></a></span></span><span> </span><span id="local-6989586621679124334"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124334"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; (Ptr Word8 -&gt; IO ()) -&gt; ByteString
 </span><span class="hs-identifier hs-var">unsafeCreate</span></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103337"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">((Ptr Word8 -&gt; IO ()) -&gt; ByteString)
+</span><a href="#local-6989586621679124335"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">((Ptr Word8 -&gt; IO ()) -&gt; ByteString)
 -&gt; (Ptr Word8 -&gt; IO ()) -&gt; ByteString
 forall a b. (a -&gt; b) -&gt; a -&gt; b
 </span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Int64 -&gt; Ptr Word8 -&gt; IO ()
 </span><a href="Network.QMux.Types.Integer.html#go"><span class="hs-identifier hs-var">go</span></a></span><span> </span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103339"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103337"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103340"><span class="hs-identifier hs-var">i'</span></a></span><span>
+</span><a href="#local-6989586621679124337"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124335"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124338"><span class="hs-identifier hs-var">i'</span></a></span><span>
 </span><span id="line-39"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-40"></span><span>    </span><span class="hs-special">(</span><span id="local-6989586621679103339"><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103339"><span class="hs-identifier hs-var">tag</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103337"><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103337"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103340"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103340"><span class="hs-identifier hs-var">i'</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; (Word8, Int, Int64)
+</span><span id="line-40"></span><span>    </span><span class="hs-special">(</span><span id="local-6989586621679124337"><span class="annot"><span class="annottext">Word8
+</span><a href="#local-6989586621679124337"><span class="hs-identifier hs-var">tag</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124335"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124335"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124338"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124338"><span class="hs-identifier hs-var">i'</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; (Word8, Int, Int64)
 </span><a href="Network.QMux.Types.Integer.html#tagLen"><span class="hs-identifier hs-var">tagLen</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103336"><span class="hs-identifier hs-var">i</span></a></span><span>
+</span><a href="#local-6989586621679124334"><span class="hs-identifier hs-var">i</span></a></span><span>
 </span><span id="line-41"></span><span class="hs-pragma">{-# NOINLINE</span><span> </span><span class="annot"><a href="Network.QMux.Types.Integer.html#encodeInt"><span class="hs-pragma hs-type">encodeInt</span></a></span><span> </span><span class="hs-pragma">#-}</span><span>
 </span><span id="line-42"></span><span>
 </span><span id="line-43"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#encodeInt8"><span class="hs-identifier hs-type">encodeInt8</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span>
 </span><span id="line-44"></span><span id="encodeInt8"><span class="annot"><span class="annottext">encodeInt8 :: Int64 -&gt; ByteString
-</span><a href="Network.QMux.Types.Integer.html#encodeInt8"><span class="hs-identifier hs-var hs-var">encodeInt8</span></a></span></span><span> </span><span id="local-6989586621679103342"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103342"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; (Ptr Word8 -&gt; IO ()) -&gt; ByteString
+</span><a href="Network.QMux.Types.Integer.html#encodeInt8"><span class="hs-identifier hs-var hs-var">encodeInt8</span></a></span></span><span> </span><span id="local-6989586621679124340"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124340"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; (Ptr Word8 -&gt; IO ()) -&gt; ByteString
 </span><span class="hs-identifier hs-var">unsafeCreate</span></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103343"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">((Ptr Word8 -&gt; IO ()) -&gt; ByteString)
+</span><a href="#local-6989586621679124341"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">((Ptr Word8 -&gt; IO ()) -&gt; ByteString)
 -&gt; (Ptr Word8 -&gt; IO ()) -&gt; ByteString
 forall a b. (a -&gt; b) -&gt; a -&gt; b
 </span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Int64 -&gt; Ptr Word8 -&gt; IO ()
 </span><a href="Network.QMux.Types.Integer.html#go"><span class="hs-identifier hs-var">go</span></a></span><span> </span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103344"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103343"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103342"><span class="hs-identifier hs-var">i</span></a></span><span>
+</span><a href="#local-6989586621679124342"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124341"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124340"><span class="hs-identifier hs-var">i</span></a></span><span>
 </span><span id="line-45"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-46"></span><span>    </span><span id="local-6989586621679103343"><span class="annot"><span class="annottext">n :: Int
-</span><a href="#local-6989586621679103343"><span class="hs-identifier hs-var hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span id="line-46"></span><span>    </span><span id="local-6989586621679124341"><span class="annot"><span class="annottext">n :: Int
+</span><a href="#local-6989586621679124341"><span class="hs-identifier hs-var hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">8</span></span><span>
-</span><span id="line-47"></span><span>    </span><span id="local-6989586621679103344"><span class="annot"><span class="annottext">tag :: Word8
-</span><a href="#local-6989586621679103344"><span class="hs-identifier hs-var hs-var">tag</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8
+</span><span id="line-47"></span><span>    </span><span id="local-6989586621679124342"><span class="annot"><span class="annottext">tag :: Word8
+</span><a href="#local-6989586621679124342"><span class="hs-identifier hs-var hs-var">tag</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0b11000000</span></span><span>
 </span><span id="line-48"></span><span class="hs-pragma">{-# NOINLINE</span><span> </span><span class="annot"><a href="Network.QMux.Types.Integer.html#encodeInt8"><span class="hs-pragma hs-type">encodeInt8</span></a></span><span> </span><span class="hs-pragma">#-}</span><span>
 </span><span id="line-49"></span><span>
 </span><span id="line-50"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#encodeInt%27"><span class="hs-identifier hs-type">encodeInt'</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">WriteBuffer</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
 </span><span id="line-51"></span><span id="encodeInt%27"><span class="annot"><span class="annottext">encodeInt' :: WriteBuffer -&gt; Int64 -&gt; IO ()
-</span><a href="Network.QMux.Types.Integer.html#encodeInt%27"><span class="hs-identifier hs-var hs-var">encodeInt'</span></a></span></span><span> </span><span id="local-6989586621679103347"><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103347"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span id="local-6989586621679103348"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103348"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Int64 -&gt; WriteBuffer -&gt; IO ()
+</span><a href="Network.QMux.Types.Integer.html#encodeInt%27"><span class="hs-identifier hs-var hs-var">encodeInt'</span></a></span></span><span> </span><span id="local-6989586621679124345"><span class="annot"><span class="annottext">WriteBuffer
+</span><a href="#local-6989586621679124345"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span id="local-6989586621679124346"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124346"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Int64 -&gt; WriteBuffer -&gt; IO ()
 </span><a href="Network.QMux.Types.Integer.html#go%27"><span class="hs-identifier hs-var">go'</span></a></span><span> </span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103350"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103351"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103352"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103347"><span class="hs-identifier hs-var">wbuf</span></a></span><span>
+</span><a href="#local-6989586621679124348"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124349"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124350"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
+</span><a href="#local-6989586621679124345"><span class="hs-identifier hs-var">wbuf</span></a></span><span>
 </span><span id="line-52"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-53"></span><span>    </span><span class="hs-special">(</span><span id="local-6989586621679103350"><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103350"><span class="hs-identifier hs-var">tag</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103351"><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103351"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103352"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103352"><span class="hs-identifier hs-var">i'</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; (Word8, Int, Int64)
+</span><span id="line-53"></span><span>    </span><span class="hs-special">(</span><span id="local-6989586621679124348"><span class="annot"><span class="annottext">Word8
+</span><a href="#local-6989586621679124348"><span class="hs-identifier hs-var">tag</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124349"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124349"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124350"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124350"><span class="hs-identifier hs-var">i'</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; (Word8, Int, Int64)
 </span><a href="Network.QMux.Types.Integer.html#tagLen"><span class="hs-identifier hs-var">tagLen</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103348"><span class="hs-identifier hs-var">i</span></a></span><span>
+</span><a href="#local-6989586621679124346"><span class="hs-identifier hs-var">i</span></a></span><span>
 </span><span id="line-54"></span><span>
 </span><span id="line-55"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#encodeInt%272"><span class="hs-identifier hs-type">encodeInt'2</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">WriteBuffer</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
 </span><span id="line-56"></span><span id="encodeInt%272"><span class="annot"><span class="annottext">encodeInt'2 :: WriteBuffer -&gt; Int64 -&gt; IO ()
-</span><a href="Network.QMux.Types.Integer.html#encodeInt%272"><span class="hs-identifier hs-var hs-var">encodeInt'2</span></a></span></span><span> </span><span id="local-6989586621679103353"><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103353"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span id="local-6989586621679103354"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103354"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Int64 -&gt; WriteBuffer -&gt; IO ()
+</span><a href="Network.QMux.Types.Integer.html#encodeInt%272"><span class="hs-identifier hs-var hs-var">encodeInt'2</span></a></span></span><span> </span><span id="local-6989586621679124351"><span class="annot"><span class="annottext">WriteBuffer
+</span><a href="#local-6989586621679124351"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span id="local-6989586621679124352"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124352"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Int64 -&gt; WriteBuffer -&gt; IO ()
 </span><a href="Network.QMux.Types.Integer.html#go%27"><span class="hs-identifier hs-var">go'</span></a></span><span> </span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103355"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103356"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103357"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103353"><span class="hs-identifier hs-var">wbuf</span></a></span><span>
+</span><a href="#local-6989586621679124353"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124354"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124355"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
+</span><a href="#local-6989586621679124351"><span class="hs-identifier hs-var">wbuf</span></a></span><span>
 </span><span id="line-57"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-58"></span><span>    </span><span id="local-6989586621679103355"><span class="annot"><span class="annottext">tag :: Word8
-</span><a href="#local-6989586621679103355"><span class="hs-identifier hs-var hs-var">tag</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8
+</span><span id="line-58"></span><span>    </span><span id="local-6989586621679124353"><span class="annot"><span class="annottext">tag :: Word8
+</span><a href="#local-6989586621679124353"><span class="hs-identifier hs-var hs-var">tag</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0b01000000</span></span><span>
-</span><span id="line-59"></span><span>    </span><span id="local-6989586621679103356"><span class="annot"><span class="annottext">n :: Int
-</span><a href="#local-6989586621679103356"><span class="hs-identifier hs-var hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span id="line-59"></span><span>    </span><span id="local-6989586621679124354"><span class="annot"><span class="annottext">n :: Int
+</span><a href="#local-6989586621679124354"><span class="hs-identifier hs-var hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">2</span></span><span>
-</span><span id="line-60"></span><span>    </span><span id="local-6989586621679103357"><span class="annot"><span class="annottext">i' :: Int64
-</span><a href="#local-6989586621679103357"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103354"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><span id="line-60"></span><span>    </span><span id="local-6989586621679124355"><span class="annot"><span class="annottext">i' :: Int64
+</span><a href="#local-6989586621679124355"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124352"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">48</span></span><span>
 </span><span id="line-61"></span><span>
 </span><span id="line-62"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#encodeInt%274"><span class="hs-identifier hs-type">encodeInt'4</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">WriteBuffer</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
 </span><span id="line-63"></span><span id="encodeInt%274"><span class="annot"><span class="annottext">encodeInt'4 :: WriteBuffer -&gt; Int64 -&gt; IO ()
-</span><a href="Network.QMux.Types.Integer.html#encodeInt%274"><span class="hs-identifier hs-var hs-var">encodeInt'4</span></a></span></span><span> </span><span id="local-6989586621679103362"><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103362"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span id="local-6989586621679103363"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103363"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Int64 -&gt; WriteBuffer -&gt; IO ()
+</span><a href="Network.QMux.Types.Integer.html#encodeInt%274"><span class="hs-identifier hs-var hs-var">encodeInt'4</span></a></span></span><span> </span><span id="local-6989586621679124360"><span class="annot"><span class="annottext">WriteBuffer
+</span><a href="#local-6989586621679124360"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span id="local-6989586621679124361"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124361"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Int64 -&gt; WriteBuffer -&gt; IO ()
 </span><a href="Network.QMux.Types.Integer.html#go%27"><span class="hs-identifier hs-var">go'</span></a></span><span> </span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103364"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103365"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103366"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103362"><span class="hs-identifier hs-var">wbuf</span></a></span><span>
+</span><a href="#local-6989586621679124362"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124363"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124364"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
+</span><a href="#local-6989586621679124360"><span class="hs-identifier hs-var">wbuf</span></a></span><span>
 </span><span id="line-64"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-65"></span><span>    </span><span id="local-6989586621679103364"><span class="annot"><span class="annottext">tag :: Word8
-</span><a href="#local-6989586621679103364"><span class="hs-identifier hs-var hs-var">tag</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8
+</span><span id="line-65"></span><span>    </span><span id="local-6989586621679124362"><span class="annot"><span class="annottext">tag :: Word8
+</span><a href="#local-6989586621679124362"><span class="hs-identifier hs-var hs-var">tag</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0b10000000</span></span><span>
-</span><span id="line-66"></span><span>    </span><span id="local-6989586621679103365"><span class="annot"><span class="annottext">n :: Int
-</span><a href="#local-6989586621679103365"><span class="hs-identifier hs-var hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span id="line-66"></span><span>    </span><span id="local-6989586621679124363"><span class="annot"><span class="annottext">n :: Int
+</span><a href="#local-6989586621679124363"><span class="hs-identifier hs-var hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">4</span></span><span>
-</span><span id="line-67"></span><span>    </span><span id="local-6989586621679103366"><span class="annot"><span class="annottext">i' :: Int64
-</span><a href="#local-6989586621679103366"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103363"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><span id="line-67"></span><span>    </span><span id="local-6989586621679124364"><span class="annot"><span class="annottext">i' :: Int64
+</span><a href="#local-6989586621679124364"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124361"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">32</span></span><span>
 </span><span id="line-68"></span><span>
 </span><span id="line-69"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#tagLen"><span class="hs-identifier hs-type">tagLen</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Word8</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">)</span><span>
 </span><span id="line-70"></span><span id="tagLen"><span class="annot"><span class="annottext">tagLen :: Int64 -&gt; (Word8, Int, Int64)
-</span><a href="Network.QMux.Types.Integer.html#tagLen"><span class="hs-identifier hs-var hs-var">tagLen</span></a></span></span><span> </span><span id="local-6989586621679103370"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103370"><span class="hs-identifier hs-var">i</span></a></span></span><span>
+</span><a href="Network.QMux.Types.Integer.html#tagLen"><span class="hs-identifier hs-var hs-var">tagLen</span></a></span></span><span> </span><span id="local-6989586621679124368"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124368"><span class="hs-identifier hs-var">i</span></a></span></span><span>
 </span><span id="line-71"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103370"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+</span><a href="#local-6989586621679124368"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
 forall a. Ord a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">Int64
 </span><span class="hs-number">63</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0b00000000</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">1</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103370"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><a href="#local-6989586621679124368"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">56</span></span><span class="hs-special">)</span><span>
 </span><span id="line-72"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103370"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+</span><a href="#local-6989586621679124368"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
 forall a. Ord a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">Int64
 </span><span class="hs-number">16383</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0b01000000</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">2</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103370"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><a href="#local-6989586621679124368"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">48</span></span><span class="hs-special">)</span><span>
 </span><span id="line-73"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103370"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
+</span><a href="#local-6989586621679124368"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Bool
 forall a. Ord a =&gt; a -&gt; a -&gt; Bool
 </span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">Int64
 </span><span class="hs-number">1073741823</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0b10000000</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">4</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103370"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><a href="#local-6989586621679124368"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">32</span></span><span class="hs-special">)</span><span>
@@ -185,16 +185,16 @@ forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0b11000000</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">8</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103370"><span class="hs-identifier hs-var">i</span></a></span><span class="hs-special">)</span><span>
+</span><a href="#local-6989586621679124368"><span class="hs-identifier hs-var">i</span></a></span><span class="hs-special">)</span><span>
 </span><span id="line-75"></span><span class="hs-pragma">{-# INLINE</span><span> </span><span class="annot"><a href="Network.QMux.Types.Integer.html#tagLen"><span class="hs-pragma hs-type">tagLen</span></a></span><span> </span><span class="hs-pragma">#-}</span><span>
 </span><span id="line-76"></span><span>
 </span><span id="line-77"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#msb8"><span class="hs-identifier hs-type">msb8</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Word8</span></span><span>
 </span><span id="line-78"></span><span id="msb8"><span class="annot"><span class="annottext">msb8 :: Int64 -&gt; Word8
-</span><a href="Network.QMux.Types.Integer.html#msb8"><span class="hs-identifier hs-var hs-var">msb8</span></a></span></span><span> </span><span id="local-6989586621679103373"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103373"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Word8
+</span><a href="Network.QMux.Types.Integer.html#msb8"><span class="hs-identifier hs-var hs-var">msb8</span></a></span></span><span> </span><span id="local-6989586621679124371"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124371"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Word8
 forall a b. (Integral a, Num b) =&gt; a -&gt; b
 </span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103373"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><a href="#local-6989586621679124371"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&gt;&gt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">56</span></span><span class="hs-special">)</span><span>
@@ -202,158 +202,158 @@ forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span id="line-80"></span><span>
 </span><span id="line-81"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#go"><span class="hs-identifier hs-type">go</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Word8</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Ptr</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Word8</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
 </span><span id="line-82"></span><span id="go"><span class="annot"><span class="annottext">go :: Word8 -&gt; Int -&gt; Int64 -&gt; Ptr Word8 -&gt; IO ()
-</span><a href="Network.QMux.Types.Integer.html#go"><span class="hs-identifier hs-var hs-var">go</span></a></span></span><span> </span><span id="local-6989586621679103375"><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103375"><span class="hs-identifier hs-var">tag</span></a></span></span><span> </span><span id="local-6989586621679103376"><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103376"><span class="hs-identifier hs-var">n0</span></a></span></span><span> </span><span id="local-6989586621679103377"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103377"><span class="hs-identifier hs-var">i0</span></a></span></span><span> </span><span id="local-6989586621679103378"><span class="annot"><span class="annottext">Ptr Word8
-</span><a href="#local-6989586621679103378"><span class="hs-identifier hs-var">p0</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><a href="Network.QMux.Types.Integer.html#go"><span class="hs-identifier hs-var hs-var">go</span></a></span></span><span> </span><span id="local-6989586621679124373"><span class="annot"><span class="annottext">Word8
+</span><a href="#local-6989586621679124373"><span class="hs-identifier hs-var">tag</span></a></span></span><span> </span><span id="local-6989586621679124374"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124374"><span class="hs-identifier hs-var">n0</span></a></span></span><span> </span><span id="local-6989586621679124375"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124375"><span class="hs-identifier hs-var">i0</span></a></span></span><span> </span><span id="local-6989586621679124376"><span class="annot"><span class="annottext">Ptr Word8
+</span><a href="#local-6989586621679124376"><span class="hs-identifier hs-var">p0</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
 </span><span id="line-83"></span><span>    </span><span class="annot"><span class="annottext">Ptr Word8 -&gt; Word8 -&gt; IO ()
 forall a. Storable a =&gt; Ptr a -&gt; a -&gt; IO ()
 </span><span class="hs-identifier hs-var">poke</span></span><span> </span><span class="annot"><span class="annottext">Ptr Word8
-</span><a href="#local-6989586621679103378"><span class="hs-identifier hs-var">p0</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103375"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Word8 -&gt; Word8
+</span><a href="#local-6989586621679124376"><span class="hs-identifier hs-var">p0</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
+</span><a href="#local-6989586621679124373"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Word8 -&gt; Word8
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.|.</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Word8
 </span><a href="Network.QMux.Types.Integer.html#msb8"><span class="hs-identifier hs-var">msb8</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103377"><span class="hs-identifier hs-var">i0</span></a></span><span class="hs-special">)</span><span>
-</span><span id="line-84"></span><span>    </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679103383"><span class="annot"><span class="annottext">n' :: Int
-</span><a href="#local-6989586621679103383"><span class="hs-identifier hs-var hs-var">n'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103376"><span class="hs-identifier hs-var">n0</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+</span><a href="#local-6989586621679124375"><span class="hs-identifier hs-var">i0</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-84"></span><span>    </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679124381"><span class="annot"><span class="annottext">n' :: Int
+</span><a href="#local-6989586621679124381"><span class="hs-identifier hs-var hs-var">n'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124374"><span class="hs-identifier hs-var">n0</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
 forall a. Num a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">1</span></span><span>
-</span><span id="line-85"></span><span>        </span><span id="local-6989586621679103385"><span class="annot"><span class="annottext">i' :: Int64
-</span><a href="#local-6989586621679103385"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103377"><span class="hs-identifier hs-var">i0</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><span id="line-85"></span><span>        </span><span id="local-6989586621679124383"><span class="annot"><span class="annottext">i' :: Int64
+</span><a href="#local-6989586621679124383"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124375"><span class="hs-identifier hs-var">i0</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">8</span></span><span>
-</span><span id="line-86"></span><span>        </span><span id="local-6989586621679103386"><span class="annot"><span class="annottext">p' :: Ptr b
-</span><a href="#local-6989586621679103386"><span class="hs-identifier hs-var hs-var">p'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Ptr Word8
-</span><a href="#local-6989586621679103378"><span class="hs-identifier hs-var">p0</span></a></span><span> </span><span class="annot"><span class="annottext">Ptr Word8 -&gt; Int -&gt; Ptr b
+</span><span id="line-86"></span><span>        </span><span id="local-6989586621679124384"><span class="annot"><span class="annottext">p' :: Ptr b
+</span><a href="#local-6989586621679124384"><span class="hs-identifier hs-var hs-var">p'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Ptr Word8
+</span><a href="#local-6989586621679124376"><span class="hs-identifier hs-var">p0</span></a></span><span> </span><span class="annot"><span class="annottext">Ptr Word8 -&gt; Int -&gt; Ptr b
 forall a b. Ptr a -&gt; Int -&gt; Ptr b
 </span><span class="hs-operator hs-var">`plusPtr`</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">1</span></span><span>
 </span><span id="line-87"></span><span>    </span><span class="annot"><span class="annottext">Int -&gt; Int64 -&gt; Ptr Word8 -&gt; IO ()
 forall {t}. (Eq t, Num t) =&gt; t -&gt; Int64 -&gt; Ptr Word8 -&gt; IO ()
-</span><a href="#local-6989586621679103388"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103383"><span class="hs-identifier hs-var">n'</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103385"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">Ptr Word8
+</span><a href="#local-6989586621679124386"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124381"><span class="hs-identifier hs-var">n'</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124383"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">Ptr Word8
 forall {b}. Ptr b
-</span><a href="#local-6989586621679103386"><span class="hs-identifier hs-var">p'</span></a></span><span>
+</span><a href="#local-6989586621679124384"><span class="hs-identifier hs-var">p'</span></a></span><span>
 </span><span id="line-88"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-89"></span><span>    </span><span id="local-6989586621679103388"><span class="annot"><span class="annottext">loop :: t -&gt; Int64 -&gt; Ptr Word8 -&gt; IO ()
-</span><a href="#local-6989586621679103388"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span id="line-89"></span><span>    </span><span id="local-6989586621679124386"><span class="annot"><span class="annottext">loop :: t -&gt; Int64 -&gt; Ptr Word8 -&gt; IO ()
+</span><a href="#local-6989586621679124386"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span class="annot"><span class="annottext">t
 </span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">Int64
 </span><span class="hs-identifier">_</span></span><span> </span><span class="annot"><span class="annottext">Ptr Word8
 </span><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">() -&gt; IO ()
 forall a. a -&gt; IO a
 forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
 </span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
-</span><span id="line-90"></span><span>    </span><span class="annot"><a href="#local-6989586621679103388"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span id="local-6989586621679103396"><span class="annot"><span class="annottext">t
-</span><a href="#local-6989586621679103396"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span id="local-6989586621679103397"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103397"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span id="local-6989586621679103398"><span class="annot"><span class="annottext">Ptr Word8
-</span><a href="#local-6989586621679103398"><span class="hs-identifier hs-var">p</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-90"></span><span>    </span><span class="annot"><a href="#local-6989586621679124386"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span id="local-6989586621679124394"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679124394"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span id="local-6989586621679124395"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124395"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span id="local-6989586621679124396"><span class="annot"><span class="annottext">Ptr Word8
+</span><a href="#local-6989586621679124396"><span class="hs-identifier hs-var">p</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
 </span><span id="line-91"></span><span>        </span><span class="annot"><span class="annottext">Ptr Word8 -&gt; Word8 -&gt; IO ()
 forall a. Storable a =&gt; Ptr a -&gt; a -&gt; IO ()
 </span><span class="hs-identifier hs-var">poke</span></span><span> </span><span class="annot"><span class="annottext">Ptr Word8
-</span><a href="#local-6989586621679103398"><span class="hs-identifier hs-var">p</span></a></span><span> </span><span class="annot"><span class="annottext">(Word8 -&gt; IO ()) -&gt; Word8 -&gt; IO ()
+</span><a href="#local-6989586621679124396"><span class="hs-identifier hs-var">p</span></a></span><span> </span><span class="annot"><span class="annottext">(Word8 -&gt; IO ()) -&gt; Word8 -&gt; IO ()
 forall a b. (a -&gt; b) -&gt; a -&gt; b
 </span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Word8
 </span><a href="Network.QMux.Types.Integer.html#msb8"><span class="hs-identifier hs-var">msb8</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103397"><span class="hs-identifier hs-var">i</span></a></span><span>
-</span><span id="line-92"></span><span>        </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679103401"><span class="annot"><span class="annottext">n' :: t
-</span><a href="#local-6989586621679103401"><span class="hs-identifier hs-var hs-var">n'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">t
-</span><a href="#local-6989586621679103396"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
+</span><a href="#local-6989586621679124395"><span class="hs-identifier hs-var">i</span></a></span><span>
+</span><span id="line-92"></span><span>        </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679124399"><span class="annot"><span class="annottext">n' :: t
+</span><a href="#local-6989586621679124399"><span class="hs-identifier hs-var hs-var">n'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679124394"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
 forall a. Num a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">t
 </span><span class="hs-number">1</span></span><span>
-</span><span id="line-93"></span><span>            </span><span id="local-6989586621679103403"><span class="annot"><span class="annottext">i' :: Int64
-</span><a href="#local-6989586621679103403"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103397"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><span id="line-93"></span><span>            </span><span id="local-6989586621679124401"><span class="annot"><span class="annottext">i' :: Int64
+</span><a href="#local-6989586621679124401"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124395"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">8</span></span><span>
-</span><span id="line-94"></span><span>            </span><span id="local-6989586621679103404"><span class="annot"><span class="annottext">p' :: Ptr b
-</span><a href="#local-6989586621679103404"><span class="hs-identifier hs-var hs-var">p'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Ptr Word8
-</span><a href="#local-6989586621679103398"><span class="hs-identifier hs-var">p</span></a></span><span> </span><span class="annot"><span class="annottext">Ptr Word8 -&gt; Int -&gt; Ptr b
+</span><span id="line-94"></span><span>            </span><span id="local-6989586621679124402"><span class="annot"><span class="annottext">p' :: Ptr b
+</span><a href="#local-6989586621679124402"><span class="hs-identifier hs-var hs-var">p'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Ptr Word8
+</span><a href="#local-6989586621679124396"><span class="hs-identifier hs-var">p</span></a></span><span> </span><span class="annot"><span class="annottext">Ptr Word8 -&gt; Int -&gt; Ptr b
 forall a b. Ptr a -&gt; Int -&gt; Ptr b
 </span><span class="hs-operator hs-var">`plusPtr`</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">1</span></span><span>
 </span><span id="line-95"></span><span>        </span><span class="annot"><span class="annottext">t -&gt; Int64 -&gt; Ptr Word8 -&gt; IO ()
-</span><a href="#local-6989586621679103388"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">t
-</span><a href="#local-6989586621679103401"><span class="hs-identifier hs-var">n'</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103403"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">Ptr Word8
+</span><a href="#local-6989586621679124386"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679124399"><span class="hs-identifier hs-var">n'</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124401"><span class="hs-identifier hs-var">i'</span></a></span><span> </span><span class="annot"><span class="annottext">Ptr Word8
 forall {b}. Ptr b
-</span><a href="#local-6989586621679103404"><span class="hs-identifier hs-var">p'</span></a></span><span>
+</span><a href="#local-6989586621679124402"><span class="hs-identifier hs-var">p'</span></a></span><span>
 </span><span id="line-96"></span><span class="hs-pragma">{-# INLINE</span><span> </span><span class="annot"><a href="Network.QMux.Types.Integer.html#go"><span class="hs-pragma hs-type">go</span></a></span><span> </span><span class="hs-pragma">#-}</span><span>
 </span><span id="line-97"></span><span>
 </span><span id="line-98"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#go%27"><span class="hs-identifier hs-type">go'</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Word8</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">WriteBuffer</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
 </span><span id="line-99"></span><span id="go%27"><span class="annot"><span class="annottext">go' :: Word8 -&gt; Int -&gt; Int64 -&gt; WriteBuffer -&gt; IO ()
-</span><a href="Network.QMux.Types.Integer.html#go%27"><span class="hs-identifier hs-var hs-var">go'</span></a></span></span><span> </span><span id="local-6989586621679103405"><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103405"><span class="hs-identifier hs-var">tag</span></a></span></span><span> </span><span id="local-6989586621679103406"><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103406"><span class="hs-identifier hs-var">n0</span></a></span></span><span> </span><span id="local-6989586621679103407"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103407"><span class="hs-identifier hs-var">i0</span></a></span></span><span> </span><span id="local-6989586621679103408"><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103408"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><a href="Network.QMux.Types.Integer.html#go%27"><span class="hs-identifier hs-var hs-var">go'</span></a></span></span><span> </span><span id="local-6989586621679124403"><span class="annot"><span class="annottext">Word8
+</span><a href="#local-6989586621679124403"><span class="hs-identifier hs-var">tag</span></a></span></span><span> </span><span id="local-6989586621679124404"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124404"><span class="hs-identifier hs-var">n0</span></a></span></span><span> </span><span id="local-6989586621679124405"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124405"><span class="hs-identifier hs-var">i0</span></a></span></span><span> </span><span id="local-6989586621679124406"><span class="annot"><span class="annottext">WriteBuffer
+</span><a href="#local-6989586621679124406"><span class="hs-identifier hs-var">wbuf</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
 </span><span id="line-100"></span><span>    </span><span class="annot"><span class="annottext">WriteBuffer -&gt; Word8 -&gt; IO ()
 </span><span class="hs-identifier hs-var">write8</span></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103408"><span class="hs-identifier hs-var">wbuf</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103405"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Word8 -&gt; Word8
+</span><a href="#local-6989586621679124406"><span class="hs-identifier hs-var">wbuf</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
+</span><a href="#local-6989586621679124403"><span class="hs-identifier hs-var">tag</span></a></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Word8 -&gt; Word8
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.|.</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Word8
 </span><a href="Network.QMux.Types.Integer.html#msb8"><span class="hs-identifier hs-var">msb8</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103407"><span class="hs-identifier hs-var">i0</span></a></span><span class="hs-special">)</span><span>
-</span><span id="line-101"></span><span>    </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679103412"><span class="annot"><span class="annottext">n' :: Int
-</span><a href="#local-6989586621679103412"><span class="hs-identifier hs-var hs-var">n'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103406"><span class="hs-identifier hs-var">n0</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+</span><a href="#local-6989586621679124405"><span class="hs-identifier hs-var">i0</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-101"></span><span>    </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679124410"><span class="annot"><span class="annottext">n' :: Int
+</span><a href="#local-6989586621679124410"><span class="hs-identifier hs-var hs-var">n'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124404"><span class="hs-identifier hs-var">n0</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
 forall a. Num a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">1</span></span><span>
-</span><span id="line-102"></span><span>        </span><span id="local-6989586621679103414"><span class="annot"><span class="annottext">i' :: Int64
-</span><a href="#local-6989586621679103414"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103407"><span class="hs-identifier hs-var">i0</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><span id="line-102"></span><span>        </span><span id="local-6989586621679124412"><span class="annot"><span class="annottext">i' :: Int64
+</span><a href="#local-6989586621679124412"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124405"><span class="hs-identifier hs-var">i0</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">8</span></span><span>
 </span><span id="line-103"></span><span>    </span><span class="annot"><span class="annottext">Int -&gt; Int64 -&gt; IO ()
 forall {t}. (Eq t, Num t) =&gt; t -&gt; Int64 -&gt; IO ()
-</span><a href="#local-6989586621679103415"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103412"><span class="hs-identifier hs-var">n'</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103414"><span class="hs-identifier hs-var">i'</span></a></span><span>
+</span><a href="#local-6989586621679124413"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124410"><span class="hs-identifier hs-var">n'</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124412"><span class="hs-identifier hs-var">i'</span></a></span><span>
 </span><span id="line-104"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-105"></span><span>    </span><span id="local-6989586621679103415"><span class="annot"><span class="annottext">loop :: t -&gt; Int64 -&gt; IO ()
-</span><a href="#local-6989586621679103415"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span id="line-105"></span><span>    </span><span id="local-6989586621679124413"><span class="annot"><span class="annottext">loop :: t -&gt; Int64 -&gt; IO ()
+</span><a href="#local-6989586621679124413"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span class="annot"><span class="annottext">t
 </span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">Int64
 </span><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">() -&gt; IO ()
 forall a. a -&gt; IO a
 forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
 </span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="hs-special">(</span><span class="hs-special">)</span><span>
-</span><span id="line-106"></span><span>    </span><span class="annot"><a href="#local-6989586621679103415"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span id="local-6989586621679103422"><span class="annot"><span class="annottext">t
-</span><a href="#local-6989586621679103422"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span id="local-6989586621679103423"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103423"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-106"></span><span>    </span><span class="annot"><a href="#local-6989586621679124413"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span id="local-6989586621679124420"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679124420"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span id="local-6989586621679124421"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124421"><span class="hs-identifier hs-var">i</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
 </span><span id="line-107"></span><span>        </span><span class="annot"><span class="annottext">WriteBuffer -&gt; Word8 -&gt; IO ()
 </span><span class="hs-identifier hs-var">write8</span></span><span> </span><span class="annot"><span class="annottext">WriteBuffer
-</span><a href="#local-6989586621679103408"><span class="hs-identifier hs-var">wbuf</span></a></span><span> </span><span class="annot"><span class="annottext">(Word8 -&gt; IO ()) -&gt; Word8 -&gt; IO ()
+</span><a href="#local-6989586621679124406"><span class="hs-identifier hs-var">wbuf</span></a></span><span> </span><span class="annot"><span class="annottext">(Word8 -&gt; IO ()) -&gt; Word8 -&gt; IO ()
 forall a b. (a -&gt; b) -&gt; a -&gt; b
 </span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Word8
 </span><a href="Network.QMux.Types.Integer.html#msb8"><span class="hs-identifier hs-var">msb8</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103423"><span class="hs-identifier hs-var">i</span></a></span><span>
-</span><span id="line-108"></span><span>        </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679103426"><span class="annot"><span class="annottext">n' :: t
-</span><a href="#local-6989586621679103426"><span class="hs-identifier hs-var hs-var">n'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">t
-</span><a href="#local-6989586621679103422"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
+</span><a href="#local-6989586621679124421"><span class="hs-identifier hs-var">i</span></a></span><span>
+</span><span id="line-108"></span><span>        </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679124424"><span class="annot"><span class="annottext">n' :: t
+</span><a href="#local-6989586621679124424"><span class="hs-identifier hs-var hs-var">n'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679124420"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
 forall a. Num a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">t
 </span><span class="hs-number">1</span></span><span>
-</span><span id="line-109"></span><span>            </span><span id="local-6989586621679103428"><span class="annot"><span class="annottext">i' :: Int64
-</span><a href="#local-6989586621679103428"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103423"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
+</span><span id="line-109"></span><span>            </span><span id="local-6989586621679124426"><span class="annot"><span class="annottext">i' :: Int64
+</span><a href="#local-6989586621679124426"><span class="hs-identifier hs-var hs-var">i'</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124421"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; Int64
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&lt;&lt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">8</span></span><span>
 </span><span id="line-110"></span><span>        </span><span class="annot"><span class="annottext">t -&gt; Int64 -&gt; IO ()
-</span><a href="#local-6989586621679103415"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">t
-</span><a href="#local-6989586621679103426"><span class="hs-identifier hs-var">n'</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103428"><span class="hs-identifier hs-var">i'</span></a></span><span>
+</span><a href="#local-6989586621679124413"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679124424"><span class="hs-identifier hs-var">n'</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124426"><span class="hs-identifier hs-var">i'</span></a></span><span>
 </span><span id="line-111"></span><span class="hs-pragma">{-# INLINE</span><span> </span><span class="annot"><a href="Network.QMux.Types.Integer.html#go%27"><span class="hs-pragma hs-type">go'</span></a></span><span> </span><span class="hs-pragma">#-}</span><span>
 </span><span id="line-112"></span><span>
 </span><span id="line-113"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
@@ -369,94 +369,94 @@ forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span id="line-123"></span><span class="hs-comment">-- 37</span><span>
 </span><span id="line-124"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#decodeInt"><span class="hs-identifier hs-type">decodeInt</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
 </span><span id="line-125"></span><span id="decodeInt"><span class="annot"><span class="annottext">decodeInt :: ByteString -&gt; Int64
-</span><a href="Network.QMux.Types.Integer.html#decodeInt"><span class="hs-identifier hs-var hs-var">decodeInt</span></a></span></span><span> </span><span id="local-6989586621679103429"><span class="annot"><span class="annottext">ByteString
-</span><a href="#local-6989586621679103429"><span class="hs-identifier hs-var">bs</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IO Int64 -&gt; Int64
+</span><a href="Network.QMux.Types.Integer.html#decodeInt"><span class="hs-identifier hs-var hs-var">decodeInt</span></a></span></span><span> </span><span id="local-6989586621679124427"><span class="annot"><span class="annottext">ByteString
+</span><a href="#local-6989586621679124427"><span class="hs-identifier hs-var">bs</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IO Int64 -&gt; Int64
 forall a. IO a -&gt; a
 </span><span class="hs-identifier hs-var">unsafeDupablePerformIO</span></span><span> </span><span class="annot"><span class="annottext">(IO Int64 -&gt; Int64) -&gt; IO Int64 -&gt; Int64
 forall a b. (a -&gt; b) -&gt; a -&gt; b
 </span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">ByteString -&gt; (ReadBuffer -&gt; IO Int64) -&gt; IO Int64
 forall a. ByteString -&gt; (ReadBuffer -&gt; IO a) -&gt; IO a
 </span><span class="hs-identifier hs-var">withReadBuffer</span></span><span> </span><span class="annot"><span class="annottext">ByteString
-</span><a href="#local-6989586621679103429"><span class="hs-identifier hs-var">bs</span></a></span><span> </span><span class="annot"><span class="annottext">ReadBuffer -&gt; IO Int64
+</span><a href="#local-6989586621679124427"><span class="hs-identifier hs-var">bs</span></a></span><span> </span><span class="annot"><span class="annottext">ReadBuffer -&gt; IO Int64
 </span><a href="Network.QMux.Types.Integer.html#decodeInt%27"><span class="hs-identifier hs-var">decodeInt'</span></a></span><span>
 </span><span id="line-126"></span><span class="hs-pragma">{-# NOINLINE</span><span> </span><span class="annot"><a href="Network.QMux.Types.Integer.html#decodeInt"><span class="hs-pragma hs-type">decodeInt</span></a></span><span> </span><span class="hs-pragma">#-}</span><span>
 </span><span id="line-127"></span><span>
 </span><span id="line-128"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#decodeInt%27"><span class="hs-identifier hs-type">decodeInt'</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ReadBuffer</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
 </span><span id="line-129"></span><span id="decodeInt%27"><span class="annot"><span class="annottext">decodeInt' :: ReadBuffer -&gt; IO Int64
-</span><a href="Network.QMux.Types.Integer.html#decodeInt%27"><span class="hs-identifier hs-var hs-var">decodeInt'</span></a></span></span><span> </span><span id="local-6989586621679103431"><span class="annot"><span class="annottext">ReadBuffer
-</span><a href="#local-6989586621679103431"><span class="hs-identifier hs-var">rbuf</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
-</span><span id="line-130"></span><span>    </span><span id="local-6989586621679103432"><span class="annot"><a href="#local-6989586621679103432"><span class="hs-identifier hs-var">b0</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">ReadBuffer -&gt; IO Word8
+</span><a href="Network.QMux.Types.Integer.html#decodeInt%27"><span class="hs-identifier hs-var hs-var">decodeInt'</span></a></span></span><span> </span><span id="local-6989586621679124429"><span class="annot"><span class="annottext">ReadBuffer
+</span><a href="#local-6989586621679124429"><span class="hs-identifier hs-var">rbuf</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-130"></span><span>    </span><span id="local-6989586621679124430"><span class="annot"><a href="#local-6989586621679124430"><span class="hs-identifier hs-var">b0</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">ReadBuffer -&gt; IO Word8
 forall a. Readable a =&gt; a -&gt; IO Word8
 </span><span class="hs-identifier hs-var">read8</span></span><span> </span><span class="annot"><span class="annottext">ReadBuffer
-</span><a href="#local-6989586621679103431"><span class="hs-identifier hs-var">rbuf</span></a></span><span>
-</span><span id="line-131"></span><span>    </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679103435"><span class="annot"><a href="#local-6989586621679103435"><span class="hs-identifier hs-var hs-var">flag</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103432"><span class="hs-identifier hs-var">b0</span></a></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Word8
+</span><a href="#local-6989586621679124429"><span class="hs-identifier hs-var">rbuf</span></a></span><span>
+</span><span id="line-131"></span><span>    </span><span class="hs-keyword">let</span><span> </span><span id="local-6989586621679124433"><span class="annot"><a href="#local-6989586621679124433"><span class="hs-identifier hs-var hs-var">flag</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8
+</span><a href="#local-6989586621679124430"><span class="hs-identifier hs-var">b0</span></a></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int -&gt; Word8
 forall a. Bits a =&gt; a -&gt; Int -&gt; a
 </span><span class="hs-operator hs-var">!&gt;&gt;.</span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">6</span></span><span>
-</span><span id="line-132"></span><span>        </span><span id="local-6989586621679103440"><span class="annot"><a href="#local-6989586621679103440"><span class="hs-identifier hs-var hs-var">b1</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int64
+</span><span id="line-132"></span><span>        </span><span id="local-6989586621679124438"><span class="annot"><a href="#local-6989586621679124438"><span class="hs-identifier hs-var hs-var">b1</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int64
 forall a b. (Integral a, Num b) =&gt; a -&gt; b
 </span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103432"><span class="hs-identifier hs-var">b0</span></a></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Word8 -&gt; Word8
+</span><a href="#local-6989586621679124430"><span class="hs-identifier hs-var">b0</span></a></span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Word8 -&gt; Word8
 forall a. Bits a =&gt; a -&gt; a -&gt; a
 </span><span class="hs-operator hs-var">.&amp;.</span></span><span> </span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0b00111111</span></span><span class="hs-special">)</span><span>
-</span><span id="line-133"></span><span>    </span><span class="hs-keyword">case</span><span> </span><span class="annot"><a href="#local-6989586621679103435"><span class="hs-identifier hs-type">flag</span></a></span><span> </span><span class="hs-keyword">of</span><span>
+</span><span id="line-133"></span><span>    </span><span class="hs-keyword">case</span><span> </span><span class="annot"><a href="#local-6989586621679124433"><span class="hs-identifier hs-type">flag</span></a></span><span> </span><span class="hs-keyword">of</span><span>
 </span><span id="line-134"></span><span>        </span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">0</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; IO Int64
 forall a. a -&gt; IO a
 forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
 </span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103440"><span class="hs-identifier hs-var">b1</span></a></span><span>
+</span><a href="#local-6989586621679124438"><span class="hs-identifier hs-var">b1</span></a></span><span>
 </span><span id="line-135"></span><span>        </span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">1</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; IO Int64
-</span><a href="#local-6989586621679103442"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103440"><span class="hs-identifier hs-var">b1</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124440"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124438"><span class="hs-identifier hs-var">b1</span></a></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">1</span></span><span>
 </span><span id="line-136"></span><span>        </span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-number">2</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; IO Int64
-</span><a href="#local-6989586621679103442"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103440"><span class="hs-identifier hs-var">b1</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124440"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124438"><span class="hs-identifier hs-var">b1</span></a></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">3</span></span><span>
 </span><span id="line-137"></span><span>        </span><span class="annot"><span class="annottext">Word8
 </span><span class="hs-identifier">_</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int -&gt; IO Int64
-</span><a href="#local-6989586621679103442"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103440"><span class="hs-identifier hs-var">b1</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124440"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124438"><span class="hs-identifier hs-var">b1</span></a></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">7</span></span><span>
 </span><span id="line-138"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-139"></span><span>    </span><span class="annot"><a href="#local-6989586621679103442"><span class="hs-identifier hs-type">loop</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
-</span><span id="line-140"></span><span>    </span><span id="local-6989586621679103442"><span class="annot"><span class="annottext">loop :: Int64 -&gt; Int -&gt; IO Int64
-</span><a href="#local-6989586621679103442"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span id="local-6989586621679103443"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103443"><span class="hs-identifier hs-var">r</span></a></span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><span id="line-139"></span><span>    </span><span class="annot"><a href="#local-6989586621679124440"><span class="hs-identifier hs-type">loop</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
+</span><span id="line-140"></span><span>    </span><span id="local-6989586621679124440"><span class="annot"><span class="annottext">loop :: Int64 -&gt; Int -&gt; IO Int64
+</span><a href="#local-6989586621679124440"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span id="local-6989586621679124441"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124441"><span class="hs-identifier hs-var">r</span></a></span></span><span> </span><span class="annot"><span class="annottext">Int
 </span><span class="hs-number">0</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; IO Int64
 forall a. a -&gt; IO a
 forall (m :: * -&gt; *) a. Monad m =&gt; a -&gt; m a
 </span><span class="hs-identifier hs-var">return</span></span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103443"><span class="hs-identifier hs-var">r</span></a></span><span>
-</span><span id="line-141"></span><span>    </span><span class="annot"><a href="#local-6989586621679103442"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span id="local-6989586621679103444"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103444"><span class="hs-identifier hs-var">r</span></a></span></span><span> </span><span id="local-6989586621679103445"><span class="annot"><span class="annottext">Int
-</span><a href="#local-6989586621679103445"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
-</span><span id="line-142"></span><span>        </span><span id="local-6989586621679103446"><span class="annot"><a href="#local-6989586621679103446"><span class="hs-identifier hs-var">b</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int64
+</span><a href="#local-6989586621679124441"><span class="hs-identifier hs-var">r</span></a></span><span>
+</span><span id="line-141"></span><span>    </span><span class="annot"><a href="#local-6989586621679124440"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span id="local-6989586621679124442"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124442"><span class="hs-identifier hs-var">r</span></a></span></span><span> </span><span id="local-6989586621679124443"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679124443"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-142"></span><span>        </span><span id="local-6989586621679124444"><span class="annot"><a href="#local-6989586621679124444"><span class="hs-identifier hs-var">b</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">Word8 -&gt; Int64
 forall a b. (Integral a, Num b) =&gt; a -&gt; b
 </span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">(Word8 -&gt; Int64) -&gt; IO Word8 -&gt; IO Int64
 forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
 </span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">ReadBuffer -&gt; IO Word8
 forall a. Readable a =&gt; a -&gt; IO Word8
 </span><span class="hs-identifier hs-var">read8</span></span><span> </span><span class="annot"><span class="annottext">ReadBuffer
-</span><a href="#local-6989586621679103431"><span class="hs-identifier hs-var">rbuf</span></a></span><span>
-</span><span id="line-143"></span><span>        </span><span class="annot"><a href="#local-6989586621679103442"><span class="hs-identifier hs-type">loop</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="#local-6989586621679103444"><span class="hs-identifier hs-type">r</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">*</span></span><span> </span><span class="annot"><span class="hs-number">256</span></span><span> </span><span class="annot"><span class="hs-operator hs-type">+</span></span><span> </span><span class="annot"><a href="#local-6989586621679103446"><span class="hs-identifier hs-type">b</span></a></span><span class="hs-special">)</span><span> </span><span class="hs-special">(</span><span class="annot"><a href="#local-6989586621679103445"><span class="hs-identifier hs-type">n</span></a></span><span> </span><span class="annot"><span class="hs-glyph hs-type">-</span></span><span> </span><span class="annot"><span class="hs-number">1</span></span><span class="hs-special">)</span><span>
+</span><a href="#local-6989586621679124429"><span class="hs-identifier hs-var">rbuf</span></a></span><span>
+</span><span id="line-143"></span><span>        </span><span class="annot"><a href="#local-6989586621679124440"><span class="hs-identifier hs-type">loop</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="#local-6989586621679124442"><span class="hs-identifier hs-type">r</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">*</span></span><span> </span><span class="annot"><span class="hs-number">256</span></span><span> </span><span class="annot"><span class="hs-operator hs-type">+</span></span><span> </span><span class="annot"><a href="#local-6989586621679124444"><span class="hs-identifier hs-type">b</span></a></span><span class="hs-special">)</span><span> </span><span class="hs-special">(</span><span class="annot"><a href="#local-6989586621679124443"><span class="hs-identifier hs-type">n</span></a></span><span> </span><span class="annot"><span class="hs-glyph hs-type">-</span></span><span> </span><span class="annot"><span class="hs-number">1</span></span><span class="hs-special">)</span><span>
 </span><span id="line-144"></span><span>
 </span><span id="line-145"></span><span class="hs-comment">-- | A length of what follows in the buffer.  62 bits on the wire, but past</span><span>
 </span><span id="line-146"></span><span class="hs-comment">--   what 'Int' holds it cannot fit, and a 32-bit 'Int' would take its low</span><span>
 </span><span id="line-147"></span><span class="hs-comment">--   bits for another length.</span><span>
 </span><span id="line-148"></span><span class="annot"><a href="Network.QMux.Types.Integer.html#decodeLength"><span class="hs-identifier hs-type">decodeLength</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ReadBuffer</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span>
 </span><span id="line-149"></span><span id="decodeLength"><span class="annot"><span class="annottext">decodeLength :: ReadBuffer -&gt; IO Int
-</span><a href="Network.QMux.Types.Integer.html#decodeLength"><span class="hs-identifier hs-var hs-var">decodeLength</span></a></span></span><span> </span><span id="local-6989586621679103450"><span class="annot"><span class="annottext">ReadBuffer
-</span><a href="#local-6989586621679103450"><span class="hs-identifier hs-var">rbuf</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
-</span><span id="line-150"></span><span>    </span><span id="local-6989586621679103451"><span class="annot"><a href="#local-6989586621679103451"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">ReadBuffer -&gt; IO Int64
+</span><a href="Network.QMux.Types.Integer.html#decodeLength"><span class="hs-identifier hs-var hs-var">decodeLength</span></a></span></span><span> </span><span id="local-6989586621679124448"><span class="annot"><span class="annottext">ReadBuffer
+</span><a href="#local-6989586621679124448"><span class="hs-identifier hs-var">rbuf</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-150"></span><span>    </span><span id="local-6989586621679124449"><span class="annot"><a href="#local-6989586621679124449"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">ReadBuffer -&gt; IO Int64
 </span><a href="Network.QMux.Types.Integer.html#decodeInt%27"><span class="hs-identifier hs-var">decodeInt'</span></a></span><span> </span><span class="annot"><span class="annottext">ReadBuffer
-</span><a href="#local-6989586621679103450"><span class="hs-identifier hs-var">rbuf</span></a></span><span>
-</span><span id="line-151"></span><span>    </span><span class="hs-keyword">if</span><span> </span><span class="annot"><a href="#local-6989586621679103451"><span class="hs-identifier hs-type">n</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">&gt;</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">fromIntegral</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">maxBound</span></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span class="hs-special">)</span><span>
+</span><a href="#local-6989586621679124448"><span class="hs-identifier hs-var">rbuf</span></a></span><span>
+</span><span id="line-151"></span><span>    </span><span class="hs-keyword">if</span><span> </span><span class="annot"><a href="#local-6989586621679124449"><span class="hs-identifier hs-type">n</span></a></span><span> </span><span class="annot"><span class="hs-operator hs-type">&gt;</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">fromIntegral</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">maxBound</span></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span class="hs-special">)</span><span>
 </span><span id="line-152"></span><span>        </span><span class="hs-keyword">then</span><span> </span><span class="annot"><span class="hs-identifier hs-type">E.throwIO</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">BufferOverrun</span></span><span>
-</span><span id="line-153"></span><span>        </span><span class="hs-keyword">else</span><span> </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><span class="hs-operator hs-type">$</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">fromIntegral</span></span><span> </span><span class="annot"><a href="#local-6989586621679103451"><span class="hs-identifier hs-type">n</span></a></span><span>
+</span><span id="line-153"></span><span>        </span><span class="hs-keyword">else</span><span> </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><span class="hs-operator hs-type">$</span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">fromIntegral</span></span><span> </span><span class="annot"><a href="#local-6989586621679124449"><span class="hs-identifier hs-type">n</span></a></span><span>
 </span><span id="line-154"></span></pre></body></html>

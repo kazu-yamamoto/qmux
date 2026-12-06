@@ -38,14 +38,14 @@
 </span><span class="hs-number">20</span></span><span>
 </span><span id="line-35"></span><span>
 </span><span id="line-36"></span><span class="annot"><span class="hs-comment">-- | A type for conneciton ID.</span></span><span>
-</span><span id="line-37"></span><span class="hs-keyword">newtype</span><span> </span><span id="CID"><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-var">CID</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="CID"><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-var">CID</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Imports.html#Bytes"><span class="hs-identifier hs-type">Bytes</span></a></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679103639"><span id="local-6989586621679103644"><span class="annot"><span class="annottext">CID -&gt; CID -&gt; Bool
+</span><span id="line-37"></span><span class="hs-keyword">newtype</span><span> </span><span id="CID"><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-var">CID</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="CID"><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-var">CID</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Imports.html#Bytes"><span class="hs-identifier hs-type">Bytes</span></a></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679124637"><span id="local-6989586621679124642"><span class="annot"><span class="annottext">CID -&gt; CID -&gt; Bool
 (CID -&gt; CID -&gt; Bool) -&gt; (CID -&gt; CID -&gt; Bool) -&gt; Eq CID
 forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
 $c== :: CID -&gt; CID -&gt; Bool
 == :: CID -&gt; CID -&gt; Bool
 $c/= :: CID -&gt; CID -&gt; Bool
 /= :: CID -&gt; CID -&gt; Bool
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103653"><span id="local-6989586621679103658"><span id="local-6989586621679103662"><span id="local-6989586621679103666"><span id="local-6989586621679103670"><span id="local-6989586621679103674"><span id="local-6989586621679103678"><span class="annot"><span class="annottext">Eq CID
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124651"><span id="local-6989586621679124656"><span id="local-6989586621679124660"><span id="local-6989586621679124664"><span id="local-6989586621679124668"><span id="local-6989586621679124672"><span id="local-6989586621679124676"><span class="annot"><span class="annottext">Eq CID
 Eq CID =&gt;
 (CID -&gt; CID -&gt; Ordering)
 -&gt; (CID -&gt; CID -&gt; Bool)
@@ -84,13 +84,13 @@ $cmin :: CID -&gt; CID -&gt; CID
 min :: CID -&gt; CID -&gt; CID
 </span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Ord</span></span></span></span></span></span></span></span></span><span class="hs-special">)</span><span>
 </span><span id="line-38"></span><span>
-</span><span id="line-39"></span><span class="hs-keyword">instance</span><span> </span><span id="local-6989586621679103690"><span id="local-6989586621679103695"><span class="annot"><span class="hs-identifier hs-type">Show</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span></span></span><span> </span><span class="hs-keyword">where</span><span>
-</span><span id="line-40"></span><span>    </span><span id="local-6989586621679103698"><span class="annot"><span class="annottext">show :: CID -&gt; String
-</span><a href="#local-6989586621679103698"><span class="hs-identifier hs-var hs-var hs-var">show</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span id="local-6989586621679103700"><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103700"><span class="hs-identifier hs-var">cid</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; String
+</span><span id="line-39"></span><span class="hs-keyword">instance</span><span> </span><span id="local-6989586621679124688"><span id="local-6989586621679124693"><span class="annot"><span class="hs-identifier hs-type">Show</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span></span></span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-40"></span><span>    </span><span id="local-6989586621679124696"><span class="annot"><span class="annottext">show :: CID -&gt; String
+</span><a href="#local-6989586621679124696"><span class="hs-identifier hs-var hs-var hs-var">show</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span id="local-6989586621679124698"><span class="annot"><span class="annottext">Bytes
+</span><a href="#local-6989586621679124698"><span class="hs-identifier hs-var">cid</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; String
 </span><a href="Network.QMux.Utils.html#shortToString"><span class="hs-identifier hs-var">shortToString</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Bytes -&gt; Bytes
 </span><a href="Network.QMux.Utils.html#enc16s"><span class="hs-identifier hs-var">enc16s</span></a></span><span> </span><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103700"><span class="hs-identifier hs-var">cid</span></a></span><span class="hs-special">)</span><span>
+</span><a href="#local-6989586621679124698"><span class="hs-identifier hs-var">cid</span></a></span><span class="hs-special">)</span><span>
 </span><span id="line-41"></span><span>
 </span><span id="line-42"></span><span class="annot"><a href="Network.QMux.Types.CID.html#newCID"><span class="hs-identifier hs-type">newCID</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span>
 </span><span id="line-43"></span><span id="newCID"><span class="annot"><span class="annottext">newCID :: IO CID
@@ -112,10 +112,10 @@ forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
 </span><span id="line-48"></span><span class="annot"><span class="hs-comment">-- | Converting a connection ID.</span></span><span>
 </span><span id="line-49"></span><span class="annot"><a href="Network.QMux.Types.CID.html#fromCID"><span class="hs-identifier hs-type">fromCID</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span>
 </span><span id="line-50"></span><span id="fromCID"><span class="annot"><span class="annottext">fromCID :: CID -&gt; ByteString
-</span><a href="Network.QMux.Types.CID.html#fromCID"><span class="hs-identifier hs-var hs-var">fromCID</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span id="local-6989586621679103707"><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103707"><span class="hs-identifier hs-var">sbs</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; ByteString
+</span><a href="Network.QMux.Types.CID.html#fromCID"><span class="hs-identifier hs-var hs-var">fromCID</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span id="local-6989586621679124705"><span class="annot"><span class="annottext">Bytes
+</span><a href="#local-6989586621679124705"><span class="hs-identifier hs-var">sbs</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; ByteString
 </span><span class="hs-identifier hs-var">Short.fromShort</span></span><span> </span><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103707"><span class="hs-identifier hs-var">sbs</span></a></span><span>
+</span><a href="#local-6989586621679124705"><span class="hs-identifier hs-var">sbs</span></a></span><span>
 </span><span id="line-51"></span><span>
 </span><span id="line-52"></span><span class="annot"><a href="Network.QMux.Types.CID.html#makeCID"><span class="hs-identifier hs-type">makeCID</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ShortByteString</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span>
 </span><span id="line-53"></span><span id="makeCID"><span class="annot"><span class="annottext">makeCID :: Bytes -&gt; CID
@@ -124,22 +124,22 @@ forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
 </span><span id="line-54"></span><span>
 </span><span id="line-55"></span><span class="annot"><a href="Network.QMux.Types.CID.html#unpackCID"><span class="hs-identifier hs-type">unpackCID</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">ShortByteString</span></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Word8</span></span><span class="hs-special">)</span><span>
 </span><span id="line-56"></span><span id="unpackCID"><span class="annot"><span class="annottext">unpackCID :: CID -&gt; (Bytes, Word8)
-</span><a href="Network.QMux.Types.CID.html#unpackCID"><span class="hs-identifier hs-var hs-var">unpackCID</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span id="local-6989586621679103710"><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103710"><span class="hs-identifier hs-var">sbs</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103710"><span class="hs-identifier hs-var">sbs</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Word8
-</span><a href="#local-6989586621679103711"><span class="hs-identifier hs-var">len</span></a></span><span class="hs-special">)</span><span>
+</span><a href="Network.QMux.Types.CID.html#unpackCID"><span class="hs-identifier hs-var hs-var">unpackCID</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span id="local-6989586621679124708"><span class="annot"><span class="annottext">Bytes
+</span><a href="#local-6989586621679124708"><span class="hs-identifier hs-var">sbs</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Bytes
+</span><a href="#local-6989586621679124708"><span class="hs-identifier hs-var">sbs</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Word8
+</span><a href="#local-6989586621679124709"><span class="hs-identifier hs-var">len</span></a></span><span class="hs-special">)</span><span>
 </span><span id="line-57"></span><span>  </span><span class="hs-keyword">where</span><span>
-</span><span id="line-58"></span><span>    </span><span id="local-6989586621679103711"><span class="annot"><span class="annottext">len :: Word8
-</span><a href="#local-6989586621679103711"><span class="hs-identifier hs-var hs-var">len</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; Word8
+</span><span id="line-58"></span><span>    </span><span id="local-6989586621679124709"><span class="annot"><span class="annottext">len :: Word8
+</span><a href="#local-6989586621679124709"><span class="hs-identifier hs-var hs-var">len</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; Word8
 forall a b. (Integral a, Num b) =&gt; a -&gt; b
 </span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">(Int -&gt; Word8) -&gt; Int -&gt; Word8
 forall a b. (a -&gt; b) -&gt; a -&gt; b
 </span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; Int
 </span><span class="hs-identifier hs-var">Short.length</span></span><span> </span><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103710"><span class="hs-identifier hs-var">sbs</span></a></span><span>
+</span><a href="#local-6989586621679124708"><span class="hs-identifier hs-var">sbs</span></a></span><span>
 </span><span id="line-59"></span><span>
 </span><span id="line-60"></span><span class="hs-comment">-- 16 bytes</span><span>
-</span><span id="line-61"></span><span class="hs-keyword">newtype</span><span> </span><span id="StatelessResetToken"><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-var">StatelessResetToken</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="StatelessResetToken"><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-var">StatelessResetToken</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Imports.html#Bytes"><span class="hs-identifier hs-type">Bytes</span></a></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679103719"><span id="local-6989586621679103723"><span class="annot"><span class="annottext">StatelessResetToken -&gt; StatelessResetToken -&gt; Bool
+</span><span id="line-61"></span><span class="hs-keyword">newtype</span><span> </span><span id="StatelessResetToken"><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-var">StatelessResetToken</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="StatelessResetToken"><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-var">StatelessResetToken</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Imports.html#Bytes"><span class="hs-identifier hs-type">Bytes</span></a></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679124717"><span id="local-6989586621679124721"><span class="annot"><span class="annottext">StatelessResetToken -&gt; StatelessResetToken -&gt; Bool
 (StatelessResetToken -&gt; StatelessResetToken -&gt; Bool)
 -&gt; (StatelessResetToken -&gt; StatelessResetToken -&gt; Bool)
 -&gt; Eq StatelessResetToken
@@ -148,7 +148,7 @@ $c== :: StatelessResetToken -&gt; StatelessResetToken -&gt; Bool
 == :: StatelessResetToken -&gt; StatelessResetToken -&gt; Bool
 $c/= :: StatelessResetToken -&gt; StatelessResetToken -&gt; Bool
 /= :: StatelessResetToken -&gt; StatelessResetToken -&gt; Bool
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103730"><span id="local-6989586621679103734"><span id="local-6989586621679103738"><span id="local-6989586621679103742"><span id="local-6989586621679103746"><span id="local-6989586621679103750"><span id="local-6989586621679103754"><span class="annot"><span class="annottext">Eq StatelessResetToken
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124728"><span id="local-6989586621679124732"><span id="local-6989586621679124736"><span id="local-6989586621679124740"><span id="local-6989586621679124744"><span id="local-6989586621679124748"><span id="local-6989586621679124752"><span class="annot"><span class="annottext">Eq StatelessResetToken
 Eq StatelessResetToken =&gt;
 (StatelessResetToken -&gt; StatelessResetToken -&gt; Ordering)
 -&gt; (StatelessResetToken -&gt; StatelessResetToken -&gt; Bool)
@@ -189,23 +189,23 @@ $cmin :: StatelessResetToken -&gt; StatelessResetToken -&gt; StatelessResetToken
 min :: StatelessResetToken -&gt; StatelessResetToken -&gt; StatelessResetToken
 </span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Ord</span></span></span></span></span></span></span></span></span><span class="hs-special">)</span><span>
 </span><span id="line-62"></span><span>
-</span><span id="line-63"></span><span class="hs-keyword">instance</span><span> </span><span id="local-6989586621679103759"><span id="local-6989586621679103764"><span class="annot"><span class="hs-identifier hs-type">Show</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span></span></span><span> </span><span class="hs-keyword">where</span><span>
-</span><span id="line-64"></span><span>    </span><span id="local-6989586621679103766"><span class="annot"><span class="annottext">show :: StatelessResetToken -&gt; String
-</span><span class="hs-identifier hs-var hs-var hs-var">show</span></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span><span> </span><span id="local-6989586621679103767"><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103767"><span class="hs-identifier hs-var">srt</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; String
+</span><span id="line-63"></span><span class="hs-keyword">instance</span><span> </span><span id="local-6989586621679124757"><span id="local-6989586621679124762"><span class="annot"><span class="hs-identifier hs-type">Show</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span></span></span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-64"></span><span>    </span><span id="local-6989586621679124764"><span class="annot"><span class="annottext">show :: StatelessResetToken -&gt; String
+</span><span class="hs-identifier hs-var hs-var hs-var">show</span></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span><span> </span><span id="local-6989586621679124765"><span class="annot"><span class="annottext">Bytes
+</span><a href="#local-6989586621679124765"><span class="hs-identifier hs-var">srt</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; String
 </span><a href="Network.QMux.Utils.html#shortToString"><span class="hs-identifier hs-var">shortToString</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Bytes -&gt; Bytes
 </span><a href="Network.QMux.Utils.html#enc16s"><span class="hs-identifier hs-var">enc16s</span></a></span><span> </span><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103767"><span class="hs-identifier hs-var">srt</span></a></span><span class="hs-special">)</span><span>
+</span><a href="#local-6989586621679124765"><span class="hs-identifier hs-var">srt</span></a></span><span class="hs-special">)</span><span>
 </span><span id="line-65"></span><span>
 </span><span id="line-66"></span><span class="annot"><a href="Network.QMux.Types.CID.html#fromStatelessResetToken"><span class="hs-identifier hs-type">fromStatelessResetToken</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">ByteString</span></span><span>
 </span><span id="line-67"></span><span id="fromStatelessResetToken"><span class="annot"><span class="annottext">fromStatelessResetToken :: StatelessResetToken -&gt; ByteString
-</span><a href="Network.QMux.Types.CID.html#fromStatelessResetToken"><span class="hs-identifier hs-var hs-var">fromStatelessResetToken</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span><span> </span><span id="local-6989586621679103768"><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103768"><span class="hs-identifier hs-var">srt</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; ByteString
+</span><a href="Network.QMux.Types.CID.html#fromStatelessResetToken"><span class="hs-identifier hs-var hs-var">fromStatelessResetToken</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span><span> </span><span id="local-6989586621679124766"><span class="annot"><span class="annottext">Bytes
+</span><a href="#local-6989586621679124766"><span class="hs-identifier hs-var">srt</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bytes -&gt; ByteString
 </span><span class="hs-identifier hs-var">Short.fromShort</span></span><span> </span><span class="annot"><span class="annottext">Bytes
-</span><a href="#local-6989586621679103768"><span class="hs-identifier hs-var">srt</span></a></span><span>
+</span><a href="#local-6989586621679124766"><span class="hs-identifier hs-var">srt</span></a></span><span>
 </span><span id="line-68"></span><span>
 </span><span id="line-69"></span><span class="hs-comment">-- 8 bytes</span><span>
-</span><span id="line-70"></span><span class="hs-keyword">newtype</span><span> </span><span id="PathData"><span class="annot"><a href="Network.QMux.Types.CID.html#PathData"><span class="hs-identifier hs-var">PathData</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="PathData"><span class="annot"><a href="Network.QMux.Types.CID.html#PathData"><span class="hs-identifier hs-var">PathData</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Imports.html#Bytes"><span class="hs-identifier hs-type">Bytes</span></a></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679103771"><span id="local-6989586621679103775"><span class="annot"><span class="annottext">PathData -&gt; PathData -&gt; Bool
+</span><span id="line-70"></span><span class="hs-keyword">newtype</span><span> </span><span id="PathData"><span class="annot"><a href="Network.QMux.Types.CID.html#PathData"><span class="hs-identifier hs-var">PathData</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="PathData"><span class="annot"><a href="Network.QMux.Types.CID.html#PathData"><span class="hs-identifier hs-var">PathData</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Imports.html#Bytes"><span class="hs-identifier hs-type">Bytes</span></a></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679124769"><span id="local-6989586621679124773"><span class="annot"><span class="annottext">PathData -&gt; PathData -&gt; Bool
 (PathData -&gt; PathData -&gt; Bool)
 -&gt; (PathData -&gt; PathData -&gt; Bool) -&gt; Eq PathData
 forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
@@ -213,7 +213,7 @@ $c== :: PathData -&gt; PathData -&gt; Bool
 == :: PathData -&gt; PathData -&gt; Bool
 $c/= :: PathData -&gt; PathData -&gt; Bool
 /= :: PathData -&gt; PathData -&gt; Bool
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103780"><span id="local-6989586621679103786"><span id="local-6989586621679103790"><span class="annot"><span class="annottext">Int -&gt; PathData -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124778"><span id="local-6989586621679124784"><span id="local-6989586621679124788"><span class="annot"><span class="annottext">Int -&gt; PathData -&gt; ShowS
 [PathData] -&gt; ShowS
 PathData -&gt; String
 (Int -&gt; PathData -&gt; ShowS)
@@ -245,7 +245,7 @@ forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
 </span><span id="line-78"></span><span>    </span><span class="hs-special">,</span><span> </span><span id="cidInfoSRT"><span class="annot"><span class="annottext">CIDInfo -&gt; StatelessResetToken
 </span><a href="Network.QMux.Types.CID.html#cidInfoSRT"><span class="hs-identifier hs-var hs-var">cidInfoSRT</span></a></span></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span><span>
 </span><span id="line-79"></span><span>    </span><span class="hs-special">}</span><span>
-</span><span id="line-80"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679103795"><span id="local-6989586621679103801"><span class="annot"><span class="annottext">CIDInfo -&gt; CIDInfo -&gt; Bool
+</span><span id="line-80"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679124793"><span id="local-6989586621679124799"><span class="annot"><span class="annottext">CIDInfo -&gt; CIDInfo -&gt; Bool
 (CIDInfo -&gt; CIDInfo -&gt; Bool)
 -&gt; (CIDInfo -&gt; CIDInfo -&gt; Bool) -&gt; Eq CIDInfo
 forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
@@ -253,7 +253,7 @@ $c== :: CIDInfo -&gt; CIDInfo -&gt; Bool
 == :: CIDInfo -&gt; CIDInfo -&gt; Bool
 $c/= :: CIDInfo -&gt; CIDInfo -&gt; Bool
 /= :: CIDInfo -&gt; CIDInfo -&gt; Bool
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103807"><span id="local-6989586621679103813"><span id="local-6989586621679103818"><span id="local-6989586621679103822"><span id="local-6989586621679103825"><span id="local-6989586621679103828"><span id="local-6989586621679103831"><span class="annot"><span class="annottext">Eq CIDInfo
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124805"><span id="local-6989586621679124811"><span id="local-6989586621679124816"><span id="local-6989586621679124820"><span id="local-6989586621679124823"><span id="local-6989586621679124826"><span id="local-6989586621679124829"><span class="annot"><span class="annottext">Eq CIDInfo
 Eq CIDInfo =&gt;
 (CIDInfo -&gt; CIDInfo -&gt; Ordering)
 -&gt; (CIDInfo -&gt; CIDInfo -&gt; Bool)
@@ -290,7 +290,7 @@ $cmax :: CIDInfo -&gt; CIDInfo -&gt; CIDInfo
 max :: CIDInfo -&gt; CIDInfo -&gt; CIDInfo
 $cmin :: CIDInfo -&gt; CIDInfo -&gt; CIDInfo
 min :: CIDInfo -&gt; CIDInfo -&gt; CIDInfo
-</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Ord</span></span></span></span></span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103834"><span id="local-6989586621679103841"><span id="local-6989586621679103845"><span class="annot"><span class="annottext">Int -&gt; CIDInfo -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Ord</span></span></span></span></span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679124832"><span id="local-6989586621679124839"><span id="local-6989586621679124843"><span class="annot"><span class="annottext">Int -&gt; CIDInfo -&gt; ShowS
 [CIDInfo] -&gt; ShowS
 CIDInfo -&gt; String
 (Int -&gt; CIDInfo -&gt; ShowS)
@@ -307,19 +307,19 @@ showList :: [CIDInfo] -&gt; ShowS
 </span><span id="line-81"></span><span>
 </span><span id="line-82"></span><span class="annot"><a href="Network.QMux.Types.CID.html#newCIDInfo"><span class="hs-identifier hs-type">newCIDInfo</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#CID"><span class="hs-identifier hs-type">CID</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#StatelessResetToken"><span class="hs-identifier hs-type">StatelessResetToken</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.CID.html#CIDInfo"><span class="hs-identifier hs-type">CIDInfo</span></a></span><span>
 </span><span id="line-83"></span><span id="newCIDInfo"><span class="annot"><span class="annottext">newCIDInfo :: Int64 -&gt; CID -&gt; StatelessResetToken -&gt; CIDInfo
-</span><a href="Network.QMux.Types.CID.html#newCIDInfo"><span class="hs-identifier hs-var hs-var">newCIDInfo</span></a></span></span><span> </span><span id="local-6989586621679103847"><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103847"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span id="local-6989586621679103848"><span class="annot"><span class="annottext">CID
-</span><a href="#local-6989586621679103848"><span class="hs-identifier hs-var">cid</span></a></span></span><span> </span><span id="local-6989586621679103849"><span class="annot"><span class="annottext">StatelessResetToken
-</span><a href="#local-6989586621679103849"><span class="hs-identifier hs-var">srt</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
+</span><a href="Network.QMux.Types.CID.html#newCIDInfo"><span class="hs-identifier hs-var hs-var">newCIDInfo</span></a></span></span><span> </span><span id="local-6989586621679124845"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679124845"><span class="hs-identifier hs-var">n</span></a></span></span><span> </span><span id="local-6989586621679124846"><span class="annot"><span class="annottext">CID
+</span><a href="#local-6989586621679124846"><span class="hs-identifier hs-var">cid</span></a></span></span><span> </span><span id="local-6989586621679124847"><span class="annot"><span class="annottext">StatelessResetToken
+</span><a href="#local-6989586621679124847"><span class="hs-identifier hs-var">srt</span></a></span></span><span> </span><span class="hs-glyph">=</span><span>
 </span><span id="line-84"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.CID.html#CIDInfo"><span class="hs-identifier hs-type">CIDInfo</span></a></span><span>
 </span><span id="line-85"></span><span>        </span><span class="hs-special">{</span><span> </span><span class="annot"><span class="annottext">cidInfoSeq :: Int64
 </span><a href="Network.QMux.Types.CID.html#cidInfoSeq"><span class="hs-identifier hs-var">cidInfoSeq</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64
-</span><a href="#local-6989586621679103847"><span class="hs-identifier hs-var">n</span></a></span><span>
+</span><a href="#local-6989586621679124845"><span class="hs-identifier hs-var">n</span></a></span><span>
 </span><span id="line-86"></span><span>        </span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">cidInfoCID :: CID
 </span><a href="Network.QMux.Types.CID.html#cidInfoCID"><span class="hs-identifier hs-var">cidInfoCID</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">CID
-</span><a href="#local-6989586621679103848"><span class="hs-identifier hs-var">cid</span></a></span><span>
+</span><a href="#local-6989586621679124846"><span class="hs-identifier hs-var">cid</span></a></span><span>
 </span><span id="line-87"></span><span>        </span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">cidInfoSRT :: StatelessResetToken
 </span><a href="Network.QMux.Types.CID.html#cidInfoSRT"><span class="hs-identifier hs-var">cidInfoSRT</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">StatelessResetToken
-</span><a href="#local-6989586621679103849"><span class="hs-identifier hs-var">srt</span></a></span><span>
+</span><a href="#local-6989586621679124847"><span class="hs-identifier hs-var">srt</span></a></span><span>
 </span><span id="line-88"></span><span>        </span><span class="hs-special">}</span><span>
 </span><span id="line-89"></span></pre></body></html>
