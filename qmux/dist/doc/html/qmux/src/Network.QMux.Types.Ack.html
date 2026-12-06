@@ -1,0 +1,572 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" type="text/css" href="style.css" /><script type="text/javascript" src="highlight.js"></script></head><body><pre><span class="hs-keyword">module</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html"><span class="hs-identifier">Network.QMux.Types.Ack</span></a></span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-2"></span><span>
+</span><span id="line-3"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Data.Int</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">Int64</span></span><span class="hs-special">)</span><span>
+</span><span id="line-4"></span><span>
+</span><span id="line-5"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html"><span class="hs-identifier">Network.QMux.Types.Int64Set</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier">Int64Set</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-6"></span><span class="hs-keyword">import</span><span> </span><span class="hs-keyword">qualified</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html"><span class="hs-identifier">Network.QMux.Types.Int64Set</span></a></span><span> </span><span class="hs-keyword">as</span><span> </span><span class="annot"><span class="hs-identifier">IntSet</span></span><span>
+</span><span id="line-7"></span><span>
+</span><span id="line-8"></span><span class="hs-keyword">type</span><span> </span><span id="PacketNumber"><span class="annot"><a href="Network.QMux.Types.Ack.html#PacketNumber"><span class="hs-identifier hs-var">PacketNumber</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
+</span><span id="line-9"></span><span>
+</span><span id="line-10"></span><span class="hs-keyword">type</span><span> </span><span id="Range"><span class="annot"><a href="Network.QMux.Types.Ack.html#Range"><span class="hs-identifier hs-var">Range</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
+</span><span id="line-11"></span><span class="hs-keyword">type</span><span> </span><span id="Gap"><span class="annot"><a href="Network.QMux.Types.Ack.html#Gap"><span class="hs-identifier hs-var">Gap</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
+</span><span id="line-12"></span><span>
+</span><span id="line-13"></span><span class="hs-keyword">data</span><span> </span><span id="AckInfo"><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-var">AckInfo</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="AckInfo"><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-var">AckInfo</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#PacketNumber"><span class="hs-identifier hs-type">PacketNumber</span></a></span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#Range"><span class="hs-identifier hs-type">Range</span></a></span><span> </span><span class="hs-special">[</span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Ack.html#Gap"><span class="hs-identifier hs-type">Gap</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#Range"><span class="hs-identifier hs-type">Range</span></a></span><span class="hs-special">)</span><span class="hs-special">]</span><span>
+</span><span id="line-14"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101630"><span id="local-6989586621679101638"><span class="annot"><span class="annottext">AckInfo -&gt; AckInfo -&gt; Bool
+(AckInfo -&gt; AckInfo -&gt; Bool)
+-&gt; (AckInfo -&gt; AckInfo -&gt; Bool) -&gt; Eq AckInfo
+forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
+$c== :: AckInfo -&gt; AckInfo -&gt; Bool
+== :: AckInfo -&gt; AckInfo -&gt; Bool
+$c/= :: AckInfo -&gt; AckInfo -&gt; Bool
+/= :: AckInfo -&gt; AckInfo -&gt; Bool
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101644"><span id="local-6989586621679101654"><span id="local-6989586621679101658"><span class="annot"><span class="annottext">Int -&gt; AckInfo -&gt; ShowS
+[AckInfo] -&gt; ShowS
+AckInfo -&gt; String
+(Int -&gt; AckInfo -&gt; ShowS)
+-&gt; (AckInfo -&gt; String) -&gt; ([AckInfo] -&gt; ShowS) -&gt; Show AckInfo
+forall a.
+(Int -&gt; a -&gt; ShowS) -&gt; (a -&gt; String) -&gt; ([a] -&gt; ShowS) -&gt; Show a
+$cshowsPrec :: Int -&gt; AckInfo -&gt; ShowS
+showsPrec :: Int -&gt; AckInfo -&gt; ShowS
+$cshow :: AckInfo -&gt; String
+show :: AckInfo -&gt; String
+$cshowList :: [AckInfo] -&gt; ShowS
+showList :: [AckInfo] -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Show</span></span></span></span></span><span class="hs-special">)</span><span>
+</span><span id="line-15"></span><span>
+</span><span id="line-16"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#ackInfo0"><span class="hs-identifier hs-type">ackInfo0</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span>
+</span><span id="line-17"></span><span id="ackInfo0"><span class="annot"><span class="annottext">ackInfo0 :: AckInfo
+</span><a href="Network.QMux.Types.Ack.html#ackInfo0"><span class="hs-identifier hs-var hs-var">ackInfo0</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; [(Gap, Gap)] -&gt; AckInfo
+</span><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-var">AckInfo</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-glyph">-</span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">1</span></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0</span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span>
+</span><span id="line-18"></span><span>
+</span><span id="line-19"></span><span class="hs-comment">-- | Whether the ranges name packet numbers that could exist.</span><span>
+</span><span id="line-20"></span><span class="hs-comment">--</span><span>
+</span><span id="line-21"></span><span class="hs-comment">-- RFC 9000 section 19.3.1 walks the ranges downward from the largest</span><span>
+</span><span id="line-22"></span><span class="hs-comment">-- acknowledged.  Each gap gives the largest of the next range as</span><span>
+</span><span id="line-23"></span><span class="hs-comment">-- @previous_smallest - gap - 2@, and &quot;if the value of the Gap field or the</span><span>
+</span><span id="line-24"></span><span class="hs-comment">-- value calculated is negative, an endpoint MUST generate a connection error</span><span>
+</span><span id="line-25"></span><span class="hs-comment">-- of type FRAME_ENCODING_ERROR&quot;.</span><span>
+</span><span id="line-26"></span><span class="hs-comment">--</span><span>
+</span><span id="line-27"></span><span class="hs-comment">-- Nothing checked this.  The ranges were turned into a predicate and asked</span><span>
+</span><span id="line-28"></span><span class="hs-comment">-- about packets we had sent; ones reaching below zero simply matched nothing.</span><span>
+</span><span id="line-29"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#validAckInfo"><span class="hs-identifier hs-type">validAckInfo</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
+</span><span id="line-30"></span><span id="validAckInfo"><span class="annot"><span class="annottext">validAckInfo :: AckInfo -&gt; Bool
+</span><a href="Network.QMux.Types.Ack.html#validAckInfo"><span class="hs-identifier hs-var hs-var">validAckInfo</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span> </span><span id="local-6989586621679101665"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101665"><span class="hs-identifier hs-var">lpn</span></a></span></span><span> </span><span id="local-6989586621679101666"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101666"><span class="hs-identifier hs-var">fr</span></a></span></span><span> </span><span id="local-6989586621679101667"><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101667"><span class="hs-identifier hs-var">grs</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101665"><span class="hs-identifier hs-var">lpn</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&gt;=</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">Bool -&gt; Bool -&gt; Bool
+</span><span class="hs-operator hs-var">&amp;&amp;</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101666"><span class="hs-identifier hs-var">fr</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&gt;=</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">Bool -&gt; Bool -&gt; Bool
+</span><span class="hs-operator hs-var">&amp;&amp;</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101669"><span class="hs-identifier hs-var">stt</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&gt;=</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">Bool -&gt; Bool -&gt; Bool
+</span><span class="hs-operator hs-var">&amp;&amp;</span></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; [(Gap, Gap)] -&gt; Bool
+forall {t}. (Ord t, Num t) =&gt; t -&gt; [(t, t)] -&gt; Bool
+</span><a href="#local-6989586621679101670"><span class="hs-identifier hs-var">go</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101669"><span class="hs-identifier hs-var">stt</span></a></span><span> </span><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101667"><span class="hs-identifier hs-var">grs</span></a></span><span>
+</span><span id="line-31"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-32"></span><span>    </span><span id="local-6989586621679101669"><span class="annot"><span class="annottext">stt :: Gap
+</span><a href="#local-6989586621679101669"><span class="hs-identifier hs-var hs-var">stt</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101665"><span class="hs-identifier hs-var">lpn</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Gap
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101666"><span class="hs-identifier hs-var">fr</span></a></span><span>
+</span><span id="line-33"></span><span>    </span><span id="local-6989586621679101670"><span class="annot"><span class="annottext">go :: t -&gt; [(t, t)] -&gt; Bool
+</span><a href="#local-6989586621679101670"><span class="hs-identifier hs-var hs-var">go</span></a></span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">True</span></span><span>
+</span><span id="line-34"></span><span>    </span><span class="annot"><a href="#local-6989586621679101670"><span class="hs-identifier hs-var">go</span></a></span><span> </span><span id="local-6989586621679101685"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101685"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span class="hs-special">(</span><span class="hs-special">(</span><span id="local-6989586621679101686"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101686"><span class="hs-identifier hs-var">g</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101687"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101687"><span class="hs-identifier hs-var">r</span></a></span></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="hs-glyph hs-type">:</span></span><span> </span><span id="local-6989586621679101688"><span class="annot"><span class="annottext">[(t, t)]
+</span><a href="#local-6989586621679101688"><span class="hs-identifier hs-var">xs</span></a></span></span><span class="hs-special">)</span><span>
+</span><span id="line-35"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101686"><span class="hs-identifier hs-var">g</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">Bool -&gt; Bool -&gt; Bool
+</span><span class="hs-operator hs-var">||</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101687"><span class="hs-identifier hs-var">r</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-number">0</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">False</span></span><span>
+</span><span id="line-36"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101691"><span class="hs-identifier hs-var">z</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">Bool -&gt; Bool -&gt; Bool
+</span><span class="hs-operator hs-var">||</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101692"><span class="hs-identifier hs-var">lo</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-number">0</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">False</span></span><span>
+</span><span id="line-37"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">t -&gt; [(t, t)] -&gt; Bool
+</span><a href="#local-6989586621679101670"><span class="hs-identifier hs-var">go</span></a></span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101692"><span class="hs-identifier hs-var">lo</span></a></span><span> </span><span class="annot"><span class="annottext">[(t, t)]
+</span><a href="#local-6989586621679101688"><span class="hs-identifier hs-var">xs</span></a></span><span>
+</span><span id="line-38"></span><span>      </span><span class="hs-keyword">where</span><span>
+</span><span id="line-39"></span><span>        </span><span id="local-6989586621679101691"><span class="annot"><span class="annottext">z :: t
+</span><a href="#local-6989586621679101691"><span class="hs-identifier hs-var hs-var">z</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101685"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101686"><span class="hs-identifier hs-var">g</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-number">2</span></span><span>
+</span><span id="line-40"></span><span>        </span><span id="local-6989586621679101692"><span class="annot"><span class="annottext">lo :: t
+</span><a href="#local-6989586621679101692"><span class="hs-identifier hs-var hs-var">lo</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101691"><span class="hs-identifier hs-var">z</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101687"><span class="hs-identifier hs-var">r</span></a></span><span>
+</span><span id="line-41"></span><span>
+</span><span id="line-42"></span><span class="hs-comment">-- |</span><span>
+</span><span id="line-43"></span><span class="hs-comment">-- &gt;&gt;&gt; toAckInfo [9]</span><span>
+</span><span id="line-44"></span><span class="hs-comment">-- AckInfo 9 0 []</span><span>
+</span><span id="line-45"></span><span class="hs-comment">-- &gt;&gt;&gt; toAckInfo [9,8,7]</span><span>
+</span><span id="line-46"></span><span class="hs-comment">-- AckInfo 9 2 []</span><span>
+</span><span id="line-47"></span><span class="hs-comment">-- &gt;&gt;&gt; toAckInfo [8,7,3,2]</span><span>
+</span><span id="line-48"></span><span class="hs-comment">-- AckInfo 8 1 [(2,1)]</span><span>
+</span><span id="line-49"></span><span class="hs-comment">-- &gt;&gt;&gt; toAckInfo [9,8,7,5,4]</span><span>
+</span><span id="line-50"></span><span class="hs-comment">-- AckInfo 9 2 [(0,1)]</span><span>
+</span><span id="line-51"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#toAckInfo"><span class="hs-identifier hs-type">toAckInfo</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Types.Ack.html#PacketNumber"><span class="hs-identifier hs-type">PacketNumber</span></a></span><span class="hs-special">]</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span>
+</span><span id="line-52"></span><span id="toAckInfo"><span class="annot"><span class="annottext">toAckInfo :: [Gap] -&gt; AckInfo
+</span><a href="Network.QMux.Types.Ack.html#toAckInfo"><span class="hs-identifier hs-var hs-var">toAckInfo</span></a></span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">String -&gt; AckInfo
+forall a. HasCallStack =&gt; String -&gt; a
+</span><span class="hs-identifier hs-var">error</span></span><span> </span><span class="annot"><span class="annottext">String
+</span><span class="hs-string">&quot;toAckInfo&quot;</span></span><span>
+</span><span id="line-53"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#toAckInfo"><span class="hs-identifier hs-var">toAckInfo</span></a></span><span> </span><span class="hs-special">[</span><span id="local-6989586621679101699"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101699"><span class="hs-identifier hs-var">l</span></a></span></span><span class="hs-special">]</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; [(Gap, Gap)] -&gt; AckInfo
+</span><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-var">AckInfo</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101699"><span class="hs-identifier hs-var">l</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0</span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span>
+</span><span id="line-54"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#toAckInfo"><span class="hs-identifier hs-var">toAckInfo</span></a></span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101700"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101700"><span class="hs-identifier hs-var">l</span></a></span></span><span> </span><span class="annot"><span class="hs-glyph hs-type">:</span></span><span> </span><span id="local-6989586621679101701"><span class="annot"><span class="annottext">[Gap]
+</span><a href="#local-6989586621679101701"><span class="hs-identifier hs-var">ls</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap -&gt; [Gap] -&gt; Gap -&gt; AckInfo
+forall {a}. Integral a =&gt; a -&gt; [a] -&gt; Gap -&gt; AckInfo
+</span><a href="#local-6989586621679101702"><span class="hs-identifier hs-var">ack</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101700"><span class="hs-identifier hs-var">l</span></a></span><span> </span><span class="annot"><span class="annottext">[Gap]
+</span><a href="#local-6989586621679101701"><span class="hs-identifier hs-var">ls</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0</span></span><span>
+</span><span id="line-55"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-56"></span><span>    </span><span id="local-6989586621679101702"><span class="annot"><span class="annottext">ack :: a -&gt; [a] -&gt; Gap -&gt; AckInfo
+</span><a href="#local-6989586621679101702"><span class="hs-identifier hs-var hs-var">ack</span></a></span></span><span> </span><span class="annot"><span class="annottext">a
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span id="local-6989586621679101732"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101732"><span class="hs-identifier hs-var">fr</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; [(Gap, Gap)] -&gt; AckInfo
+</span><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-var">AckInfo</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101700"><span class="hs-identifier hs-var">l</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101732"><span class="hs-identifier hs-var">fr</span></a></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span>
+</span><span id="line-57"></span><span>    </span><span class="annot"><a href="#local-6989586621679101702"><span class="hs-identifier hs-var">ack</span></a></span><span> </span><span id="local-6989586621679101733"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101733"><span class="hs-identifier hs-var">p</span></a></span></span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101734"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101734"><span class="hs-identifier hs-var">x</span></a></span></span><span> </span><span class="annot"><span class="hs-glyph hs-type">:</span></span><span> </span><span id="local-6989586621679101735"><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101735"><span class="hs-identifier hs-var">xs</span></a></span></span><span class="hs-special">)</span><span> </span><span id="local-6989586621679101736"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101736"><span class="hs-identifier hs-var">fr</span></a></span></span><span>
+</span><span id="line-58"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101733"><span class="hs-identifier hs-var">p</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; a
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><span class="hs-number">1</span></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; Bool
+forall a. Eq a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101734"><span class="hs-identifier hs-var">x</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">a -&gt; [a] -&gt; Gap -&gt; AckInfo
+</span><a href="#local-6989586621679101702"><span class="hs-identifier hs-var">ack</span></a></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101734"><span class="hs-identifier hs-var">x</span></a></span><span> </span><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101735"><span class="hs-identifier hs-var">xs</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101736"><span class="hs-identifier hs-var">fr</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Gap
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">1</span></span><span class="hs-special">)</span><span>
+</span><span id="line-59"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; [(Gap, Gap)] -&gt; AckInfo
+</span><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-var">AckInfo</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101700"><span class="hs-identifier hs-var">l</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101736"><span class="hs-identifier hs-var">fr</span></a></span><span> </span><span class="annot"><span class="annottext">([(Gap, Gap)] -&gt; AckInfo) -&gt; [(Gap, Gap)] -&gt; AckInfo
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">a -&gt; [a] -&gt; Gap -&gt; Gap -&gt; [(Gap, Gap)]
+forall {a} {t} {t}.
+(Integral a, Num t, Num t) =&gt;
+a -&gt; [a] -&gt; t -&gt; t -&gt; [(t, t)]
+</span><a href="#local-6989586621679101738"><span class="hs-identifier hs-var">ranges</span></a></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101734"><span class="hs-identifier hs-var">x</span></a></span><span> </span><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101735"><span class="hs-identifier hs-var">xs</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">a -&gt; Gap
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101733"><span class="hs-identifier hs-var">p</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; a
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101734"><span class="hs-identifier hs-var">x</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Gap
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">2</span></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0</span></span><span>
+</span><span id="line-60"></span><span>    </span><span id="local-6989586621679101738"><span class="annot"><span class="annottext">ranges :: a -&gt; [a] -&gt; t -&gt; t -&gt; [(t, t)]
+</span><a href="#local-6989586621679101738"><span class="hs-identifier hs-var hs-var">ranges</span></a></span></span><span> </span><span class="annot"><span class="annottext">a
+</span><span class="hs-identifier">_</span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span id="local-6989586621679101763"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101763"><span class="hs-identifier hs-var">g</span></a></span></span><span> </span><span id="local-6989586621679101764"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101764"><span class="hs-identifier hs-var">r</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">[</span><span class="hs-special">(</span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101763"><span class="hs-identifier hs-var">g</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101764"><span class="hs-identifier hs-var">r</span></a></span><span class="hs-special">)</span><span class="hs-special">]</span><span>
+</span><span id="line-61"></span><span>    </span><span class="annot"><a href="#local-6989586621679101738"><span class="hs-identifier hs-var">ranges</span></a></span><span> </span><span id="local-6989586621679101765"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101765"><span class="hs-identifier hs-var">p</span></a></span></span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101766"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101766"><span class="hs-identifier hs-var">x</span></a></span></span><span> </span><span class="annot"><span class="hs-glyph hs-type">:</span></span><span> </span><span id="local-6989586621679101767"><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101767"><span class="hs-identifier hs-var">xs</span></a></span></span><span class="hs-special">)</span><span> </span><span id="local-6989586621679101768"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101768"><span class="hs-identifier hs-var">g</span></a></span></span><span> </span><span id="local-6989586621679101769"><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101769"><span class="hs-identifier hs-var">r</span></a></span></span><span>
+</span><span id="line-62"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101765"><span class="hs-identifier hs-var">p</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; a
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><span class="hs-number">1</span></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; Bool
+forall a. Eq a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">==</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101766"><span class="hs-identifier hs-var">x</span></a></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">a -&gt; [a] -&gt; t -&gt; t -&gt; [(t, t)]
+</span><a href="#local-6989586621679101738"><span class="hs-identifier hs-var">ranges</span></a></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101766"><span class="hs-identifier hs-var">x</span></a></span><span> </span><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101767"><span class="hs-identifier hs-var">xs</span></a></span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101768"><span class="hs-identifier hs-var">g</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101769"><span class="hs-identifier hs-var">r</span></a></span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-number">1</span></span><span class="hs-special">)</span><span>
+</span><span id="line-63"></span><span>        </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101768"><span class="hs-identifier hs-var">g</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">t
+</span><a href="#local-6989586621679101769"><span class="hs-identifier hs-var">r</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">(t, t) -&gt; [(t, t)] -&gt; [(t, t)]
+forall a. a -&gt; [a] -&gt; [a]
+</span><span class="hs-glyph hs-var">:</span></span><span> </span><span class="annot"><span class="annottext">a -&gt; [a] -&gt; t -&gt; t -&gt; [(t, t)]
+</span><a href="#local-6989586621679101738"><span class="hs-identifier hs-var">ranges</span></a></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101766"><span class="hs-identifier hs-var">x</span></a></span><span> </span><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101767"><span class="hs-identifier hs-var">xs</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">a -&gt; t
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101765"><span class="hs-identifier hs-var">p</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; a
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101766"><span class="hs-identifier hs-var">x</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">t -&gt; t -&gt; t
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-number">2</span></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">t
+</span><span class="hs-number">0</span></span><span>
+</span><span id="line-64"></span><span>
+</span><span id="line-65"></span><span class="hs-comment">-- |</span><span>
+</span><span id="line-66"></span><span class="hs-comment">-- &gt;&gt;&gt; fromAckInfo $ AckInfo 9 0 []</span><span>
+</span><span id="line-67"></span><span class="hs-comment">-- [9]</span><span>
+</span><span id="line-68"></span><span class="hs-comment">-- &gt;&gt;&gt; fromAckInfo $ AckInfo 9 2 []</span><span>
+</span><span id="line-69"></span><span class="hs-comment">-- [7,8,9]</span><span>
+</span><span id="line-70"></span><span class="hs-comment">-- &gt;&gt;&gt; fromAckInfo $ AckInfo 8 1 [(2,1)]</span><span>
+</span><span id="line-71"></span><span class="hs-comment">-- [2,3,7,8]</span><span>
+</span><span id="line-72"></span><span class="hs-comment">-- &gt;&gt;&gt; fromAckInfo $ AckInfo 9 2 [(0,1)]</span><span>
+</span><span id="line-73"></span><span class="hs-comment">-- [4,5,7,8,9]</span><span>
+</span><span id="line-74"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#fromAckInfo"><span class="hs-identifier hs-type">fromAckInfo</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">[</span><span class="annot"><a href="Network.QMux.Types.Ack.html#PacketNumber"><span class="hs-identifier hs-type">PacketNumber</span></a></span><span class="hs-special">]</span><span>
+</span><span id="line-75"></span><span id="fromAckInfo"><span class="annot"><span class="annottext">fromAckInfo :: AckInfo -&gt; [Gap]
+</span><a href="Network.QMux.Types.Ack.html#fromAckInfo"><span class="hs-identifier hs-var hs-var">fromAckInfo</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span> </span><span id="local-6989586621679101771"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101771"><span class="hs-identifier hs-var">lpn</span></a></span></span><span> </span><span id="local-6989586621679101772"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101772"><span class="hs-identifier hs-var">fr</span></a></span></span><span> </span><span id="local-6989586621679101773"><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101773"><span class="hs-identifier hs-var">grs</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">[(Gap, Gap)] -&gt; Gap -&gt; [Gap] -&gt; [Gap]
+forall {a} {b} {a}.
+(Integral a, Integral b, Num a, Enum a) =&gt;
+[(a, b)] -&gt; a -&gt; [a] -&gt; [a]
+</span><a href="#local-6989586621679101774"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101773"><span class="hs-identifier hs-var">grs</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101775"><span class="hs-identifier hs-var">stt</span></a></span><span> </span><span class="hs-special">[</span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101775"><span class="hs-identifier hs-var">stt</span></a></span><span> </span><span class="hs-glyph">..</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101771"><span class="hs-identifier hs-var">lpn</span></a></span><span class="hs-special">]</span><span>
+</span><span id="line-76"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-77"></span><span>    </span><span id="local-6989586621679101775"><span class="annot"><span class="annottext">stt :: Gap
+</span><a href="#local-6989586621679101775"><span class="hs-identifier hs-var hs-var">stt</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101771"><span class="hs-identifier hs-var">lpn</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Gap
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101772"><span class="hs-identifier hs-var">fr</span></a></span><span>
+</span><span id="line-78"></span><span>    </span><span class="hs-comment">-- Carrying the smallest of the range just built, rather than reading it</span><span>
+</span><span id="line-79"></span><span>    </span><span class="hs-comment">-- back off the front of the accumulator.  Taking it off the front needs a</span><span>
+</span><span id="line-80"></span><span>    </span><span class="hs-comment">-- clause for the accumulator being empty, which it never is -- and that</span><span>
+</span><span id="line-81"></span><span>    </span><span class="hs-comment">-- clause was an error call sitting on a path the peer's ACK ranges reach.</span><span>
+</span><span id="line-82"></span><span>    </span><span id="local-6989586621679101774"><span class="annot"><span class="annottext">loop :: [(a, b)] -&gt; a -&gt; [a] -&gt; [a]
+</span><a href="#local-6989586621679101774"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span class="annot"><span class="annottext">a
+</span><span class="hs-identifier">_</span></span><span> </span><span id="local-6989586621679101794"><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101794"><span class="hs-identifier hs-var">acc</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101794"><span class="hs-identifier hs-var">acc</span></a></span><span>
+</span><span id="line-83"></span><span>    </span><span class="annot"><a href="#local-6989586621679101774"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-special">(</span><span id="local-6989586621679101795"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101795"><span class="hs-identifier hs-var">g</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101796"><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101796"><span class="hs-identifier hs-var">r</span></a></span></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="hs-glyph hs-type">:</span></span><span> </span><span id="local-6989586621679101797"><span class="annot"><span class="annottext">[(a, b)]
+</span><a href="#local-6989586621679101797"><span class="hs-identifier hs-var">xs</span></a></span></span><span class="hs-special">)</span><span> </span><span id="local-6989586621679101798"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101798"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span id="local-6989586621679101799"><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101799"><span class="hs-identifier hs-var">acc</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">[(a, b)] -&gt; a -&gt; [a] -&gt; [a]
+</span><a href="#local-6989586621679101774"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">[(a, b)]
+</span><a href="#local-6989586621679101797"><span class="hs-identifier hs-var">xs</span></a></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101800"><span class="hs-identifier hs-var">lo</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-special">[</span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101800"><span class="hs-identifier hs-var">lo</span></a></span><span> </span><span class="hs-glyph">..</span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101801"><span class="hs-identifier hs-var">z</span></a></span><span class="hs-special">]</span><span> </span><span class="annot"><span class="annottext">[a] -&gt; [a] -&gt; [a]
+forall a. [a] -&gt; [a] -&gt; [a]
+</span><span class="hs-operator hs-var">++</span></span><span> </span><span class="annot"><span class="annottext">[a]
+</span><a href="#local-6989586621679101799"><span class="hs-identifier hs-var">acc</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-84"></span><span>      </span><span class="hs-keyword">where</span><span>
+</span><span id="line-85"></span><span>        </span><span id="local-6989586621679101801"><span class="annot"><span class="annottext">z :: a
+</span><a href="#local-6989586621679101801"><span class="hs-identifier hs-var hs-var">z</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101798"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; a
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">a -&gt; a
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101795"><span class="hs-identifier hs-var">g</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; a
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><span class="hs-number">2</span></span><span>
+</span><span id="line-86"></span><span>        </span><span id="local-6989586621679101800"><span class="annot"><span class="annottext">lo :: a
+</span><a href="#local-6989586621679101800"><span class="hs-identifier hs-var hs-var">lo</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101801"><span class="hs-identifier hs-var">z</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; a
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">b -&gt; a
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101796"><span class="hs-identifier hs-var">r</span></a></span><span>
+</span><span id="line-87"></span><span>
+</span><span id="line-88"></span><span class="hs-comment">-- | Keeping only the newest ranges so that the ACK frame, with its type</span><span>
+</span><span id="line-89"></span><span class="hs-comment">--   and a one-octet ACK Delay, takes at most the given octets.  The</span><span>
+</span><span id="line-90"></span><span class="hs-comment">--   largest acknowledged always stays (RFC 9000 Sec 13.2.3).</span><span>
+</span><span id="line-91"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#capAckInfo"><span class="hs-identifier hs-type">capAckInfo</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span>
+</span><span id="line-92"></span><span id="capAckInfo"><span class="annot"><span class="annottext">capAckInfo :: Int -&gt; AckInfo -&gt; AckInfo
+</span><a href="Network.QMux.Types.Ack.html#capAckInfo"><span class="hs-identifier hs-var hs-var">capAckInfo</span></a></span></span><span> </span><span id="local-6989586621679101821"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679101821"><span class="hs-identifier hs-var">limit</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span> </span><span id="local-6989586621679101822"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101822"><span class="hs-identifier hs-var">lpn</span></a></span></span><span> </span><span id="local-6989586621679101823"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101823"><span class="hs-identifier hs-var">fr</span></a></span></span><span> </span><span id="local-6989586621679101824"><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101824"><span class="hs-identifier hs-var">grs</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; [(Gap, Gap)] -&gt; AckInfo
+</span><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-var">AckInfo</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101822"><span class="hs-identifier hs-var">lpn</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101823"><span class="hs-identifier hs-var">fr</span></a></span><span> </span><span class="annot"><span class="annottext">([(Gap, Gap)] -&gt; AckInfo) -&gt; [(Gap, Gap)] -&gt; AckInfo
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; [(Gap, Gap)] -&gt; [(Gap, Gap)]
+forall a. Int -&gt; [a] -&gt; [a]
+</span><span class="hs-identifier hs-var">take</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679101826"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101824"><span class="hs-identifier hs-var">grs</span></a></span><span>
+</span><span id="line-93"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-94"></span><span>    </span><span id="local-6989586621679101831"><span class="annot"><span class="annottext">base :: Int
+</span><a href="#local-6989586621679101831"><span class="hs-identifier hs-var hs-var">base</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">2</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Int
+</span><a href="Network.QMux.Types.Ack.html#varIntLen"><span class="hs-identifier hs-var">varIntLen</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101822"><span class="hs-identifier hs-var">lpn</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Int
+</span><a href="Network.QMux.Types.Ack.html#varIntLen"><span class="hs-identifier hs-var">varIntLen</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101823"><span class="hs-identifier hs-var">fr</span></a></span><span>
+</span><span id="line-95"></span><span>    </span><span id="local-6989586621679101835"><span class="annot"><span class="annottext">sizes :: [Int]
+</span><a href="#local-6989586621679101835"><span class="hs-identifier hs-var hs-var">sizes</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">(Int -&gt; Int -&gt; Int) -&gt; [Int] -&gt; [Int]
+forall a. (a -&gt; a -&gt; a) -&gt; [a] -&gt; [a]
+</span><span class="hs-identifier hs-var">scanl1</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">(+)</span></span><span> </span><span class="hs-special">[</span><span class="annot"><span class="annottext">Gap -&gt; Int
+</span><a href="Network.QMux.Types.Ack.html#varIntLen"><span class="hs-identifier hs-var">varIntLen</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101837"><span class="hs-identifier hs-var">g</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Int
+</span><a href="Network.QMux.Types.Ack.html#varIntLen"><span class="hs-identifier hs-var">varIntLen</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101838"><span class="hs-identifier hs-var">r</span></a></span><span> </span><span class="hs-glyph">|</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101837"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101837"><span class="hs-identifier hs-var">g</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101838"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101838"><span class="hs-identifier hs-var">r</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101824"><span class="hs-identifier hs-var">grs</span></a></span><span class="hs-special">]</span><span>
+</span><span id="line-96"></span><span>    </span><span id="local-6989586621679101842"><span class="annot"><span class="annottext">fits :: Gap -&gt; Int -&gt; Bool
+</span><a href="#local-6989586621679101842"><span class="hs-identifier hs-var hs-var">fits</span></a></span></span><span> </span><span id="local-6989586621679101843"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101843"><span class="hs-identifier hs-var">k</span></a></span></span><span> </span><span id="local-6989586621679101844"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679101844"><span class="hs-identifier hs-var">siz</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679101831"><span class="hs-identifier hs-var">base</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Int
+</span><a href="Network.QMux.Types.Ack.html#varIntLen"><span class="hs-identifier hs-var">varIntLen</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101843"><span class="hs-identifier hs-var">k</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Int
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679101844"><span class="hs-identifier hs-var">siz</span></a></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679101821"><span class="hs-identifier hs-var">limit</span></a></span><span>
+</span><span id="line-97"></span><span>    </span><span id="local-6989586621679101826"><span class="annot"><span class="annottext">n :: Int
+</span><a href="#local-6989586621679101826"><span class="hs-identifier hs-var hs-var">n</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">[Bool] -&gt; Int
+forall a. [a] -&gt; Int
+forall (t :: * -&gt; *) a. Foldable t =&gt; t a -&gt; Int
+</span><span class="hs-identifier hs-var">length</span></span><span> </span><span class="annot"><span class="annottext">([Bool] -&gt; Int) -&gt; [Bool] -&gt; Int
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">(Bool -&gt; Bool) -&gt; [Bool] -&gt; [Bool]
+forall a. (a -&gt; Bool) -&gt; [a] -&gt; [a]
+</span><span class="hs-identifier hs-var">takeWhile</span></span><span> </span><span class="annot"><span class="annottext">Bool -&gt; Bool
+forall a. a -&gt; a
+</span><span class="hs-identifier hs-var">id</span></span><span> </span><span class="annot"><span class="annottext">([Bool] -&gt; [Bool]) -&gt; [Bool] -&gt; [Bool]
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">(Gap -&gt; Int -&gt; Bool) -&gt; [Gap] -&gt; [Int] -&gt; [Bool]
+forall a b c. (a -&gt; b -&gt; c) -&gt; [a] -&gt; [b] -&gt; [c]
+</span><span class="hs-identifier hs-var">zipWith</span></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Int -&gt; Bool
+</span><a href="#local-6989586621679101842"><span class="hs-identifier hs-var">fits</span></a></span><span> </span><span class="hs-special">[</span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">1</span></span><span> </span><span class="hs-glyph">..</span><span class="hs-special">]</span><span> </span><span class="annot"><span class="annottext">[Int]
+</span><a href="#local-6989586621679101835"><span class="hs-identifier hs-var">sizes</span></a></span><span>
+</span><span id="line-98"></span><span>
+</span><span id="line-99"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#varIntLen"><span class="hs-identifier hs-type">varIntLen</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span>
+</span><span id="line-100"></span><span id="varIntLen"><span class="annot"><span class="annottext">varIntLen :: Gap -&gt; Int
+</span><a href="Network.QMux.Types.Ack.html#varIntLen"><span class="hs-identifier hs-var hs-var">varIntLen</span></a></span></span><span> </span><span id="local-6989586621679101853"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101853"><span class="hs-identifier hs-var">i</span></a></span></span><span>
+</span><span id="line-101"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101853"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0x40</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">1</span></span><span>
+</span><span id="line-102"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101853"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0x4000</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">2</span></span><span>
+</span><span id="line-103"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101853"><span class="hs-identifier hs-var">i</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><span class="hs-number">0x40000000</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">4</span></span><span>
+</span><span id="line-104"></span><span>    </span><span class="hs-glyph">|</span><span> </span><span class="annot"><span class="annottext">Bool
+</span><span class="hs-identifier hs-var">otherwise</span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int
+</span><span class="hs-number">8</span></span><span>
+</span><span id="line-105"></span><span>
+</span><span id="line-106"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#fromAckInfoToPred"><span class="hs-identifier hs-type">fromAckInfoToPred</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Ack.html#PacketNumber"><span class="hs-identifier hs-type">PacketNumber</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span class="hs-special">)</span><span>
+</span><span id="line-107"></span><span id="fromAckInfoToPred"><span class="annot"><span class="annottext">fromAckInfoToPred :: AckInfo -&gt; Gap -&gt; Bool
+</span><a href="Network.QMux.Types.Ack.html#fromAckInfoToPred"><span class="hs-identifier hs-var hs-var">fromAckInfoToPred</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Ack.html#AckInfo"><span class="hs-identifier hs-type">AckInfo</span></a></span><span> </span><span id="local-6989586621679101855"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101855"><span class="hs-identifier hs-var">lpn</span></a></span></span><span> </span><span id="local-6989586621679101856"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101856"><span class="hs-identifier hs-var">fr</span></a></span></span><span> </span><span id="local-6989586621679101857"><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101857"><span class="hs-identifier hs-var">grs</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span>
+</span><span id="line-108"></span><span>    </span><span class="hs-glyph">\</span><span id="local-6989586621679101858"><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101858"><span class="hs-identifier hs-var">x</span></a></span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="annottext">((Gap, Gap) -&gt; Bool) -&gt; [(Gap, Gap)] -&gt; Bool
+forall (t :: * -&gt; *) a. Foldable t =&gt; (a -&gt; Bool) -&gt; t a -&gt; Bool
+</span><span class="hs-identifier hs-var">any</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Gap -&gt; (Gap, Gap) -&gt; Bool
+forall {a}. Ord a =&gt; a -&gt; (a, a) -&gt; Bool
+</span><a href="#local-6989586621679101860"><span class="hs-identifier hs-var">f</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101858"><span class="hs-identifier hs-var">x</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">([(Gap, Gap)] -&gt; Bool) -&gt; [(Gap, Gap)] -&gt; Bool
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">[(Gap, Gap)] -&gt; Gap -&gt; [(Gap, Gap)] -&gt; [(Gap, Gap)]
+forall {a} {b} {b}.
+(Integral a, Integral b, Num b) =&gt;
+[(a, b)] -&gt; b -&gt; [(b, b)] -&gt; [(b, b)]
+</span><a href="#local-6989586621679101861"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">[(Gap, Gap)]
+</span><a href="#local-6989586621679101857"><span class="hs-identifier hs-var">grs</span></a></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101862"><span class="hs-identifier hs-var">stt</span></a></span><span> </span><span class="hs-special">[</span><span class="hs-special">(</span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101862"><span class="hs-identifier hs-var">stt</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101855"><span class="hs-identifier hs-var">lpn</span></a></span><span class="hs-special">)</span><span class="hs-special">]</span><span>
+</span><span id="line-109"></span><span>  </span><span class="hs-keyword">where</span><span>
+</span><span id="line-110"></span><span>    </span><span id="local-6989586621679101860"><span class="annot"><span class="annottext">f :: a -&gt; (a, a) -&gt; Bool
+</span><a href="#local-6989586621679101860"><span class="hs-identifier hs-var hs-var">f</span></a></span></span><span> </span><span id="local-6989586621679101868"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101868"><span class="hs-identifier hs-var">x</span></a></span></span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101869"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101869"><span class="hs-identifier hs-var">l</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101870"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101870"><span class="hs-identifier hs-var">u</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101869"><span class="hs-identifier hs-var">l</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101868"><span class="hs-identifier hs-var">x</span></a></span><span> </span><span class="annot"><span class="annottext">Bool -&gt; Bool -&gt; Bool
+</span><span class="hs-operator hs-var">&amp;&amp;</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101868"><span class="hs-identifier hs-var">x</span></a></span><span> </span><span class="annot"><span class="annottext">a -&gt; a -&gt; Bool
+forall a. Ord a =&gt; a -&gt; a -&gt; Bool
+</span><span class="hs-operator hs-var">&lt;=</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101870"><span class="hs-identifier hs-var">u</span></a></span><span>
+</span><span id="line-111"></span><span>    </span><span id="local-6989586621679101862"><span class="annot"><span class="annottext">stt :: Gap
+</span><a href="#local-6989586621679101862"><span class="hs-identifier hs-var hs-var">stt</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101855"><span class="hs-identifier hs-var">lpn</span></a></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap -&gt; Gap
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Gap -&gt; Gap
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">Gap
+</span><a href="#local-6989586621679101856"><span class="hs-identifier hs-var">fr</span></a></span><span>
+</span><span id="line-112"></span><span>    </span><span class="hs-comment">-- As in 'fromAckInfo': carry the smallest of the range just built instead</span><span>
+</span><span id="line-113"></span><span>    </span><span class="hs-comment">-- of reading it back off the accumulator, so there is no empty case to</span><span>
+</span><span id="line-114"></span><span>    </span><span class="hs-comment">-- answer for.  The peer chooses these ranges.</span><span>
+</span><span id="line-115"></span><span>    </span><span id="local-6989586621679101861"><span class="annot"><span class="annottext">loop :: [(a, b)] -&gt; b -&gt; [(b, b)] -&gt; [(b, b)]
+</span><a href="#local-6989586621679101861"><span class="hs-identifier hs-var hs-var">loop</span></a></span></span><span> </span><span class="hs-special">[</span><span class="hs-special">]</span><span> </span><span class="annot"><span class="annottext">b
+</span><span class="hs-identifier">_</span></span><span> </span><span id="local-6989586621679101887"><span class="annot"><span class="annottext">[(b, b)]
+</span><a href="#local-6989586621679101887"><span class="hs-identifier hs-var">acc</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">[(b, b)]
+</span><a href="#local-6989586621679101887"><span class="hs-identifier hs-var">acc</span></a></span><span>
+</span><span id="line-116"></span><span>    </span><span class="annot"><a href="#local-6989586621679101861"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-special">(</span><span id="local-6989586621679101888"><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101888"><span class="hs-identifier hs-var">g</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101889"><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101889"><span class="hs-identifier hs-var">r</span></a></span></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="hs-glyph hs-type">:</span></span><span> </span><span id="local-6989586621679101890"><span class="annot"><span class="annottext">[(a, b)]
+</span><a href="#local-6989586621679101890"><span class="hs-identifier hs-var">xs</span></a></span></span><span class="hs-special">)</span><span> </span><span id="local-6989586621679101891"><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101891"><span class="hs-identifier hs-var">s</span></a></span></span><span> </span><span id="local-6989586621679101892"><span class="annot"><span class="annottext">[(b, b)]
+</span><a href="#local-6989586621679101892"><span class="hs-identifier hs-var">acc</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">[(a, b)] -&gt; b -&gt; [(b, b)] -&gt; [(b, b)]
+</span><a href="#local-6989586621679101861"><span class="hs-identifier hs-var">loop</span></a></span><span> </span><span class="annot"><span class="annottext">[(a, b)]
+</span><a href="#local-6989586621679101890"><span class="hs-identifier hs-var">xs</span></a></span><span> </span><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101893"><span class="hs-identifier hs-var">lo</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-special">(</span><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101893"><span class="hs-identifier hs-var">lo</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101894"><span class="hs-identifier hs-var">z</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">(b, b) -&gt; [(b, b)] -&gt; [(b, b)]
+forall a. a -&gt; [a] -&gt; [a]
+</span><span class="hs-glyph hs-var">:</span></span><span> </span><span class="annot"><span class="annottext">[(b, b)]
+</span><a href="#local-6989586621679101892"><span class="hs-identifier hs-var">acc</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-117"></span><span>      </span><span class="hs-keyword">where</span><span>
+</span><span id="line-118"></span><span>        </span><span id="local-6989586621679101894"><span class="annot"><span class="annottext">z :: b
+</span><a href="#local-6989586621679101894"><span class="hs-identifier hs-var hs-var">z</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101891"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="annot"><span class="annottext">b -&gt; b -&gt; b
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">a -&gt; b
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">a
+</span><a href="#local-6989586621679101888"><span class="hs-identifier hs-var">g</span></a></span><span> </span><span class="annot"><span class="annottext">b -&gt; b -&gt; b
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">b
+</span><span class="hs-number">2</span></span><span>
+</span><span id="line-119"></span><span>        </span><span id="local-6989586621679101893"><span class="annot"><span class="annottext">lo :: b
+</span><a href="#local-6989586621679101893"><span class="hs-identifier hs-var hs-var">lo</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101894"><span class="hs-identifier hs-var">z</span></a></span><span> </span><span class="annot"><span class="annottext">b -&gt; b -&gt; b
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">b -&gt; b
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">b
+</span><a href="#local-6989586621679101889"><span class="hs-identifier hs-var">r</span></a></span><span>
+</span><span id="line-120"></span><span>
+</span><span id="line-121"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-122"></span><span>
+</span><span id="line-123"></span><span class="hs-keyword">newtype</span><span> </span><span id="PeerPacketNumbers"><span class="annot"><a href="Network.QMux.Types.Ack.html#PeerPacketNumbers"><span class="hs-identifier hs-var">PeerPacketNumbers</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="PeerPacketNumbers"><span class="annot"><a href="Network.QMux.Types.Ack.html#PeerPacketNumbers"><span class="hs-identifier hs-var">PeerPacketNumbers</span></a></span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span>
+</span><span id="line-124"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101915"><span id="local-6989586621679101920"><span class="annot"><span class="annottext">PeerPacketNumbers -&gt; PeerPacketNumbers -&gt; Bool
+(PeerPacketNumbers -&gt; PeerPacketNumbers -&gt; Bool)
+-&gt; (PeerPacketNumbers -&gt; PeerPacketNumbers -&gt; Bool)
+-&gt; Eq PeerPacketNumbers
+forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
+$c== :: PeerPacketNumbers -&gt; PeerPacketNumbers -&gt; Bool
+== :: PeerPacketNumbers -&gt; PeerPacketNumbers -&gt; Bool
+$c/= :: PeerPacketNumbers -&gt; PeerPacketNumbers -&gt; Bool
+/= :: PeerPacketNumbers -&gt; PeerPacketNumbers -&gt; Bool
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101926"><span id="local-6989586621679101931"><span id="local-6989586621679101935"><span class="annot"><span class="annottext">Int -&gt; PeerPacketNumbers -&gt; ShowS
+[PeerPacketNumbers] -&gt; ShowS
+PeerPacketNumbers -&gt; String
+(Int -&gt; PeerPacketNumbers -&gt; ShowS)
+-&gt; (PeerPacketNumbers -&gt; String)
+-&gt; ([PeerPacketNumbers] -&gt; ShowS)
+-&gt; Show PeerPacketNumbers
+forall a.
+(Int -&gt; a -&gt; ShowS) -&gt; (a -&gt; String) -&gt; ([a] -&gt; ShowS) -&gt; Show a
+$cshowsPrec :: Int -&gt; PeerPacketNumbers -&gt; ShowS
+showsPrec :: Int -&gt; PeerPacketNumbers -&gt; ShowS
+$cshow :: PeerPacketNumbers -&gt; String
+show :: PeerPacketNumbers -&gt; String
+$cshowList :: [PeerPacketNumbers] -&gt; ShowS
+showList :: [PeerPacketNumbers] -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Show</span></span></span></span></span><span class="hs-special">)</span><span>
+</span><span id="line-125"></span><span>
+</span><span id="line-126"></span><span class="annot"><a href="Network.QMux.Types.Ack.html#emptyPeerPacketNumbers"><span class="hs-identifier hs-type">emptyPeerPacketNumbers</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Ack.html#PeerPacketNumbers"><span class="hs-identifier hs-type">PeerPacketNumbers</span></a></span><span>
+</span><span id="line-127"></span><span id="emptyPeerPacketNumbers"><span class="annot"><span class="annottext">emptyPeerPacketNumbers :: PeerPacketNumbers
+</span><a href="Network.QMux.Types.Ack.html#emptyPeerPacketNumbers"><span class="hs-identifier hs-var hs-var">emptyPeerPacketNumbers</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64Set -&gt; PeerPacketNumbers
+</span><a href="Network.QMux.Types.Ack.html#PeerPacketNumbers"><span class="hs-identifier hs-var">PeerPacketNumbers</span></a></span><span> </span><span class="annot"><span class="annottext">Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#empty"><span class="hs-identifier hs-var">IntSet.empty</span></a></span><span>
+</span><span id="line-128"></span></pre></body></html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" type="text/css" href="style.css" /><script type="text/javascript" src="highlight.js"></script></head><body><pre><span class="hs-pragma">{-# LANGUAGE CPP #-}</span><span>
+</span><span id="line-2"></span><span class="hs-pragma">{-# LANGUAGE GeneralizedNewtypeDeriving #-}</span><span>
+</span><span id="line-3"></span><span>
+</span><span id="line-4"></span><span class="hs-comment">-- | Sets of the 62-bit integers of QUIC: an 'IntSet' where 'Int' has 64</span><span>
+</span><span id="line-5"></span><span class="hs-comment">--   bits, which loses nothing, and a 'Set' of 'Int64' elsewhere.</span><span>
+</span><span id="line-6"></span><span class="hs-keyword">module</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html"><span class="hs-identifier">Network.QMux.Types.Int64Set</span></a></span><span> </span><span class="hs-special">(</span><span>
+</span><span id="line-7"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier">Int64Set</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-8"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#empty"><span class="hs-identifier">empty</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-9"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#singleton"><span class="hs-identifier">singleton</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-10"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#insert"><span class="hs-identifier">insert</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-11"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#delete"><span class="hs-identifier">delete</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-12"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#member"><span class="hs-identifier">member</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-13"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#size"><span class="hs-identifier">size</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-14"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#null"><span class="hs-identifier">null</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-15"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#toList"><span class="hs-identifier">toList</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-16"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#toDescList"><span class="hs-identifier">toDescList</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-17"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#fromDistinctAscList"><span class="hs-identifier">fromDistinctAscList</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-18"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#maxView"><span class="hs-identifier">maxView</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-19"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#split"><span class="hs-identifier">split</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-20"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#difference"><span class="hs-identifier">difference</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-21"></span><span class="hs-special">)</span><span> </span><span class="hs-keyword">where</span><span class="hs-cpp">
+
+#include &quot;MachDeps.h&quot;
+</span><span>
+</span><span id="line-25"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Data.Int</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">Int64</span></span><span class="hs-special">)</span><span>
+</span><span id="line-26"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">Prelude</span></span><span> </span><span class="hs-keyword">hiding</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">null</span></span><span class="hs-special">)</span><span class="hs-cpp">
+
+#if WORD_SIZE_IN_BITS == 64
+</span><span class="hs-keyword">import</span><span> </span><span class="hs-keyword">qualified</span><span> </span><span class="annot"><span class="hs-identifier">Data.IntSet</span></span><span> </span><span class="hs-keyword">as</span><span> </span><span class="annot"><span class="hs-identifier">S</span></span><span>
+</span><span id="line-30"></span><span>
+</span><span id="line-31"></span><span class="hs-keyword">newtype</span><span> </span><span id="Int64Set"><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="Int64Set"><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">S.IntSet</span></span><span>
+</span><span id="line-32"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101361"><span id="local-6989586621679101366"><span class="annot"><span class="annottext">Int64Set -&gt; Int64Set -&gt; Bool
+(Int64Set -&gt; Int64Set -&gt; Bool)
+-&gt; (Int64Set -&gt; Int64Set -&gt; Bool) -&gt; Eq Int64Set
+forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
+$c== :: Int64Set -&gt; Int64Set -&gt; Bool
+== :: Int64Set -&gt; Int64Set -&gt; Bool
+$c/= :: Int64Set -&gt; Int64Set -&gt; Bool
+/= :: Int64Set -&gt; Int64Set -&gt; Bool
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101375"><span id="local-6989586621679101380"><span id="local-6989586621679101384"><span id="local-6989586621679101388"><span id="local-6989586621679101392"><span id="local-6989586621679101396"><span id="local-6989586621679101400"><span class="annot"><span class="annottext">Eq Int64Set
+Eq Int64Set =&gt;
+(Int64Set -&gt; Int64Set -&gt; Ordering)
+-&gt; (Int64Set -&gt; Int64Set -&gt; Bool)
+-&gt; (Int64Set -&gt; Int64Set -&gt; Bool)
+-&gt; (Int64Set -&gt; Int64Set -&gt; Bool)
+-&gt; (Int64Set -&gt; Int64Set -&gt; Bool)
+-&gt; (Int64Set -&gt; Int64Set -&gt; Int64Set)
+-&gt; (Int64Set -&gt; Int64Set -&gt; Int64Set)
+-&gt; Ord Int64Set
+Int64Set -&gt; Int64Set -&gt; Bool
+Int64Set -&gt; Int64Set -&gt; Ordering
+Int64Set -&gt; Int64Set -&gt; Int64Set
+forall a.
+Eq a =&gt;
+(a -&gt; a -&gt; Ordering)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; Ord a
+$ccompare :: Int64Set -&gt; Int64Set -&gt; Ordering
+compare :: Int64Set -&gt; Int64Set -&gt; Ordering
+$c&lt; :: Int64Set -&gt; Int64Set -&gt; Bool
+&lt; :: Int64Set -&gt; Int64Set -&gt; Bool
+$c&lt;= :: Int64Set -&gt; Int64Set -&gt; Bool
+&lt;= :: Int64Set -&gt; Int64Set -&gt; Bool
+$c&gt; :: Int64Set -&gt; Int64Set -&gt; Bool
+&gt; :: Int64Set -&gt; Int64Set -&gt; Bool
+$c&gt;= :: Int64Set -&gt; Int64Set -&gt; Bool
+&gt;= :: Int64Set -&gt; Int64Set -&gt; Bool
+$cmax :: Int64Set -&gt; Int64Set -&gt; Int64Set
+max :: Int64Set -&gt; Int64Set -&gt; Int64Set
+$cmin :: Int64Set -&gt; Int64Set -&gt; Int64Set
+min :: Int64Set -&gt; Int64Set -&gt; Int64Set
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Ord</span></span></span></span></span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101412"><span id="local-6989586621679101418"><span id="local-6989586621679101422"><span class="annot"><span class="annottext">Int -&gt; Int64Set -&gt; ShowS
+[Int64Set] -&gt; ShowS
+Int64Set -&gt; String
+(Int -&gt; Int64Set -&gt; ShowS)
+-&gt; (Int64Set -&gt; String) -&gt; ([Int64Set] -&gt; ShowS) -&gt; Show Int64Set
+forall a.
+(Int -&gt; a -&gt; ShowS) -&gt; (a -&gt; String) -&gt; ([a] -&gt; ShowS) -&gt; Show a
+$cshowsPrec :: Int -&gt; Int64Set -&gt; ShowS
+showsPrec :: Int -&gt; Int64Set -&gt; ShowS
+$cshow :: Int64Set -&gt; String
+show :: Int64Set -&gt; String
+$cshowList :: [Int64Set] -&gt; ShowS
+showList :: [Int64Set] -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Show</span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101427"><span id="local-6989586621679101432"><span id="local-6989586621679101436"><span class="annot"><span class="annottext">NonEmpty Int64Set -&gt; Int64Set
+Int64Set -&gt; Int64Set -&gt; Int64Set
+(Int64Set -&gt; Int64Set -&gt; Int64Set)
+-&gt; (NonEmpty Int64Set -&gt; Int64Set)
+-&gt; (forall b. Integral b =&gt; b -&gt; Int64Set -&gt; Int64Set)
+-&gt; Semigroup Int64Set
+forall b. Integral b =&gt; b -&gt; Int64Set -&gt; Int64Set
+forall a.
+(a -&gt; a -&gt; a)
+-&gt; (NonEmpty a -&gt; a)
+-&gt; (forall b. Integral b =&gt; b -&gt; a -&gt; a)
+-&gt; Semigroup a
+$c&lt;&gt; :: Int64Set -&gt; Int64Set -&gt; Int64Set
+&lt;&gt; :: Int64Set -&gt; Int64Set -&gt; Int64Set
+$csconcat :: NonEmpty Int64Set -&gt; Int64Set
+sconcat :: NonEmpty Int64Set -&gt; Int64Set
+$cstimes :: forall b. Integral b =&gt; b -&gt; Int64Set -&gt; Int64Set
+stimes :: forall b. Integral b =&gt; b -&gt; Int64Set -&gt; Int64Set
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Semigroup</span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101448"><span id="local-6989586621679101453"><span id="local-6989586621679101457"><span class="annot"><span class="annottext">Semigroup Int64Set
+Int64Set
+Semigroup Int64Set =&gt;
+Int64Set
+-&gt; (Int64Set -&gt; Int64Set -&gt; Int64Set)
+-&gt; ([Int64Set] -&gt; Int64Set)
+-&gt; Monoid Int64Set
+[Int64Set] -&gt; Int64Set
+Int64Set -&gt; Int64Set -&gt; Int64Set
+forall a.
+Semigroup a =&gt;
+a -&gt; (a -&gt; a -&gt; a) -&gt; ([a] -&gt; a) -&gt; Monoid a
+$cmempty :: Int64Set
+mempty :: Int64Set
+$cmappend :: Int64Set -&gt; Int64Set -&gt; Int64Set
+mappend :: Int64Set -&gt; Int64Set -&gt; Int64Set
+$cmconcat :: [Int64Set] -&gt; Int64Set
+mconcat :: [Int64Set] -&gt; Int64Set
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Monoid</span></span></span></span></span><span class="hs-special">)</span><span>
+</span><span id="line-33"></span><span>
+</span><span id="line-34"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#key"><span class="hs-identifier hs-type">key</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span>
+</span><span id="line-35"></span><span id="key"><span class="annot"><span class="annottext">key :: Int64 -&gt; Int
+</span><a href="Network.QMux.Types.Int64Set.html#key"><span class="hs-identifier hs-var hs-var">key</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span>
+</span><span id="line-36"></span><span>
+</span><span id="line-37"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#unkey"><span class="hs-identifier hs-type">unkey</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span>
+</span><span id="line-38"></span><span id="unkey"><span class="annot"><span class="annottext">unkey :: Int -&gt; Int64
+</span><a href="Network.QMux.Types.Int64Set.html#unkey"><span class="hs-identifier hs-var hs-var">unkey</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int64
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span class="hs-cpp">
+#else
+</span><span class="hs-keyword">import</span><span> </span><span class="hs-keyword">qualified</span><span> </span><span class="hs-identifier">Data.Set</span><span> </span><span class="hs-keyword">as</span><span> </span><span class="hs-identifier">S</span><span>
+</span><span id="line-41"></span><span>
+</span><span id="line-42"></span><span class="hs-keyword">newtype</span><span> </span><span class="hs-identifier">Int64Set</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-identifier">Int64Set</span><span> </span><span class="hs-special">(</span><span class="hs-identifier">S.Set</span><span> </span><span class="hs-identifier">Int64</span><span class="hs-special">)</span><span>
+</span><span id="line-43"></span><span>    </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span class="hs-identifier">Eq</span><span class="hs-special">,</span><span> </span><span class="hs-identifier">Ord</span><span class="hs-special">,</span><span> </span><span class="hs-identifier">Show</span><span class="hs-special">,</span><span> </span><span class="hs-identifier">Semigroup</span><span class="hs-special">,</span><span> </span><span class="hs-identifier">Monoid</span><span class="hs-special">)</span><span>
+</span><span id="line-44"></span><span>
+</span><span id="line-45"></span><span class="hs-identifier">key</span><span> </span><span class="hs-glyph">::</span><span> </span><span class="hs-identifier">Int64</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-identifier">Int64</span><span>
+</span><span id="line-46"></span><span class="hs-identifier">key</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-identifier">id</span><span>
+</span><span id="line-47"></span><span>
+</span><span id="line-48"></span><span class="hs-identifier">unkey</span><span> </span><span class="hs-glyph">::</span><span> </span><span class="hs-identifier">Int64</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-identifier">Int64</span><span>
+</span><span id="line-49"></span><span class="hs-identifier">unkey</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-identifier">id</span><span class="hs-cpp">
+#endif
+</span><span>
+</span><span id="line-52"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#empty"><span class="hs-identifier hs-type">empty</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span>
+</span><span id="line-53"></span><span id="empty"><span class="annot"><span class="annottext">empty :: Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#empty"><span class="hs-identifier hs-var hs-var">empty</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><span class="hs-identifier hs-var">S.empty</span></span><span>
+</span><span id="line-54"></span><span>
+</span><span id="line-55"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#singleton"><span class="hs-identifier hs-type">singleton</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span>
+</span><span id="line-56"></span><span id="singleton"><span class="annot"><span class="annottext">singleton :: Int64 -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#singleton"><span class="hs-identifier hs-var hs-var">singleton</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">(IntSet -&gt; Int64Set) -&gt; (Int64 -&gt; IntSet) -&gt; Int64 -&gt; Int64Set
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; IntSet
+</span><span class="hs-identifier hs-var">S.singleton</span></span><span> </span><span class="annot"><span class="annottext">(Int -&gt; IntSet) -&gt; (Int64 -&gt; Int) -&gt; Int64 -&gt; IntSet
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int
+</span><a href="Network.QMux.Types.Int64Set.html#key"><span class="hs-identifier hs-var">key</span></a></span><span>
+</span><span id="line-57"></span><span>
+</span><span id="line-58"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#insert"><span class="hs-identifier hs-type">insert</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span>
+</span><span id="line-59"></span><span id="insert"><span class="annot"><span class="annottext">insert :: Int64 -&gt; Int64Set -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#insert"><span class="hs-identifier hs-var hs-var">insert</span></a></span></span><span> </span><span id="local-6989586621679101467"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679101467"><span class="hs-identifier hs-var">k</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101468"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101468"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">(IntSet -&gt; Int64Set) -&gt; IntSet -&gt; Int64Set
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; IntSet -&gt; IntSet
+</span><span class="hs-identifier hs-var">S.insert</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Int
+</span><a href="Network.QMux.Types.Int64Set.html#key"><span class="hs-identifier hs-var">key</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679101467"><span class="hs-identifier hs-var">k</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101468"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-60"></span><span>
+</span><span id="line-61"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#delete"><span class="hs-identifier hs-type">delete</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span>
+</span><span id="line-62"></span><span id="delete"><span class="annot"><span class="annottext">delete :: Int64 -&gt; Int64Set -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#delete"><span class="hs-identifier hs-var hs-var">delete</span></a></span></span><span> </span><span id="local-6989586621679101470"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679101470"><span class="hs-identifier hs-var">k</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101471"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101471"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">(IntSet -&gt; Int64Set) -&gt; IntSet -&gt; Int64Set
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; IntSet -&gt; IntSet
+</span><span class="hs-identifier hs-var">S.delete</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Int
+</span><a href="Network.QMux.Types.Int64Set.html#key"><span class="hs-identifier hs-var">key</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679101470"><span class="hs-identifier hs-var">k</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101471"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-63"></span><span>
+</span><span id="line-64"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#member"><span class="hs-identifier hs-type">member</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
+</span><span id="line-65"></span><span id="member"><span class="annot"><span class="annottext">member :: Int64 -&gt; Int64Set -&gt; Bool
+</span><a href="Network.QMux.Types.Int64Set.html#member"><span class="hs-identifier hs-var hs-var">member</span></a></span></span><span> </span><span id="local-6989586621679101473"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679101473"><span class="hs-identifier hs-var">k</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101474"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101474"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; IntSet -&gt; Bool
+</span><span class="hs-identifier hs-var">S.member</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Int
+</span><a href="Network.QMux.Types.Int64Set.html#key"><span class="hs-identifier hs-var">key</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679101473"><span class="hs-identifier hs-var">k</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101474"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-66"></span><span>
+</span><span id="line-67"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#size"><span class="hs-identifier hs-type">size</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span>
+</span><span id="line-68"></span><span id="size"><span class="annot"><span class="annottext">size :: Int64Set -&gt; Int
+</span><a href="Network.QMux.Types.Int64Set.html#size"><span class="hs-identifier hs-var hs-var">size</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101476"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101476"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int
+</span><span class="hs-identifier hs-var">S.size</span></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101476"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-69"></span><span>
+</span><span id="line-70"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#null"><span class="hs-identifier hs-type">null</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Bool</span></span><span>
+</span><span id="line-71"></span><span id="null"><span class="annot"><span class="annottext">null :: Int64Set -&gt; Bool
+</span><a href="Network.QMux.Types.Int64Set.html#null"><span class="hs-identifier hs-var hs-var">null</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101478"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101478"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Bool
+</span><span class="hs-identifier hs-var">S.null</span></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101478"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-72"></span><span>
+</span><span id="line-73"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#toList"><span class="hs-identifier hs-type">toList</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">[</span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">]</span><span>
+</span><span id="line-74"></span><span id="toList"><span class="annot"><span class="annottext">toList :: Int64Set -&gt; [Int64]
+</span><a href="Network.QMux.Types.Int64Set.html#toList"><span class="hs-identifier hs-var hs-var">toList</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101480"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101480"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">(Int -&gt; Int64) -&gt; [Int] -&gt; [Int64]
+forall a b. (a -&gt; b) -&gt; [a] -&gt; [b]
+</span><span class="hs-identifier hs-var">map</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int64
+</span><a href="Network.QMux.Types.Int64Set.html#unkey"><span class="hs-identifier hs-var">unkey</span></a></span><span> </span><span class="annot"><span class="annottext">([Int] -&gt; [Int64]) -&gt; [Int] -&gt; [Int64]
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; [Int]
+</span><span class="hs-identifier hs-var">S.toList</span></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101480"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-75"></span><span>
+</span><span id="line-76"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#toDescList"><span class="hs-identifier hs-type">toDescList</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">[</span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">]</span><span>
+</span><span id="line-77"></span><span id="toDescList"><span class="annot"><span class="annottext">toDescList :: Int64Set -&gt; [Int64]
+</span><a href="Network.QMux.Types.Int64Set.html#toDescList"><span class="hs-identifier hs-var hs-var">toDescList</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101482"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101482"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">(Int -&gt; Int64) -&gt; [Int] -&gt; [Int64]
+forall a b. (a -&gt; b) -&gt; [a] -&gt; [b]
+</span><span class="hs-identifier hs-var">map</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int64
+</span><a href="Network.QMux.Types.Int64Set.html#unkey"><span class="hs-identifier hs-var">unkey</span></a></span><span> </span><span class="annot"><span class="annottext">([Int] -&gt; [Int64]) -&gt; [Int] -&gt; [Int64]
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; [Int]
+</span><span class="hs-identifier hs-var">S.toDescList</span></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101482"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-78"></span><span>
+</span><span id="line-79"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#fromDistinctAscList"><span class="hs-identifier hs-type">fromDistinctAscList</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="hs-special">[</span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">]</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span>
+</span><span id="line-80"></span><span id="fromDistinctAscList"><span class="annot"><span class="annottext">fromDistinctAscList :: [Int64] -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#fromDistinctAscList"><span class="hs-identifier hs-var hs-var">fromDistinctAscList</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">(IntSet -&gt; Int64Set) -&gt; ([Int64] -&gt; IntSet) -&gt; [Int64] -&gt; Int64Set
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="annot"><span class="annottext">[Int] -&gt; IntSet
+</span><span class="hs-identifier hs-var">S.fromDistinctAscList</span></span><span> </span><span class="annot"><span class="annottext">([Int] -&gt; IntSet) -&gt; ([Int64] -&gt; [Int]) -&gt; [Int64] -&gt; IntSet
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; Int) -&gt; [Int64] -&gt; [Int]
+forall a b. (a -&gt; b) -&gt; [a] -&gt; [b]
+</span><span class="hs-identifier hs-var">map</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int
+</span><a href="Network.QMux.Types.Int64Set.html#key"><span class="hs-identifier hs-var">key</span></a></span><span>
+</span><span id="line-81"></span><span>
+</span><span id="line-82"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#maxView"><span class="hs-identifier hs-type">maxView</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Maybe</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span class="hs-special">,</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-83"></span><span id="maxView"><span class="annot"><span class="annottext">maxView :: Int64Set -&gt; Maybe (Int64, Int64Set)
+</span><a href="Network.QMux.Types.Int64Set.html#maxView"><span class="hs-identifier hs-var hs-var">maxView</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101485"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101485"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="hs-glyph">\</span><span class="hs-special">(</span><span id="local-6989586621679101486"><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679101486"><span class="hs-identifier hs-var">k</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101487"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101487"><span class="hs-identifier hs-var">s'</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int -&gt; Int64
+</span><a href="Network.QMux.Types.Int64Set.html#unkey"><span class="hs-identifier hs-var">unkey</span></a></span><span> </span><span class="annot"><span class="annottext">Int
+</span><a href="#local-6989586621679101486"><span class="hs-identifier hs-var">k</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101487"><span class="hs-identifier hs-var">s'</span></a></span><span class="hs-special">)</span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">((Int, IntSet) -&gt; (Int64, Int64Set))
+-&gt; Maybe (Int, IntSet) -&gt; Maybe (Int64, Int64Set)
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Maybe (Int, IntSet)
+</span><span class="hs-identifier hs-var">S.maxView</span></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101485"><span class="hs-identifier hs-var">s</span></a></span><span>
+</span><span id="line-84"></span><span>
+</span><span id="line-85"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#split"><span class="hs-identifier hs-type">split</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-86"></span><span id="split"><span class="annot"><span class="annottext">split :: Int64 -&gt; Int64Set -&gt; (Int64Set, Int64Set)
+</span><a href="Network.QMux.Types.Int64Set.html#split"><span class="hs-identifier hs-var hs-var">split</span></a></span></span><span> </span><span id="local-6989586621679101490"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679101490"><span class="hs-identifier hs-var">k</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101491"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101491"><span class="hs-identifier hs-var">s</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">let</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679101492"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101492"><span class="hs-identifier hs-var">l</span></a></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679101493"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101493"><span class="hs-identifier hs-var">r</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int -&gt; IntSet -&gt; (IntSet, IntSet)
+</span><span class="hs-identifier hs-var">S.split</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Int
+</span><a href="Network.QMux.Types.Int64Set.html#key"><span class="hs-identifier hs-var">key</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679101490"><span class="hs-identifier hs-var">k</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101491"><span class="hs-identifier hs-var">s</span></a></span><span> </span><span class="hs-keyword">in</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101492"><span class="hs-identifier hs-var">l</span></a></span><span class="hs-special">,</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101493"><span class="hs-identifier hs-var">r</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-87"></span><span>
+</span><span id="line-88"></span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#difference"><span class="hs-identifier hs-type">difference</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span>
+</span><span id="line-89"></span><span id="difference"><span class="annot"><span class="annottext">difference :: Int64Set -&gt; Int64Set -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#difference"><span class="hs-identifier hs-var hs-var">difference</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101495"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101495"><span class="hs-identifier hs-var">a</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-type">Int64Set</span></a></span><span> </span><span id="local-6989586621679101496"><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101496"><span class="hs-identifier hs-var">b</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; Int64Set
+</span><a href="Network.QMux.Types.Int64Set.html#Int64Set"><span class="hs-identifier hs-var">Int64Set</span></a></span><span> </span><span class="annot"><span class="annottext">(IntSet -&gt; Int64Set) -&gt; IntSet -&gt; Int64Set
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">IntSet -&gt; IntSet -&gt; IntSet
+</span><span class="hs-identifier hs-var">S.difference</span></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101495"><span class="hs-identifier hs-var">a</span></a></span><span> </span><span class="annot"><span class="annottext">IntSet
+</span><a href="#local-6989586621679101496"><span class="hs-identifier hs-var">b</span></a></span><span>
+</span><span id="line-90"></span></pre></body></html>

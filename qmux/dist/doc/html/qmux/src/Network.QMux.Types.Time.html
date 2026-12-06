@@ -1,0 +1,620 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="stylesheet" type="text/css" href="style.css" /><script type="text/javascript" src="highlight.js"></script></head><body><pre><span class="hs-pragma">{-# LANGUAGE GeneralizedNewtypeDeriving #-}</span><span>
+</span><span id="line-2"></span><span>
+</span><span id="line-3"></span><span class="hs-keyword">module</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html"><span class="hs-identifier">Network.QMux.Types.Time</span></a></span><span> </span><span class="hs-special">(</span><span>
+</span><span id="line-4"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier">Milliseconds</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-glyph">..</span><span class="hs-special">)</span><span class="hs-special">,</span><span>
+</span><span id="line-5"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier">Microseconds</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-glyph">..</span><span class="hs-special">)</span><span class="hs-special">,</span><span>
+</span><span id="line-6"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#milliToMicro"><span class="hs-identifier">milliToMicro</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-7"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#microToMilli"><span class="hs-identifier">microToMilli</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-8"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier">TimeMicrosecond</span></a></span><span> </span><span class="hs-special">(</span><span class="hs-glyph">..</span><span class="hs-special">)</span><span class="hs-special">,</span><span>
+</span><span id="line-9"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#timeMicrosecond0"><span class="hs-identifier">timeMicrosecond0</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-10"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#getTimeMicrosecond"><span class="hs-identifier">getTimeMicrosecond</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-11"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#getElapsedTimeMicrosecond"><span class="hs-identifier">getElapsedTimeMicrosecond</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-12"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#elapsedTimeMicrosecond"><span class="hs-identifier">elapsedTimeMicrosecond</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-13"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#getTimeoutInMicrosecond"><span class="hs-identifier">getTimeoutInMicrosecond</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-14"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#getPastTimeMicrosecond"><span class="hs-identifier">getPastTimeMicrosecond</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-15"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#getFutureTimeMicrosecond"><span class="hs-identifier">getFutureTimeMicrosecond</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-16"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#addMicroseconds"><span class="hs-identifier">addMicroseconds</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-17"></span><span>    </span><span class="annot"><a href="Network.QMux.Types.Time.html#toDelay"><span class="hs-identifier">toDelay</span></a></span><span class="hs-special">,</span><span>
+</span><span id="line-18"></span><span class="hs-special">)</span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-19"></span><span>
+</span><span id="line-20"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><span class="hs-identifier">GHC.Clock</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="hs-identifier">getMonotonicTimeNSec</span></span><span class="hs-special">)</span><span>
+</span><span id="line-21"></span><span>
+</span><span id="line-22"></span><span class="hs-keyword">import</span><span> </span><span class="annot"><a href="Network.QMux.Imports.html"><span class="hs-identifier">Network.QMux.Imports</span></a></span><span>
+</span><span id="line-23"></span><span>
+</span><span id="line-24"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-25"></span><span>
+</span><span id="line-26"></span><span class="hs-keyword">newtype</span><span> </span><span id="Milliseconds"><span class="annot"><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier hs-var">Milliseconds</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="Milliseconds"><span class="annot"><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier hs-var">Milliseconds</span></a></span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679102649"><span id="local-6989586621679102654"><span class="annot"><span class="annottext">Milliseconds -&gt; Milliseconds -&gt; Bool
+(Milliseconds -&gt; Milliseconds -&gt; Bool)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Bool) -&gt; Eq Milliseconds
+forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
+$c== :: Milliseconds -&gt; Milliseconds -&gt; Bool
+== :: Milliseconds -&gt; Milliseconds -&gt; Bool
+$c/= :: Milliseconds -&gt; Milliseconds -&gt; Bool
+/= :: Milliseconds -&gt; Milliseconds -&gt; Bool
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679102663"><span id="local-6989586621679102667"><span id="local-6989586621679102671"><span id="local-6989586621679102675"><span id="local-6989586621679102679"><span id="local-6989586621679102683"><span id="local-6989586621679102687"><span class="annot"><span class="annottext">Eq Milliseconds
+Eq Milliseconds =&gt;
+(Milliseconds -&gt; Milliseconds -&gt; Ordering)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Bool)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Bool)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Bool)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Bool)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Milliseconds)
+-&gt; Ord Milliseconds
+Milliseconds -&gt; Milliseconds -&gt; Bool
+Milliseconds -&gt; Milliseconds -&gt; Ordering
+Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+forall a.
+Eq a =&gt;
+(a -&gt; a -&gt; Ordering)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; Ord a
+$ccompare :: Milliseconds -&gt; Milliseconds -&gt; Ordering
+compare :: Milliseconds -&gt; Milliseconds -&gt; Ordering
+$c&lt; :: Milliseconds -&gt; Milliseconds -&gt; Bool
+&lt; :: Milliseconds -&gt; Milliseconds -&gt; Bool
+$c&lt;= :: Milliseconds -&gt; Milliseconds -&gt; Bool
+&lt;= :: Milliseconds -&gt; Milliseconds -&gt; Bool
+$c&gt; :: Milliseconds -&gt; Milliseconds -&gt; Bool
+&gt; :: Milliseconds -&gt; Milliseconds -&gt; Bool
+$c&gt;= :: Milliseconds -&gt; Milliseconds -&gt; Bool
+&gt;= :: Milliseconds -&gt; Milliseconds -&gt; Bool
+$cmax :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+max :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+$cmin :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+min :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Ord</span></span></span></span></span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679102699"><span id="local-6989586621679102703"><span id="local-6989586621679102707"><span id="local-6989586621679102711"><span id="local-6989586621679102715"><span id="local-6989586621679102719"><span id="local-6989586621679102723"><span class="annot"><span class="annottext">Integer -&gt; Milliseconds
+Milliseconds -&gt; Milliseconds
+Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+(Milliseconds -&gt; Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds)
+-&gt; (Integer -&gt; Milliseconds)
+-&gt; Num Milliseconds
+forall a.
+(a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a)
+-&gt; (a -&gt; a)
+-&gt; (a -&gt; a)
+-&gt; (Integer -&gt; a)
+-&gt; Num a
+$c+ :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
++ :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+$c- :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+- :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+$c* :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+* :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+$cnegate :: Milliseconds -&gt; Milliseconds
+negate :: Milliseconds -&gt; Milliseconds
+$cabs :: Milliseconds -&gt; Milliseconds
+abs :: Milliseconds -&gt; Milliseconds
+$csignum :: Milliseconds -&gt; Milliseconds
+signum :: Milliseconds -&gt; Milliseconds
+$cfromInteger :: Integer -&gt; Milliseconds
+fromInteger :: Integer -&gt; Milliseconds
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Num</span></span></span></span></span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679102735"><span id="local-6989586621679102740"><span id="local-6989586621679102744"><span id="local-6989586621679102748"><span id="local-6989586621679102752"><span id="local-6989586621679102756"><span id="local-6989586621679102760"><span id="local-6989586621679102764"><span id="local-6989586621679102768"><span id="local-6989586621679102772"><span id="local-6989586621679102776"><span id="local-6989586621679102780"><span id="local-6989586621679102784"><span id="local-6989586621679102788"><span id="local-6989586621679102792"><span id="local-6989586621679102796"><span id="local-6989586621679102800"><span id="local-6989586621679102804"><span id="local-6989586621679102808"><span id="local-6989586621679102812"><span id="local-6989586621679102816"><span id="local-6989586621679102820"><span class="annot"><span class="annottext">Eq Milliseconds
+Milliseconds
+Eq Milliseconds =&gt;
+(Milliseconds -&gt; Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; Milliseconds
+-&gt; (Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Bool)
+-&gt; (Milliseconds -&gt; Maybe Int)
+-&gt; (Milliseconds -&gt; Int)
+-&gt; (Milliseconds -&gt; Bool)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int -&gt; Milliseconds)
+-&gt; (Milliseconds -&gt; Int)
+-&gt; Bits Milliseconds
+Int -&gt; Milliseconds
+Milliseconds -&gt; Bool
+Milliseconds -&gt; Int
+Milliseconds -&gt; Maybe Int
+Milliseconds -&gt; Milliseconds
+Milliseconds -&gt; Int -&gt; Bool
+Milliseconds -&gt; Int -&gt; Milliseconds
+Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+forall a.
+Eq a =&gt;
+(a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; a
+-&gt; (Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; Bool)
+-&gt; (a -&gt; Maybe Int)
+-&gt; (a -&gt; Int)
+-&gt; (a -&gt; Bool)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int)
+-&gt; Bits a
+$c.&amp;. :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+.&amp;. :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+$c.|. :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+.|. :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+$cxor :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+xor :: Milliseconds -&gt; Milliseconds -&gt; Milliseconds
+$ccomplement :: Milliseconds -&gt; Milliseconds
+complement :: Milliseconds -&gt; Milliseconds
+$cshift :: Milliseconds -&gt; Int -&gt; Milliseconds
+shift :: Milliseconds -&gt; Int -&gt; Milliseconds
+$crotate :: Milliseconds -&gt; Int -&gt; Milliseconds
+rotate :: Milliseconds -&gt; Int -&gt; Milliseconds
+$czeroBits :: Milliseconds
+zeroBits :: Milliseconds
+$cbit :: Int -&gt; Milliseconds
+bit :: Int -&gt; Milliseconds
+$csetBit :: Milliseconds -&gt; Int -&gt; Milliseconds
+setBit :: Milliseconds -&gt; Int -&gt; Milliseconds
+$cclearBit :: Milliseconds -&gt; Int -&gt; Milliseconds
+clearBit :: Milliseconds -&gt; Int -&gt; Milliseconds
+$ccomplementBit :: Milliseconds -&gt; Int -&gt; Milliseconds
+complementBit :: Milliseconds -&gt; Int -&gt; Milliseconds
+$ctestBit :: Milliseconds -&gt; Int -&gt; Bool
+testBit :: Milliseconds -&gt; Int -&gt; Bool
+$cbitSizeMaybe :: Milliseconds -&gt; Maybe Int
+bitSizeMaybe :: Milliseconds -&gt; Maybe Int
+$cbitSize :: Milliseconds -&gt; Int
+bitSize :: Milliseconds -&gt; Int
+$cisSigned :: Milliseconds -&gt; Bool
+isSigned :: Milliseconds -&gt; Bool
+$cshiftL :: Milliseconds -&gt; Int -&gt; Milliseconds
+shiftL :: Milliseconds -&gt; Int -&gt; Milliseconds
+$cunsafeShiftL :: Milliseconds -&gt; Int -&gt; Milliseconds
+unsafeShiftL :: Milliseconds -&gt; Int -&gt; Milliseconds
+$cshiftR :: Milliseconds -&gt; Int -&gt; Milliseconds
+shiftR :: Milliseconds -&gt; Int -&gt; Milliseconds
+$cunsafeShiftR :: Milliseconds -&gt; Int -&gt; Milliseconds
+unsafeShiftR :: Milliseconds -&gt; Int -&gt; Milliseconds
+$crotateL :: Milliseconds -&gt; Int -&gt; Milliseconds
+rotateL :: Milliseconds -&gt; Int -&gt; Milliseconds
+$crotateR :: Milliseconds -&gt; Int -&gt; Milliseconds
+rotateR :: Milliseconds -&gt; Int -&gt; Milliseconds
+$cpopCount :: Milliseconds -&gt; Int
+popCount :: Milliseconds -&gt; Int
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Bits</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">)</span><span>
+</span><span id="line-27"></span><span class="hs-keyword">newtype</span><span> </span><span id="Microseconds"><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-var">Microseconds</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="Microseconds"><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-var">Microseconds</span></a></span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679102849"><span id="local-6989586621679102853"><span class="annot"><span class="annottext">Microseconds -&gt; Microseconds -&gt; Bool
+(Microseconds -&gt; Microseconds -&gt; Bool)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Bool) -&gt; Eq Microseconds
+forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
+$c== :: Microseconds -&gt; Microseconds -&gt; Bool
+== :: Microseconds -&gt; Microseconds -&gt; Bool
+$c/= :: Microseconds -&gt; Microseconds -&gt; Bool
+/= :: Microseconds -&gt; Microseconds -&gt; Bool
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679102860"><span id="local-6989586621679102864"><span id="local-6989586621679102868"><span id="local-6989586621679102872"><span id="local-6989586621679102876"><span id="local-6989586621679102880"><span id="local-6989586621679102884"><span class="annot"><span class="annottext">Eq Microseconds
+Eq Microseconds =&gt;
+(Microseconds -&gt; Microseconds -&gt; Ordering)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Bool)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Bool)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Bool)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Bool)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Microseconds)
+-&gt; Ord Microseconds
+Microseconds -&gt; Microseconds -&gt; Bool
+Microseconds -&gt; Microseconds -&gt; Ordering
+Microseconds -&gt; Microseconds -&gt; Microseconds
+forall a.
+Eq a =&gt;
+(a -&gt; a -&gt; Ordering)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; Ord a
+$ccompare :: Microseconds -&gt; Microseconds -&gt; Ordering
+compare :: Microseconds -&gt; Microseconds -&gt; Ordering
+$c&lt; :: Microseconds -&gt; Microseconds -&gt; Bool
+&lt; :: Microseconds -&gt; Microseconds -&gt; Bool
+$c&lt;= :: Microseconds -&gt; Microseconds -&gt; Bool
+&lt;= :: Microseconds -&gt; Microseconds -&gt; Bool
+$c&gt; :: Microseconds -&gt; Microseconds -&gt; Bool
+&gt; :: Microseconds -&gt; Microseconds -&gt; Bool
+$c&gt;= :: Microseconds -&gt; Microseconds -&gt; Bool
+&gt;= :: Microseconds -&gt; Microseconds -&gt; Bool
+$cmax :: Microseconds -&gt; Microseconds -&gt; Microseconds
+max :: Microseconds -&gt; Microseconds -&gt; Microseconds
+$cmin :: Microseconds -&gt; Microseconds -&gt; Microseconds
+min :: Microseconds -&gt; Microseconds -&gt; Microseconds
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Ord</span></span></span></span></span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679102889"><span id="local-6989586621679102893"><span id="local-6989586621679102897"><span id="local-6989586621679102901"><span id="local-6989586621679102905"><span id="local-6989586621679102909"><span id="local-6989586621679102913"><span class="annot"><span class="annottext">Integer -&gt; Microseconds
+Microseconds -&gt; Microseconds
+Microseconds -&gt; Microseconds -&gt; Microseconds
+(Microseconds -&gt; Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds)
+-&gt; (Integer -&gt; Microseconds)
+-&gt; Num Microseconds
+forall a.
+(a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a)
+-&gt; (a -&gt; a)
+-&gt; (a -&gt; a)
+-&gt; (Integer -&gt; a)
+-&gt; Num a
+$c+ :: Microseconds -&gt; Microseconds -&gt; Microseconds
++ :: Microseconds -&gt; Microseconds -&gt; Microseconds
+$c- :: Microseconds -&gt; Microseconds -&gt; Microseconds
+- :: Microseconds -&gt; Microseconds -&gt; Microseconds
+$c* :: Microseconds -&gt; Microseconds -&gt; Microseconds
+* :: Microseconds -&gt; Microseconds -&gt; Microseconds
+$cnegate :: Microseconds -&gt; Microseconds
+negate :: Microseconds -&gt; Microseconds
+$cabs :: Microseconds -&gt; Microseconds
+abs :: Microseconds -&gt; Microseconds
+$csignum :: Microseconds -&gt; Microseconds
+signum :: Microseconds -&gt; Microseconds
+$cfromInteger :: Integer -&gt; Microseconds
+fromInteger :: Integer -&gt; Microseconds
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Num</span></span></span></span></span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679102919"><span id="local-6989586621679102923"><span id="local-6989586621679102927"><span id="local-6989586621679102931"><span id="local-6989586621679102935"><span id="local-6989586621679102939"><span id="local-6989586621679102943"><span id="local-6989586621679102947"><span id="local-6989586621679102951"><span id="local-6989586621679102955"><span id="local-6989586621679102959"><span id="local-6989586621679102963"><span id="local-6989586621679102967"><span id="local-6989586621679102971"><span id="local-6989586621679102975"><span id="local-6989586621679102979"><span id="local-6989586621679102983"><span id="local-6989586621679102987"><span id="local-6989586621679102991"><span id="local-6989586621679102995"><span id="local-6989586621679102999"><span id="local-6989586621679103003"><span class="annot"><span class="annottext">Eq Microseconds
+Microseconds
+Eq Microseconds =&gt;
+(Microseconds -&gt; Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; Microseconds
+-&gt; (Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Bool)
+-&gt; (Microseconds -&gt; Maybe Int)
+-&gt; (Microseconds -&gt; Int)
+-&gt; (Microseconds -&gt; Bool)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int -&gt; Microseconds)
+-&gt; (Microseconds -&gt; Int)
+-&gt; Bits Microseconds
+Int -&gt; Microseconds
+Microseconds -&gt; Bool
+Microseconds -&gt; Int
+Microseconds -&gt; Maybe Int
+Microseconds -&gt; Microseconds
+Microseconds -&gt; Int -&gt; Bool
+Microseconds -&gt; Int -&gt; Microseconds
+Microseconds -&gt; Microseconds -&gt; Microseconds
+forall a.
+Eq a =&gt;
+(a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; a
+-&gt; (Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; Bool)
+-&gt; (a -&gt; Maybe Int)
+-&gt; (a -&gt; Int)
+-&gt; (a -&gt; Bool)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int -&gt; a)
+-&gt; (a -&gt; Int)
+-&gt; Bits a
+$c.&amp;. :: Microseconds -&gt; Microseconds -&gt; Microseconds
+.&amp;. :: Microseconds -&gt; Microseconds -&gt; Microseconds
+$c.|. :: Microseconds -&gt; Microseconds -&gt; Microseconds
+.|. :: Microseconds -&gt; Microseconds -&gt; Microseconds
+$cxor :: Microseconds -&gt; Microseconds -&gt; Microseconds
+xor :: Microseconds -&gt; Microseconds -&gt; Microseconds
+$ccomplement :: Microseconds -&gt; Microseconds
+complement :: Microseconds -&gt; Microseconds
+$cshift :: Microseconds -&gt; Int -&gt; Microseconds
+shift :: Microseconds -&gt; Int -&gt; Microseconds
+$crotate :: Microseconds -&gt; Int -&gt; Microseconds
+rotate :: Microseconds -&gt; Int -&gt; Microseconds
+$czeroBits :: Microseconds
+zeroBits :: Microseconds
+$cbit :: Int -&gt; Microseconds
+bit :: Int -&gt; Microseconds
+$csetBit :: Microseconds -&gt; Int -&gt; Microseconds
+setBit :: Microseconds -&gt; Int -&gt; Microseconds
+$cclearBit :: Microseconds -&gt; Int -&gt; Microseconds
+clearBit :: Microseconds -&gt; Int -&gt; Microseconds
+$ccomplementBit :: Microseconds -&gt; Int -&gt; Microseconds
+complementBit :: Microseconds -&gt; Int -&gt; Microseconds
+$ctestBit :: Microseconds -&gt; Int -&gt; Bool
+testBit :: Microseconds -&gt; Int -&gt; Bool
+$cbitSizeMaybe :: Microseconds -&gt; Maybe Int
+bitSizeMaybe :: Microseconds -&gt; Maybe Int
+$cbitSize :: Microseconds -&gt; Int
+bitSize :: Microseconds -&gt; Int
+$cisSigned :: Microseconds -&gt; Bool
+isSigned :: Microseconds -&gt; Bool
+$cshiftL :: Microseconds -&gt; Int -&gt; Microseconds
+shiftL :: Microseconds -&gt; Int -&gt; Microseconds
+$cunsafeShiftL :: Microseconds -&gt; Int -&gt; Microseconds
+unsafeShiftL :: Microseconds -&gt; Int -&gt; Microseconds
+$cshiftR :: Microseconds -&gt; Int -&gt; Microseconds
+shiftR :: Microseconds -&gt; Int -&gt; Microseconds
+$cunsafeShiftR :: Microseconds -&gt; Int -&gt; Microseconds
+unsafeShiftR :: Microseconds -&gt; Int -&gt; Microseconds
+$crotateL :: Microseconds -&gt; Int -&gt; Microseconds
+rotateL :: Microseconds -&gt; Int -&gt; Microseconds
+$crotateR :: Microseconds -&gt; Int -&gt; Microseconds
+rotateR :: Microseconds -&gt; Int -&gt; Microseconds
+$cpopCount :: Microseconds -&gt; Int
+popCount :: Microseconds -&gt; Int
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Bits</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="hs-special">)</span><span>
+</span><span id="line-28"></span><span>
+</span><span id="line-29"></span><span class="hs-keyword">instance</span><span> </span><span id="local-6989586621679103008"><span id="local-6989586621679103013"><span class="annot"><span class="hs-identifier hs-type">Show</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier hs-type">Milliseconds</span></a></span></span></span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-30"></span><span>    </span><span id="local-6989586621679103018"><span class="annot"><span class="annottext">show :: Milliseconds -&gt; String
+</span><a href="#local-6989586621679103018"><span class="hs-identifier hs-var hs-var hs-var">show</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier hs-type">Milliseconds</span></a></span><span> </span><span id="local-6989586621679103020"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103020"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; String
+forall a. Show a =&gt; a -&gt; String
+</span><span class="hs-identifier hs-var">show</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103020"><span class="hs-identifier hs-var">n</span></a></span><span>
+</span><span id="line-31"></span><span>
+</span><span id="line-32"></span><span class="hs-keyword">instance</span><span> </span><span id="local-6989586621679103022"><span id="local-6989586621679103027"><span class="annot"><span class="hs-identifier hs-type">Show</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span></span></span><span> </span><span class="hs-keyword">where</span><span>
+</span><span id="line-33"></span><span>    </span><span id="local-6989586621679103030"><span class="annot"><span class="annottext">show :: Microseconds -&gt; String
+</span><span class="hs-identifier hs-var hs-var hs-var">show</span></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span id="local-6989586621679103031"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103031"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; String
+forall a. Show a =&gt; a -&gt; String
+</span><span class="hs-identifier hs-var">show</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103031"><span class="hs-identifier hs-var">n</span></a></span><span>
+</span><span id="line-34"></span><span>
+</span><span id="line-35"></span><span class="hs-pragma">{-# INLINE</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#milliToMicro"><span class="hs-pragma hs-type">milliToMicro</span></a></span><span> </span><span class="hs-pragma">#-}</span><span>
+</span><span id="line-36"></span><span class="annot"><a href="Network.QMux.Types.Time.html#milliToMicro"><span class="hs-identifier hs-type">milliToMicro</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier hs-type">Milliseconds</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span>
+</span><span id="line-37"></span><span id="milliToMicro"><span class="annot"><span class="annottext">milliToMicro :: Milliseconds -&gt; Microseconds
+</span><a href="Network.QMux.Types.Time.html#milliToMicro"><span class="hs-identifier hs-var hs-var">milliToMicro</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier hs-type">Milliseconds</span></a></span><span> </span><span id="local-6989586621679103032"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103032"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Microseconds
+</span><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-var">Microseconds</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Ord a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-identifier hs-var">min</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103032"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+forall a. Bounded a =&gt; a
+</span><span class="hs-identifier hs-var">maxBound</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Integral a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">`div`</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><span class="hs-number">1000</span></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">*</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><span class="hs-number">1000</span></span><span class="hs-special">)</span><span>
+</span><span id="line-38"></span><span>
+</span><span id="line-39"></span><span class="annot"><a href="Network.QMux.Types.Time.html#microToMilli"><span class="hs-identifier hs-type">microToMilli</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier hs-type">Milliseconds</span></a></span><span>
+</span><span id="line-40"></span><span id="microToMilli"><span class="annot"><span class="annottext">microToMilli :: Microseconds -&gt; Milliseconds
+</span><a href="Network.QMux.Types.Time.html#microToMilli"><span class="hs-identifier hs-var hs-var">microToMilli</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span id="local-6989586621679103035"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103035"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Milliseconds
+</span><a href="Network.QMux.Types.Time.html#Milliseconds"><span class="hs-identifier hs-var">Milliseconds</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103035"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Integral a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">`div`</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><span class="hs-number">1000</span></span><span class="hs-special">)</span><span>
+</span><span id="line-41"></span><span>
+</span><span id="line-42"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-43"></span><span>
+</span><span id="line-44"></span><span class="hs-comment">-- | A point in time, in microseconds of a monotonic clock: the wall clock</span><span>
+</span><span id="line-45"></span><span class="hs-comment">--   can be set back or forward, and timers on it with it.</span><span>
+</span><span id="line-46"></span><span class="hs-keyword">newtype</span><span> </span><span id="TimeMicrosecond"><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-var">TimeMicrosecond</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span id="TimeMicrosecond"><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-var">TimeMicrosecond</span></a></span></span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int64</span></span><span> </span><span class="hs-keyword">deriving</span><span> </span><span class="hs-special">(</span><span id="local-6989586621679103038"><span id="local-6989586621679103042"><span class="annot"><span class="annottext">TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+(TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool)
+-&gt; (TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool)
+-&gt; Eq TimeMicrosecond
+forall a. (a -&gt; a -&gt; Bool) -&gt; (a -&gt; a -&gt; Bool) -&gt; Eq a
+$c== :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+== :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+$c/= :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+/= :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var">Eq</span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103049"><span id="local-6989586621679103053"><span id="local-6989586621679103057"><span id="local-6989586621679103061"><span id="local-6989586621679103065"><span id="local-6989586621679103069"><span id="local-6989586621679103073"><span class="annot"><span class="annottext">Eq TimeMicrosecond
+Eq TimeMicrosecond =&gt;
+(TimeMicrosecond -&gt; TimeMicrosecond -&gt; Ordering)
+-&gt; (TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool)
+-&gt; (TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool)
+-&gt; (TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool)
+-&gt; (TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool)
+-&gt; (TimeMicrosecond -&gt; TimeMicrosecond -&gt; TimeMicrosecond)
+-&gt; (TimeMicrosecond -&gt; TimeMicrosecond -&gt; TimeMicrosecond)
+-&gt; Ord TimeMicrosecond
+TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+TimeMicrosecond -&gt; TimeMicrosecond -&gt; Ordering
+TimeMicrosecond -&gt; TimeMicrosecond -&gt; TimeMicrosecond
+forall a.
+Eq a =&gt;
+(a -&gt; a -&gt; Ordering)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; Bool)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; (a -&gt; a -&gt; a)
+-&gt; Ord a
+$ccompare :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Ordering
+compare :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Ordering
+$c&lt; :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+&lt; :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+$c&lt;= :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+&lt;= :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+$c&gt; :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+&gt; :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+$c&gt;= :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+&gt;= :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Bool
+$cmax :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; TimeMicrosecond
+max :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; TimeMicrosecond
+$cmin :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; TimeMicrosecond
+min :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; TimeMicrosecond
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Ord</span></span></span></span></span></span></span></span></span><span class="hs-special">,</span><span> </span><span id="local-6989586621679103078"><span id="local-6989586621679103083"><span id="local-6989586621679103087"><span class="annot"><span class="annottext">Int -&gt; TimeMicrosecond -&gt; ShowS
+[TimeMicrosecond] -&gt; ShowS
+TimeMicrosecond -&gt; String
+(Int -&gt; TimeMicrosecond -&gt; ShowS)
+-&gt; (TimeMicrosecond -&gt; String)
+-&gt; ([TimeMicrosecond] -&gt; ShowS)
+-&gt; Show TimeMicrosecond
+forall a.
+(Int -&gt; a -&gt; ShowS) -&gt; (a -&gt; String) -&gt; ([a] -&gt; ShowS) -&gt; Show a
+$cshowsPrec :: Int -&gt; TimeMicrosecond -&gt; ShowS
+showsPrec :: Int -&gt; TimeMicrosecond -&gt; ShowS
+$cshow :: TimeMicrosecond -&gt; String
+show :: TimeMicrosecond -&gt; String
+$cshowList :: [TimeMicrosecond] -&gt; ShowS
+showList :: [TimeMicrosecond] -&gt; ShowS
+</span><span class="hs-identifier hs-var hs-var hs-var hs-var hs-var hs-var hs-var hs-var">Show</span></span></span></span></span><span class="hs-special">)</span><span>
+</span><span id="line-47"></span><span>
+</span><span id="line-48"></span><span class="annot"><a href="Network.QMux.Types.Time.html#timeMicrosecond0"><span class="hs-identifier hs-type">timeMicrosecond0</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span>
+</span><span id="line-49"></span><span id="timeMicrosecond0"><span class="annot"><span class="annottext">timeMicrosecond0 :: TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#timeMicrosecond0"><span class="hs-identifier hs-var hs-var">timeMicrosecond0</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-var">TimeMicrosecond</span></a></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><span class="hs-number">0</span></span><span>
+</span><span id="line-50"></span><span>
+</span><span id="line-51"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-52"></span><span>
+</span><span id="line-53"></span><span class="annot"><a href="Network.QMux.Types.Time.html#getTimeMicrosecond"><span class="hs-identifier hs-type">getTimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span>
+</span><span id="line-54"></span><span id="getTimeMicrosecond"><span class="annot"><span class="annottext">getTimeMicrosecond :: IO TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#getTimeMicrosecond"><span class="hs-identifier hs-var hs-var">getTimeMicrosecond</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-var">TimeMicrosecond</span></a></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; TimeMicrosecond)
+-&gt; (Word64 -&gt; Int64) -&gt; Word64 -&gt; TimeMicrosecond
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="annot"><span class="annottext">Word64 -&gt; Int64
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">(Word64 -&gt; Int64) -&gt; (Word64 -&gt; Word64) -&gt; Word64 -&gt; Int64
+forall b c a. (b -&gt; c) -&gt; (a -&gt; b) -&gt; a -&gt; c
+</span><span class="hs-operator hs-var">.</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Word64 -&gt; Word64 -&gt; Word64
+forall a. Integral a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">`div`</span></span><span> </span><span class="annot"><span class="annottext">Word64
+</span><span class="hs-number">1000</span></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">(Word64 -&gt; TimeMicrosecond) -&gt; IO Word64 -&gt; IO TimeMicrosecond
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">IO Word64
+</span><span class="hs-identifier hs-var">getMonotonicTimeNSec</span></span><span>
+</span><span id="line-55"></span><span>
+</span><span id="line-56"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-57"></span><span>
+</span><span id="line-58"></span><span class="annot"><a href="Network.QMux.Types.Time.html#getElapsedTimeMicrosecond"><span class="hs-identifier hs-type">getElapsedTimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span>
+</span><span id="line-59"></span><span id="getElapsedTimeMicrosecond"><span class="annot"><span class="annottext">getElapsedTimeMicrosecond :: TimeMicrosecond -&gt; IO Microseconds
+</span><a href="Network.QMux.Types.Time.html#getElapsedTimeMicrosecond"><span class="hs-identifier hs-var hs-var">getElapsedTimeMicrosecond</span></a></span></span><span> </span><span id="local-6989586621679103092"><span class="annot"><span class="annottext">TimeMicrosecond
+</span><a href="#local-6989586621679103092"><span class="hs-identifier hs-var">base</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-60"></span><span>    </span><span id="local-6989586621679103093"><span class="annot"><a href="#local-6989586621679103093"><span class="hs-identifier hs-var">c</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">IO TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#getTimeMicrosecond"><span class="hs-identifier hs-var">getTimeMicrosecond</span></a></span><span>
+</span><span id="line-61"></span><span>    </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><span class="hs-operator hs-type">$</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#elapsedTimeMicrosecond"><span class="hs-identifier hs-type">elapsedTimeMicrosecond</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679103093"><span class="hs-identifier hs-type">c</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679103092"><span class="hs-identifier hs-type">base</span></a></span><span>
+</span><span id="line-62"></span><span>
+</span><span id="line-63"></span><span class="annot"><a href="Network.QMux.Types.Time.html#elapsedTimeMicrosecond"><span class="hs-identifier hs-type">elapsedTimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span>
+</span><span id="line-64"></span><span id="elapsedTimeMicrosecond"><span class="annot"><span class="annottext">elapsedTimeMicrosecond :: TimeMicrosecond -&gt; TimeMicrosecond -&gt; Microseconds
+</span><a href="Network.QMux.Types.Time.html#elapsedTimeMicrosecond"><span class="hs-identifier hs-var hs-var">elapsedTimeMicrosecond</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span> </span><span id="local-6989586621679103094"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103094"><span class="hs-identifier hs-var">c</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span> </span><span id="local-6989586621679103095"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103095"><span class="hs-identifier hs-var">base</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Microseconds
+</span><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-var">Microseconds</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103094"><span class="hs-identifier hs-var">c</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-glyph hs-var">-</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103095"><span class="hs-identifier hs-var">base</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-65"></span><span>
+</span><span id="line-66"></span><span class="annot"><a href="Network.QMux.Types.Time.html#getTimeoutInMicrosecond"><span class="hs-identifier hs-type">getTimeoutInMicrosecond</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span>
+</span><span id="line-67"></span><span id="getTimeoutInMicrosecond"><span class="annot"><span class="annottext">getTimeoutInMicrosecond :: TimeMicrosecond -&gt; IO Microseconds
+</span><a href="Network.QMux.Types.Time.html#getTimeoutInMicrosecond"><span class="hs-identifier hs-var hs-var">getTimeoutInMicrosecond</span></a></span></span><span> </span><span id="local-6989586621679103096"><span class="annot"><span class="annottext">TimeMicrosecond
+</span><a href="#local-6989586621679103096"><span class="hs-identifier hs-var">tmout</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-keyword">do</span><span>
+</span><span id="line-68"></span><span>    </span><span id="local-6989586621679103097"><span class="annot"><a href="#local-6989586621679103097"><span class="hs-identifier hs-var">c</span></a></span></span><span> </span><span class="hs-glyph">&lt;-</span><span> </span><span class="annot"><span class="annottext">IO TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#getTimeMicrosecond"><span class="hs-identifier hs-var">getTimeMicrosecond</span></a></span><span>
+</span><span id="line-69"></span><span>    </span><span class="annot"><span class="hs-identifier hs-type">return</span></span><span> </span><span class="annot"><span class="hs-operator hs-type">$</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#elapsedTimeMicrosecond"><span class="hs-identifier hs-type">elapsedTimeMicrosecond</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679103096"><span class="hs-identifier hs-type">tmout</span></a></span><span> </span><span class="annot"><a href="#local-6989586621679103097"><span class="hs-identifier hs-type">c</span></a></span><span>
+</span><span id="line-70"></span><span>
+</span><span id="line-71"></span><span class="hs-comment">----------------------------------------------------------------</span><span>
+</span><span id="line-72"></span><span>
+</span><span id="line-73"></span><span class="annot"><a href="Network.QMux.Types.Time.html#getPastTimeMicrosecond"><span class="hs-identifier hs-type">getPastTimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span>
+</span><span id="line-74"></span><span id="getPastTimeMicrosecond"><span class="annot"><span class="annottext">getPastTimeMicrosecond :: Microseconds -&gt; IO TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#getPastTimeMicrosecond"><span class="hs-identifier hs-var hs-var">getPastTimeMicrosecond</span></a></span></span><span> </span><span id="local-6989586621679103098"><span class="annot"><span class="annottext">Microseconds
+</span><a href="#local-6989586621679103098"><span class="hs-identifier hs-var">us</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">TimeMicrosecond -&gt; Microseconds -&gt; TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#addMicroseconds"><span class="hs-operator hs-var">`addMicroseconds`</span></a></span><span> </span><span class="annot"><span class="annottext">Microseconds -&gt; Microseconds
+forall a. Num a =&gt; a -&gt; a
+</span><span class="hs-identifier hs-var">negate</span></span><span> </span><span class="annot"><span class="annottext">Microseconds
+</span><a href="#local-6989586621679103098"><span class="hs-identifier hs-var">us</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">(TimeMicrosecond -&gt; TimeMicrosecond)
+-&gt; IO TimeMicrosecond -&gt; IO TimeMicrosecond
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">IO TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#getTimeMicrosecond"><span class="hs-identifier hs-var">getTimeMicrosecond</span></a></span><span>
+</span><span id="line-75"></span><span>
+</span><span id="line-76"></span><span class="annot"><a href="Network.QMux.Types.Time.html#getFutureTimeMicrosecond"><span class="hs-identifier hs-type">getFutureTimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">IO</span></span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span>
+</span><span id="line-77"></span><span id="getFutureTimeMicrosecond"><span class="annot"><span class="annottext">getFutureTimeMicrosecond :: Microseconds -&gt; IO TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#getFutureTimeMicrosecond"><span class="hs-identifier hs-var hs-var">getFutureTimeMicrosecond</span></a></span></span><span> </span><span id="local-6989586621679103099"><span class="annot"><span class="annottext">Microseconds
+</span><a href="#local-6989586621679103099"><span class="hs-identifier hs-var">us</span></a></span></span><span> </span><span class="hs-glyph">=</span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">TimeMicrosecond -&gt; Microseconds -&gt; TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#addMicroseconds"><span class="hs-operator hs-var">`addMicroseconds`</span></a></span><span> </span><span class="annot"><span class="annottext">Microseconds
+</span><a href="#local-6989586621679103099"><span class="hs-identifier hs-var">us</span></a></span><span class="hs-special">)</span><span> </span><span class="annot"><span class="annottext">(TimeMicrosecond -&gt; TimeMicrosecond)
+-&gt; IO TimeMicrosecond -&gt; IO TimeMicrosecond
+forall (f :: * -&gt; *) a b. Functor f =&gt; (a -&gt; b) -&gt; f a -&gt; f b
+</span><span class="hs-operator hs-var">&lt;$&gt;</span></span><span> </span><span class="annot"><span class="annottext">IO TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#getTimeMicrosecond"><span class="hs-identifier hs-var">getTimeMicrosecond</span></a></span><span>
+</span><span id="line-78"></span><span>
+</span><span id="line-79"></span><span class="annot"><a href="Network.QMux.Types.Time.html#addMicroseconds"><span class="hs-identifier hs-type">addMicroseconds</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span>
+</span><span id="line-80"></span><span id="addMicroseconds"><span class="annot"><span class="annottext">addMicroseconds :: TimeMicrosecond -&gt; Microseconds -&gt; TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#addMicroseconds"><span class="hs-identifier hs-var hs-var">addMicroseconds</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-type">TimeMicrosecond</span></a></span><span> </span><span id="local-6989586621679103100"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103100"><span class="hs-identifier hs-var">t</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span id="local-6989586621679103101"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103101"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; TimeMicrosecond
+</span><a href="Network.QMux.Types.Time.html#TimeMicrosecond"><span class="hs-identifier hs-var">TimeMicrosecond</span></a></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103100"><span class="hs-identifier hs-var">t</span></a></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Num a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-operator hs-var">+</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103101"><span class="hs-identifier hs-var">n</span></a></span><span class="hs-special">)</span><span>
+</span><span id="line-81"></span><span>
+</span><span id="line-82"></span><span class="hs-comment">-- | For 'threadDelay' and 'registerDelay', which take an 'Int': past</span><span>
+</span><span id="line-83"></span><span class="hs-comment">--   what it holds, as long as it can.</span><span>
+</span><span id="line-84"></span><span class="annot"><a href="Network.QMux.Types.Time.html#toDelay"><span class="hs-identifier hs-type">toDelay</span></a></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span class="hs-glyph">-&gt;</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span>
+</span><span id="line-85"></span><span id="toDelay"><span class="annot"><span class="annottext">toDelay :: Microseconds -&gt; Int
+</span><a href="Network.QMux.Types.Time.html#toDelay"><span class="hs-identifier hs-var hs-var">toDelay</span></a></span></span><span> </span><span class="hs-special">(</span><span class="annot"><a href="Network.QMux.Types.Time.html#Microseconds"><span class="hs-identifier hs-type">Microseconds</span></a></span><span> </span><span id="local-6989586621679103102"><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103102"><span class="hs-identifier hs-var">n</span></a></span></span><span class="hs-special">)</span><span> </span><span class="hs-glyph">=</span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; Int) -&gt; Int64 -&gt; Int
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Ord a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-identifier hs-var">max</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><span class="hs-number">0</span></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; Int64) -&gt; Int64 -&gt; Int64
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int64 -&gt; Int64 -&gt; Int64
+forall a. Ord a =&gt; a -&gt; a -&gt; a
+</span><span class="hs-identifier hs-var">min</span></span><span> </span><span class="annot"><span class="annottext">Int64
+</span><a href="#local-6989586621679103102"><span class="hs-identifier hs-var">n</span></a></span><span> </span><span class="annot"><span class="annottext">(Int64 -&gt; Int64) -&gt; Int64 -&gt; Int64
+forall a b. (a -&gt; b) -&gt; a -&gt; b
+</span><span class="hs-operator hs-var">$</span></span><span> </span><span class="annot"><span class="annottext">Int -&gt; Int64
+forall a b. (Integral a, Num b) =&gt; a -&gt; b
+</span><span class="hs-identifier hs-var">fromIntegral</span></span><span> </span><span class="hs-special">(</span><span class="annot"><span class="annottext">Int
+forall a. Bounded a =&gt; a
+</span><span class="hs-identifier hs-var">maxBound</span></span><span> </span><span class="hs-glyph">::</span><span> </span><span class="annot"><span class="hs-identifier hs-type">Int</span></span><span class="hs-special">)</span><span>
+</span><span id="line-86"></span></pre></body></html>

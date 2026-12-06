@@ -19,8 +19,24 @@ source-repository head
 
 library
     exposed-modules:
+        Network.QMux.DatagramQ
         Network.QMux.Frame
+        Network.QMux.IO
         Network.QMux.Imports
+        Network.QMux.Receiver
+        Network.QMux.Sender
+        Network.QMux.Session
+        Network.QMux.Session.Flow
+        Network.QMux.Session.Queue
+        Network.QMux.Session.Stream
+        Network.QMux.Session.StreamTable
+        Network.QMux.Session.Types
+        Network.QMux.Stream
+        Network.QMux.Stream.Misc
+        Network.QMux.Stream.Queue
+        Network.QMux.Stream.Reass
+        Network.QMux.Stream.Table
+        Network.QMux.Stream.Types
         Network.QMux.Types
         Network.QMux.Types.Ack
         Network.QMux.Types.CID
@@ -31,6 +47,7 @@ library
         Network.QMux.Types.Int64Map
         Network.QMux.Types.Int64Set
         Network.QMux.Types.Integer
+        Network.QMux.Types.Role
         Network.QMux.Types.Time
         Network.QMux.Utils
 
@@ -44,5 +61,7 @@ library
         bytestring >=0.10,
         containers,
         network-byte-order >=0.1.7 && <0.2,
+        network-control >=0.2 && <0.3,
         random >=1.2 && <1.4,
+        stm >=2.5 && <2.6,
         tls >=2.1 && <2.8
