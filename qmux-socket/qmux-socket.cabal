@@ -21,6 +21,7 @@ library
     exposed-modules:
         Network.QMux.Socket
         Network.QMux.Socket.Client
+        Network.QMux.Socket.Run
         Network.QMux.Socket.Server
 
     other-modules:      Network.QMux.Socket.Internal
