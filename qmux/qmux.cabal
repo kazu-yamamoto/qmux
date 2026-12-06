@@ -19,6 +19,7 @@ source-repository head
 
 library
     exposed-modules:
+        Network.QMux.ByteStream
         Network.QMux.DatagramQ
         Network.QMux.Frame
         Network.QMux.IO
@@ -26,6 +27,7 @@ library
         Network.QMux.Imports
         Network.QMux.Receiver
         Network.QMux.Record
+        Network.QMux.Run
         Network.QMux.Sender
         Network.QMux.Session
         Network.QMux.Session.Flow
@@ -65,7 +67,8 @@ library
         network-byte-order >=0.1.7 && <0.2,
         network-control >=0.2 && <0.3,
         random >=1.2 && <1.4,
-        stm >=2.5 && <2.6
+        stm >=2.5 && <2.6,
+        time-manager >=0.5.3 && <0.6
 
 test-suite spec
     type:               exitcode-stdio-1.0
@@ -75,6 +78,7 @@ test-suite spec
     other-modules:
         ParametersSpec
         RecordSpec
+        RunSpec
     default-language:   Haskell2010
     default-extensions: Strict StrictData
     ghc-options:        -Wall -threaded
@@ -82,4 +86,5 @@ test-suite spec
         base >=4.9 && <5,
         bytestring,
         hspec,
-        qmux
+        qmux,
+        stm

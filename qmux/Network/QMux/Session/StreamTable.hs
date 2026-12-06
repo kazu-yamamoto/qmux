@@ -12,6 +12,7 @@ module Network.QMux.Session.StreamTable (
     departStream,
     Arrival (..),
     noteRxArrival,
+    nextRxOffset,
     initialRxMaxStreamData,
 ) where
 
@@ -209,3 +210,13 @@ serverInitial sid params
     | isClientInitiatedBidirectional sid = limMaxStreamDataBidiRemote params
     -- intentionally not using isClientInitiatedUnidirectional
     | otherwise = limMaxStreamDataUni params
+
+-- | Where the next STREAM frame of a stream starts when its data comes in
+--   order, as in QMux: right after what has arrived.  'Nothing' for a
+--   stream not open, nor closed and waited on.
+nextRxOffset :: HasSession c => c -> StreamId -> IO (Maybe Int64)
+nextRxOffset (toSession -> Session{..}) sid = atomically $ do
+    found <- lookupStream sid <$> readTVar streamTable
+    case found of
+        Just strm -> Just . rxHighest <$> getRxBoundsSTM strm
+        Nothing -> fmap depHighest . IntMap.lookup sid <$> readTVar departedStreams

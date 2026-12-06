@@ -1,0 +1,149 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+module RunSpec where
+
+import Control.Concurrent
+import Control.Concurrent.STM
+import qualified Control.Exception as E
+import qualified Data.ByteString as BS
+import System.Timeout (timeout)
+import Test.Hspec
+
+import Network.QMux.ByteStream
+import Network.QMux.IO
+import Network.QMux.Parameters
+import Network.QMux.Record
+import Network.QMux.Run
+import Network.QMux.Session.Types (Session)
+import Network.QMux.Stream (Stream, streamId)
+import Network.QMux.Types
+import Network.QMux.Types.Role
+
+-- | Running a client and a server over a pair in memory, answering what
+--   the client's application returns.
+pair :: Config -> (Session -> IO a) -> (Session -> IO ()) -> IO a
+pair conf client server = do
+    (bsC, bsS) <- newByteStreamPair
+    done <- newEmptyMVar
+    _ <- forkIO $ do
+        r <- E.try $ runSession Server conf bsS server
+        putMVar done (r :: Either E.SomeException ())
+    x <- runSession Client conf bsC client
+    _ <- timeout 3000000 $ takeMVar done
+    return x
+
+-- | Everything until the FIN.
+recvAll :: Stream -> IO BS.ByteString
+recvAll s = go []
+  where
+    go acc = do
+        bs <- recvStream s 16384
+        if BS.null bs then return $ BS.concat $ reverse acc else go (bs : acc)
+
+echo :: Session -> IO ()
+echo sess = do
+    s <- acceptStream sess
+    dat <- recvAll s
+    sendStream s dat
+    closeStream s
+
+within :: IO a -> IO a
+within io = timeout 10000000 io >>= maybe (E.throwIO $ userError "timed out") return
+
+spec :: Spec
+spec = describe "runSession" $ do
+    it "carries a stream both ways" $ within $ do
+        r <-
+            pair
+                defaultConfig
+                ( \sess -> do
+                    s <- stream sess
+                    sendStream s "hello"
+                    shutdownStream s
+                    recvAll s
+                )
+                echo
+        r `shouldBe` "hello"
+    it "carries more than the windows hold" $ within $ do
+        let dat = BS.replicate 3000000 0x61
+        r <-
+            pair
+                defaultConfig
+                ( \sess -> do
+                    s <- stream sess
+                    sendStream s dat
+                    shutdownStream s
+                    recvAll s
+                )
+                echo
+        r `shouldBe` dat
+    it "carries a unidirectional stream" $
+        within $
+            do
+                got <- newEmptyMVar
+                pair
+                    defaultConfig
+                    ( \sess -> do
+                        s <- unidirectionalStream sess
+                        sendStream s "one way"
+                        closeStream s
+                        takeMVar got
+                    )
+                    $ \sess -> do
+                        s <- acceptStream sess
+                        recvAll s >>= putMVar got
+                `shouldReturn` "one way"
+    it "carries DATAGRAMs" $
+        within $
+            do
+                let conf =
+                        defaultConfig
+                            { confParameters =
+                                defaultTransportParameters{tpMaxDatagramFrameSize = 1200}
+                            }
+                pair
+                    conf
+                    ( \sess -> do
+                        -- An echo first, so that the peer's parameters are in.
+                        s <- stream sess
+                        sendStream s "x"
+                        shutdownStream s
+                        _ <- recvAll s
+                        sendDatagram sess "dgram"
+                        recvDatagram sess
+                    )
+                    $ \sess -> do
+                        echo sess
+                        recvDatagram sess >>= sendDatagram sess
+                `shouldReturn` "dgram"
+    it "tells the client the server has closed" $ within $ do
+        r <- pair defaultConfig (tryQ . acceptStream) (\_ -> return ())
+        case r of
+            Left (ConnectionIsClosed _) -> return ()
+            _ -> expectationFailure $ "not closed: " ++ show (fmap streamId r)
+    it "times out an idle connection" $ within $ do
+        let conf =
+                defaultConfig
+                    { confParameters =
+                        defaultTransportParameters{tpMaxIdleTimeout = Milliseconds 300}
+                    }
+        r <- pair conf (tryQ . acceptStream) (\sess -> () <$ tryQ (acceptStream sess))
+        case r of
+            Left (ConnectionIsTimeout _) -> return ()
+            _ -> expectationFailure "not timed out"
+    it
+        "closes with PROTOCOL_VIOLATION when the first frame is not QX_TRANSPORT_PARAMETERS" $ within $ do
+        (bsC, bsS) <- newByteStreamPair
+        _ <- forkIO $ do
+            -- The peer: a record of PADDING, then waiting for what comes.
+            bss <- encodeRecord defaultMaxRecordSize [QFrame $ Padding 1]
+            _ <- bsSendWith bsS bss retry
+            return ()
+        r <- tryQ $ runSession Client defaultConfig bsC acceptStream
+        case r of
+            Left (TransportErrorIsSent ProtocolViolation _) -> return ()
+            _ -> expectationFailure "no PROTOCOL_VIOLATION"
+
+-- | 'E.try' at 'QUICException'.
+tryQ :: IO a -> IO (Either QUICException a)
+tryQ = E.try

@@ -1,0 +1,415 @@
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeFamilies #-}
+
+-- | Running QMux (draft-ietf-quic-qmux-02) over a byte stream: a reader
+--   and a writer thread under the stream layer.  Neither blocks beyond
+--   what gives up: each receive and send gives up on the conditions that
+--   end the connection, and nothing is thrown to them.
+module Network.QMux.Run (
+    Config (..),
+    defaultConfig,
+    runSession,
+) where
+
+import Control.Concurrent.STM
+import qualified Control.Exception as E
+import qualified Data.ByteString as BS
+import qualified Data.ByteString.Short as Short
+import System.ThreadManager (
+    Managed,
+    forkManagedResult,
+    newThreadManager,
+    stopGracefullyAfter,
+    waitManagedSTM,
+ )
+import System.Watchdog (Watchdog, WatchdogFor (..))
+import qualified System.Watchdog as W
+
+import Network.QMux.ByteStream
+import Network.QMux.DatagramQ
+import Network.QMux.Imports
+import Network.QMux.Parameters
+import Network.QMux.Receiver
+import Network.QMux.Record
+import Network.QMux.Sender
+import Network.QMux.Session
+import Network.QMux.Stream (syncFinTx)
+import Network.QMux.Types
+import Network.QMux.Types.Role
+
+data Config = Config
+    { confParameters :: TransportParameters
+    -- ^ What we tell the peer
+    , confCloseGrace :: Int
+    -- ^ How long, in microseconds, to wait for the peer to shut down its
+    --   sending side once we have closed
+    }
+
+defaultConfig :: Config
+defaultConfig =
+    Config
+        { confParameters = defaultTransportParameters
+        , confCloseGrace = 1000000
+        }
+
+----------------------------------------------------------------
+
+-- | A connection, as its idle timer sees it: how long it may stay idle.
+data Idle
+
+instance WatchdogFor Idle where
+    data ContextFor Idle = Idle (IO (Maybe Microseconds))
+    decide _ (Idle getTimeout) = do
+        mto <- getTimeout
+        return $ case mto of
+            Nothing -> W.unlimited
+            Just (Microseconds us) -> W.setTimeout $ fromIntegral us
+
+data QMux = QMux
+    { qRole :: Role
+    , qConfig :: Config
+    , qStream :: ByteStream
+    , qSession :: Session
+    , qControlQ :: TQueue QFrame
+    -- ^ Frames to send ahead of stream data and DATAGRAMs
+    , qDatagramQ :: TQueue ByteString
+    , qPeerParams :: TVar (Maybe TransportParameters)
+    , qClose :: TVar (Maybe (Maybe Frame))
+    -- ^ Asked to close: with the CONNECTION_CLOSE to send, if any
+    , qCloseDeadline :: TVar (STM ())
+    -- ^ Succeeds once the peer has had its time to shut down after a close
+    , qClosed :: TVar Bool
+    -- ^ Our sending side is shut down, or given up on
+    , qIdle :: Watchdog Idle
+    , qPingRecv :: IORef (Maybe Int64)
+    }
+
+-- | Running the application over a byte stream as one end of a QMux
+--   connection.  Once the application returns, the connection is closed:
+--   with NO_ERROR if it returned, or as quic does if it threw.
+runSession :: Role -> Config -> ByteStream -> (Session -> IO a) -> IO a
+runSession role conf bs app = do
+    q <- newQMux role conf bs
+    mgr <- newThreadManager
+    let grace = confCloseGrace conf
+    stopGracefullyAfter mgr grace (body mgr q) (\_ -> bsClose bs)
+  where
+    body mgr q = W.withWatchdog (qIdle q) (lastResort q) $ do
+        rd <- forkManagedResult mgr "QMux reader" $ reader q
+        wr <- forkManagedResult mgr "QMux writer" $ writer q
+        ex <- E.try $ app $ qSession q
+        closeFor q ex
+        waitBoth q rd wr
+        either E.throwIO return ex
+    -- The reader and the writer have watched the idle timer and ended by
+    -- now; this only stops what is left.
+    lastResort q = endWith q (ConnectionIsTimeout "idle timeout") Nothing
+
+-- | Waiting for the writer to shut down and the reader to see the peer do
+--   so, or for the peer's time to be up.
+waitBoth :: QMux -> Managed () -> Managed () -> IO ()
+waitBoth q rd wr = atomically $ (done rd >> done wr) `orElse` deadline
+  where
+    done m = void $ waitManagedSTM m
+    deadline = join $ readTVar $ qCloseDeadline q
+
+newQMux :: Role -> Config -> ByteStream -> IO QMux
+newQMux qRole qConfig qStream = do
+    qControlQ <- newTQueueIO
+    qDatagramQ <- newTQueueIO
+    qPeerParams <- newTVarIO Nothing
+    qClose <- newTVarIO Nothing
+    qCloseDeadline <- newTVarIO retry
+    qClosed <- newTVarIO False
+    qPingRecv <- newIORef Nothing
+    let mine = confParameters qConfig
+        transport =
+            Transport
+                { tSendControl = atomically . mapM_ (writeTQueue qControlQ . QFrame)
+                , tSendDatagram = sendDatagram' qPeerParams qDatagramQ
+                , tIsClosed = (||) <$> readTVarIO qClosed <*> (isJust <$> readTVarIO qClose)
+                }
+    dq <- newDatagramQ
+    qSession <- newSession qRole (tpLimits mine) dq transport noHooks
+    let idle = do
+            peer <- readTVarIO qPeerParams
+            return $ idleTimeout mine peer
+    qIdle <- W.newWatchdog $ Idle idle
+    return QMux{..}
+  where
+    noHooks = StreamHooks (\_ _ -> return ()) (\_ _ _ -> return ())
+
+-- | RFC 9000 Sec 10.1: the smaller of the two, where either is given.
+idleTimeout
+    :: TransportParameters -> Maybe TransportParameters -> Maybe Microseconds
+idleTimeout mine mpeer = case filter (> 0) [ours, theirs] of
+    [] -> Nothing
+    ms -> Just $ milliToMicro $ minimum ms
+  where
+    ours = tpMaxIdleTimeout mine
+    theirs = maybe 0 tpMaxIdleTimeout mpeer
+
+-- | A DATAGRAM goes in one record and must be within the peer's limit
+--   (draft-ietf-quic-qmux-02 Sec 9.1, RFC 9221 Sec 3).
+sendDatagram'
+    :: TVar (Maybe TransportParameters) -> TQueue ByteString -> ByteString -> IO ()
+sendDatagram' peerVar dq dat = do
+    mpeer <- readTVarIO peerVar
+    case mpeer of
+        Nothing -> E.throwIO $ ConnectionIsClosed "Cannot send DATAGRAM yet"
+        Just peer -> do
+            let limit = tpMaxDatagramFrameSize peer
+                siz = 1 + BS.length (encodeInt $ fromIntegral $ BS.length dat) + BS.length dat
+            when (limit == 0) $
+                E.throwIO $
+                    ConnectionIsClosed "DATAGRAM not supported by peer"
+            when (siz > limit || siz > tpMaxRecordSize peer) $
+                E.throwIO $
+                    ConnectionIsClosed "DATAGRAM size violation"
+            atomically $ writeTQueue dq dat
+
+----------------------------------------------------------------
+
+-- | Recording why the connection ended, if nothing has yet, and asking for
+--   the close: the CONNECTION_CLOSE given, if any, and the shutdown.
+endWith :: QMux -> QUICException -> Maybe Frame -> IO ()
+endWith q why mframe = do
+    late <- registerDelay $ confCloseGrace $ qConfig q
+    atomically $ do
+        let sess = qSession q
+        old <- readTVar $ sessionEnd sess
+        when (isNothing old) $ do
+            writeTVar (sessionEnd sess) $ Just $ E.toException why
+            writeTVar (sessionEndCause sess) $ Just $ E.toException why
+        asked <- readTVar $ qClose q
+        when (isNothing asked) $ do
+            writeTVar (qClose q) $ Just mframe
+            writeTVar (qCloseDeadline q) $ readTVar late >>= check
+
+-- | Closing for the application, as quic does.
+closeFor :: QMux -> Either E.SomeException a -> IO ()
+closeFor q (Right _) =
+    endWith q (ConnectionIsClosed "connection is closed") $
+        Just $
+            ConnectionClose NoError 0 ""
+closeFor q (Left se)
+    | Just e@(ApplicationProtocolErrorIsSent err desc) <- E.fromException se =
+        endWith q e $ Just $ ConnectionCloseApp err desc
+    | Just (e :: QUICException) <- E.fromException se =
+        endWith q e $ Just $ ConnectionClose NoError 0 ""
+    | otherwise =
+        endWith q (BadThingHappen se) $
+            Just $
+                ConnectionClose InternalError 0 "internal error"
+
+----------------------------------------------------------------
+
+data Stop = Timeout | Abandon
+
+-- | Taking records off what arrives and handing their frames to the
+--   stream layer, until the peer shuts down its sending side.
+reader :: QMux -> IO ()
+reader q = loop "" True
+  where
+    QMux{..} = q
+    maxRecv = tpMaxRecordSize $ confParameters qConfig
+    giveUp =
+        (Timeout <$ W.timedOutSTM qIdle)
+            `orElse` (Abandon <$ join (readTVar qCloseDeadline))
+    loop buf first = do
+        er <- E.try $ bsRecvWith qStream giveUp
+        case er of
+            Left (e :: E.SomeException)
+                | isAsyncException e -> E.throwIO e
+                | otherwise -> endWith q ConnectionIsReset Nothing
+            Right (Left Timeout) -> endWith q (ConnectionIsTimeout "idle timeout") Nothing
+            Right (Left Abandon) -> return ()
+            Right (Right bs)
+                | BS.null bs ->
+                    -- RFC 9000 Sec 10.1 has no such end; the peer shut
+                    -- down without a word, as at its idle timeout.
+                    endWith q (ConnectionIsClosed "the peer shut down") Nothing
+                | otherwise -> records (buf <> bs) first
+    records buf first = do
+        closing <- isJust <$> readTVarIO qClose
+        case parseRecord maxRecv buf of
+            _ | closing -> loop "" first -- draining
+            Left (err, why) -> violation err why
+            Right Incomplete -> loop buf first
+            Right (Parsed frames rest) -> do
+                W.update id qIdle
+                ok <- handleRecord frames first
+                when ok $ records rest False
+    violation err why = endWith q (TransportErrorIsSent err why) $ Just $ ConnectionClose err 0 why
+    handleRecord frames first = do
+        r <- decodeRecordFrames frames
+        case r of
+            Left (err, why) -> False <$ violation err why
+            Right qframes -> do
+                er <- E.try $ handleFrames first qframes
+                case er of
+                    Right () -> return True
+                    Left e@(TransportErrorIsSent err why) ->
+                        False <$ endWith q e (Just $ ConnectionClose err 0 why)
+                    Left e -> False <$ endWith q e Nothing
+    handleFrames _ [] = return ()
+    handleFrames first (f : fs) = do
+        case f of
+            QxTransportParameters bs
+                | first -> peerParameters bs
+            _
+                -- Sec 4.2: the first frame and only the first.
+                | first || isTP f ->
+                    closeConnection qSession ProtocolViolation "QX_TRANSPORT_PARAMETERS not first"
+            QFrame frame -> handleFrame frame
+            QxPing n -> do
+                prev <- readIORef qPingRecv
+                when (maybe False (n <=) prev) $
+                    closeConnection qSession ProtocolViolation "QX_PING not increasing"
+                writeIORef qPingRecv $ Just n
+                atomically $ writeTQueue qControlQ $ QxPingResponse n
+            -- We send no QX_PING yet: a response to one never sent.
+            QxPingResponse _ ->
+                closeConnection qSession ProtocolViolation "QX_PING response to nothing"
+            _ -> return ()
+        handleFrames False fs
+    isTP QxTransportParameters{} = True
+    isTP _ = False
+    peerParameters bs = case decodeTransportParameters bs of
+        Left why -> closeConnection qSession TransportParameterError why
+        Right tp -> do
+            let lim = tpLimits tp
+            writeIORef (peerLimits qSession) lim
+            setTxMaxData qSession $ limMaxData lim
+            atomically $ writeTVar qPeerParams $ Just tp
+            setTxMaxStreams qSession $ limMaxStreamsBidi lim
+            setTxUniMaxStreams qSession $ limMaxStreamsUni lim
+            -- The idle timeout may have changed.
+            W.update id qIdle
+    handleFrame frame = case frame of
+        Padding{} -> return ()
+        StreamF sid off _ _ -> do
+            -- Sec 4.1: each stream's data in order.
+            mnext <- nextRxOffset qSession sid
+            when (fromMaybe 0 mnext /= off) $
+                closeConnection qSession ProtocolViolation "STREAM data out of order"
+            processStreamFrame qSession frame
+        ConnectionClose NoError _ why -> peerClosed $ ConnectionIsClosed why
+        ConnectionClose err _ why -> peerClosed $ TransportErrorIsReceived err why
+        ConnectionCloseApp err why -> peerClosed $ ApplicationProtocolErrorIsReceived err why
+        Datagram _ dat -> do
+            let limit = tpMaxDatagramFrameSize $ confParameters qConfig
+            when (limit == 0) $
+                closeConnection qSession ProtocolViolation "DATAGRAM not supported"
+            when (BS.length dat > limit) $
+                closeConnection qSession ProtocolViolation "DATAGRAM size violation"
+            writeDatagramQ (recvDatagramQ qSession) dat
+        _ -> processStreamFrame qSession frame
+    -- Sec 7.3: our sending side is shut down without a frame.
+    peerClosed why = endWith q why Nothing
+
+----------------------------------------------------------------
+
+-- | Sending QX_TRANSPORT_PARAMETERS first, then records of what the
+--   stream layer has for the peer, until asked to close.
+writer :: QMux -> IO ()
+writer q = do
+    let tp = encodeTransportParameters $ confParameters qConfig
+    ok <- sendRecord [QxTransportParameters tp]
+    if ok then loop else shutdown
+  where
+    QMux{..} = q
+    -- Only what ends the connection: a send given up on is a record cut.
+    giveUp =
+        W.timedOutSTM qIdle
+            `orElse` join (readTVar qCloseDeadline)
+    sendRecord qframes = do
+        mpeer <- readTVarIO qPeerParams
+        let siz = maybe defaultMaxRecordSize tpMaxRecordSize mpeer
+        bss <- encodeRecord siz qframes
+        r <- bsSendWith qStream bss giveUp
+        case r of
+            Left () -> do
+                atomically $ writeTVar qClosed True
+                return False
+            Right () -> do
+                W.update id qIdle
+                return True
+    loop = do
+        next <-
+            atomically $
+                (Left <$> (readTVar qClose >>= maybe retry return))
+                    `orElse` (Right <$> work)
+        case next of
+            Left mframe -> do
+                -- What the application queued before it was done goes
+                -- first on a normal close: the transport below loses
+                -- nothing, so neither do we.
+                flushed <- if graceful mframe then flush else return True
+                -- Sec 7.2: the CONNECTION_CLOSE, if any, and the shutdown.
+                ok <-
+                    if flushed
+                        then maybe (return True) (sendRecord . (: []) . QFrame) mframe
+                        else return False
+                when ok shutdown
+            Right () -> do
+                ok <- sendSome
+                when ok loop
+    graceful (Just (ConnectionClose NoError _ _)) = True
+    graceful _ = False
+    flush = do
+        more <- atomically $ (True <$ work) `orElse` return False
+        if more
+            then do
+                ok <- sendSome
+                if ok then flush else return False
+            else return True
+    -- Something to send: frames of the peer's to answer at once, and the
+    -- rest once its transport parameters are known.
+    work = do
+        ctrl <- not <$> isEmptyTQueue qControlQ
+        known <- isJust <$> readTVar qPeerParams
+        strm <- not <$> isEmptyStreamSTM qSession
+        dgram <- not <$> isEmptyTQueue qDatagramQ
+        check $ ctrl || (known && (strm || dgram))
+    sendSome = do
+        mpeer <- readTVarIO qPeerParams
+        let budget = maybe defaultMaxRecordSize tpMaxRecordSize mpeer
+        ctrls <- atomically $ flushTQueue qControlQ
+        dgrams <- case mpeer of
+            Nothing -> return []
+            Just _ -> atomically $ takeDatagrams (budget - sizeOf ctrls) []
+        let used = sizeOf ctrls + sum (map datagramSize dgrams)
+            room = budget - used
+        msf <- case mpeer of
+            Just _ | room > 64 -> takeStreamFrames qSession room
+            _ -> return Nothing
+        let sframes = maybe [] sfFrames msf
+            qframes = ctrls ++ map (QFrame . Datagram True) dgrams ++ map QFrame sframes
+        if null qframes
+            then return True
+            else do
+                ok <- sendRecord qframes
+                when ok $ mapM_ (mapM_ syncFinTx . sfFinished) msf
+                return ok
+    takeDatagrams room acc = do
+        mx <- tryPeekTQueue qDatagramQ
+        case mx of
+            Just dat
+                | datagramSize dat <= room -> do
+                    _ <- readTQueue qDatagramQ
+                    takeDatagrams (room - datagramSize dat) (dat : acc)
+            _ -> return $ reverse acc
+    datagramSize dat = 1 + 8 + BS.length dat
+    -- Control frames are small; an upper bound.
+    sizeOf = sum . map frameSize
+    frameSize (QxTransportParameters bs) = 8 + 8 + BS.length bs
+    frameSize (QFrame (ConnectionClose _ _ why)) = 32 + shortLength why
+    frameSize (QFrame (ConnectionCloseApp _ why)) = 32 + shortLength why
+    frameSize _ = 32
+    shortLength = Short.length
+    shutdown = do
+        bsShutdownWith qStream $ join (readTVar qCloseDeadline)
+        atomically $ writeTVar qClosed True
