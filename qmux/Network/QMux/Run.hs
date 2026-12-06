@@ -329,12 +329,18 @@ writer q = do
         mpeer <- readTVarIO qPeerParams
         let siz = maybe defaultMaxRecordSize tpMaxRecordSize mpeer
         bss <- encodeRecord siz qframes
-        r <- bsSendWith qStream bss giveUp
+        r <- E.try $ bsSendWith qStream bss giveUp
         case r of
-            Left () -> do
+            Left (e :: E.SomeException)
+                | isAsyncException e -> E.throwIO e
+                | otherwise -> do
+                    atomically $ writeTVar qClosed True
+                    endWith q ConnectionIsReset Nothing
+                    return False
+            Right (Left ()) -> do
                 atomically $ writeTVar qClosed True
                 return False
-            Right () -> do
+            Right (Right ()) -> do
                 W.update id qIdle
                 return True
     loop = do

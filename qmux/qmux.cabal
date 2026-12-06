@@ -19,6 +19,7 @@ source-repository head
 
 library
     exposed-modules:
+        Network.QMux
         Network.QMux.ByteStream
         Network.QMux.DatagramQ
         Network.QMux.Frame
