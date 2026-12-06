@@ -1,0 +1,55 @@
+cabal-version:      2.0
+name:               qmux-socket
+version:            0.0.0
+license:            BSD3
+license-file:       LICENSE
+maintainer:         kazu@iij.ad.jp
+author:             Kazu Yamamoto
+synopsis:           QMux over sockets
+description:
+    QMux over TCP, UNIX domain sockets and socket pairs
+
+category:           Network
+build-type:         Simple
+extra-source-files: ChangeLog.md
+
+source-repository head
+    type:     git
+    location: https://github.com/kazu-yamamoto/qmux
+
+library
+    exposed-modules:
+        Network.QMux.Socket
+        Network.QMux.Socket.Client
+        Network.QMux.Socket.Server
+
+    other-modules:      Network.QMux.Socket.Internal
+    default-language:   Haskell2010
+    default-extensions: Strict StrictData
+    ghc-options:        -Wall -Wcompat
+    build-depends:
+        base >=4.9 && <5,
+        network >=4.0 && <4.1,
+        qmux >=0.0 && <0.1,
+        stm >=2.5 && <2.6,
+        time-manager >=0.5.3 && <0.6
+
+test-suite spec
+    type:               exitcode-stdio-1.0
+    main-is:            Spec.hs
+    build-tool-depends: hspec-discover:hspec-discover
+    hs-source-dirs:     test
+    other-modules:      SocketSpec
+    default-language:   Haskell2010
+    default-extensions: Strict StrictData
+    ghc-options:        -Wall -threaded
+    build-depends:
+        base >=4.9 && <5,
+        bytestring,
+        directory,
+        filepath,
+        hspec,
+        network,
+        qmux,
+        qmux-socket,
+        stm
