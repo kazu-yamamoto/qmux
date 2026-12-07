@@ -76,6 +76,8 @@ data Transport = Transport
     -- ^ Whether the transport has closed, sending nothing more.
     , tKeepAlive :: forall a. IO a -> IO a
     -- ^ Keeping the connection from idling out while the action runs.
+    , tAbort :: ApplicationProtocolError -> ReasonPhrase -> IO ()
+    -- ^ Asking for the connection to end with this application error.
     }
 
 -- | The transport parameters the stream layer goes by (RFC 9000 Sec 18.2):

@@ -388,6 +388,15 @@ sendDatagram conn = tSendDatagram $ sessionTransport $ toSession conn
 keepAlive :: HasSession c => c -> IO a -> IO a
 keepAlive conn = tKeepAlive $ sessionTransport $ toSession conn
 
+-- | Closing the connection with an application protocol error.  This
+--   asks and returns; the connection ends with CONNECTION_CLOSE, what
+--   waits on it gives up, and running it throws
+--   'ApplicationProtocolErrorIsSent'.  The first request is the one acted
+--   on, and a connection already over is left as it is.
+abortConnection
+    :: HasSession c => c -> ApplicationProtocolError -> ReasonPhrase -> IO ()
+abortConnection conn = tAbort $ sessionTransport $ toSession conn
+
 -- | Receiving a DATAGRAM frame.
 --   This blocks until a DATAGRAM frame is received.
 recvDatagram :: HasSession c => c -> IO ByteString

@@ -18,6 +18,7 @@ import Control.Concurrent.STM
 import qualified Control.Exception as E
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Short as Short
+import System.IO (fixIO)
 import System.ThreadManager (
     Managed,
     forkManagedResult,
@@ -108,7 +109,8 @@ runSession role conf bs app = do
     body mgr q = W.withWatchdog (qIdle q) (lastResort q) $ do
         rd <- forkManagedResult mgr "QMux reader" $ reader q
         wr <- forkManagedResult mgr "QMux writer" $ writer q
-        ex <- E.try $ app $ qSession q
+        ex0 <- E.try $ app $ qSession q
+        ex <- aborted q ex0
         closeFor q ex
         waitBoth q rd wr
         either E.throwIO return ex
@@ -124,8 +126,10 @@ waitBoth q rd wr = atomically $ (done rd >> done wr) `orElse` deadline
     done m = void $ waitManagedSTM m
     deadline = join $ readTVar $ qCloseDeadline q
 
+-- | The session's transport ends the connection through this: made
+--   lazily, as quic makes its connection.
 newQMux :: Role -> Config -> ByteStream -> IO QMux
-newQMux qRole qConfig qStream = do
+newQMux qRole qConfig qStream = fixIO $ \ ~q -> do
     qControlQ <- newTQueueIO
     qDatagramQ <- newTQueueIO
     qPeerParams <- newTVarIO Nothing
@@ -158,6 +162,10 @@ newQMux qRole qConfig qStream = do
                 , tSendDatagram = sendDatagram' qPeerParams qDatagramQ
                 , tIsClosed = (||) <$> readTVarIO qClosed <*> (isJust <$> readTVarIO qClose)
                 , tKeepAlive = keepAlive'
+                , tAbort = \err why ->
+                    endWith q (ApplicationProtocolErrorIsSent err why) $
+                        Just $
+                            ConnectionCloseApp err why
                 }
     dq <- newDatagramQ
     qSession <- newSession qRole (tpLimits mine) dq transport noHooks
@@ -211,6 +219,16 @@ endWith q why mframe = do
         when (isNothing asked) $ do
             writeTVar (qClose q) $ Just mframe
             writeTVar (qCloseDeadline q) $ readTVar late >>= check
+
+-- | What the application returned, or the abort it asked for before.
+aborted
+    :: QMux -> Either E.SomeException a -> IO (Either E.SomeException a)
+aborted q ex@(Right _) = do
+    end <- readTVarIO $ sessionEnd $ qSession q
+    return $ case end >>= E.fromException of
+        Just e@ApplicationProtocolErrorIsSent{} -> Left $ E.toException e
+        _ -> ex
+aborted _ ex = return ex
 
 -- | Closing for the application, as quic does.
 closeFor :: QMux -> Either E.SomeException a -> IO ()

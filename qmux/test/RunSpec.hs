@@ -177,6 +177,37 @@ spec = describe "runSession" $ do
             Left (TransportErrorIsSent ProtocolViolation _) -> return ()
             _ -> expectationFailure "no PROTOCOL_VIOLATION"
 
+    describe "abortConnection" $ do
+        it "ends the connection with the application error on both ends" $ within $ do
+            (bsC, bsS) <- newByteStreamPair
+            got <- newEmptyMVar
+            _ <- forkIO $ do
+                r <- tryQ $ runSession Server defaultConfig bsS $ \sess -> do
+                    s <- acceptStream sess
+                    recvAll s
+                putMVar got r
+            r <- tryQ $ runSession Client defaultConfig bsC $ \sess -> do
+                s <- stream sess
+                sendStream s "x"
+                abortConnection sess (ApplicationProtocolError 7) "bye"
+                -- What waits on the connection gives up.
+                _ <- tryQ $ acceptStream sess
+                return ()
+            case r of
+                Left (ApplicationProtocolErrorIsSent (ApplicationProtocolError 7) "bye") ->
+                    return ()
+                _ -> expectationFailure $ "client: " ++ show r
+            rs <- takeMVar got
+            case rs of
+                Left (ApplicationProtocolErrorIsReceived (ApplicationProtocolError 7) "bye") ->
+                    return ()
+                _ -> expectationFailure $ "server: " ++ show rs
+        it "leaves a connection already over as it is" $ within $ do
+            let client sess = do
+                    _ <- tryQ $ acceptStream sess
+                    abortConnection sess (ApplicationProtocolError 7) "late"
+            pair defaultConfig client (\_ -> return ()) `shouldReturn` ()
+
 -- | A peer which sends its transport parameters and the frames given,
 --   and then nothing, not even answers.
 withSilentPeer :: [QFrame] -> (ByteStream -> IO a) -> IO a
