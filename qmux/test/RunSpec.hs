@@ -208,6 +208,24 @@ spec = describe "runSession" $ do
                     abortConnection sess (ApplicationProtocolError 7) "late"
             pair defaultConfig client (\_ -> return ()) `shouldReturn` ()
 
+    describe "an application which waits on nothing in the connection" $ do
+        it "is given up on once the peer has closed" $ within $ do
+            r <- tryQ $ pair defaultConfig (\_ -> threadDelay 30000000) (\_ -> return ())
+            case r of
+                Left (ConnectionIsClosed _) -> return ()
+                _ -> expectationFailure $ "not closed: " ++ show r
+        it "is given up on at the idle timeout" $ within $ do
+            let conf =
+                    defaultConfig
+                        { confParameters =
+                            defaultTransportParameters{tpMaxIdleTimeout = Milliseconds 300}
+                        }
+            r <- withSilentPeer [] $ \bs ->
+                tryQ $ runSession Client conf bs $ \_ -> threadDelay 30000000
+            case r of
+                Left (ConnectionIsTimeout _) -> return ()
+                _ -> expectationFailure $ "not timed out: " ++ show r
+
 -- | A peer which sends its transport parameters and the frames given,
 --   and then nothing, not even answers.
 withSilentPeer :: [QFrame] -> (ByteStream -> IO a) -> IO a

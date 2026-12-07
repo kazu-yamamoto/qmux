@@ -109,7 +109,21 @@ runSession role conf bs app = do
     body mgr q = W.withWatchdog (qIdle q) (lastResort q) $ do
         rd <- forkManagedResult mgr "QMux reader" $ reader q
         wr <- forkManagedResult mgr "QMux writer" $ writer q
-        ex0 <- E.try $ app $ qSession q
+        apl <- forkManagedResult mgr "QMux application" $ app $ qSession q
+        r <- atomically $ (Left <$> waitManagedSTM apl) `orElse` (Right <$> ended q)
+        case r of
+            Left ex -> finish q rd wr ex
+            Right why -> do
+                -- What the application waits on in the connection throws
+                -- why it ended; one which waits on nothing there is given
+                -- up on, as quic does, and stopped with the others.
+                expired <- registerDelay appGracePeriod
+                mex <-
+                    atomically $
+                        (Just <$> waitManagedSTM apl)
+                            `orElse` (Nothing <$ (readTVar expired >>= check))
+                finish q rd wr $ fromMaybe (Left why) mex
+    finish q rd wr ex0 = do
         ex <- aborted q ex0
         closeFor q ex
         waitBoth q rd wr
@@ -117,6 +131,15 @@ runSession role conf bs app = do
     -- The reader and the writer have watched the idle timer and ended by
     -- now; this only stops what is left.
     lastResort q = endWith q (ConnectionIsTimeout "idle timeout") Nothing
+
+-- | Why the connection has ended, once it has.
+ended :: QMux -> STM E.SomeException
+ended q = readTVar (sessionEnd $ qSession q) >>= maybe retry return
+
+-- | How long the application has to finish by itself once the connection
+--   has ended without it (microseconds), as quic gives it.
+appGracePeriod :: Int
+appGracePeriod = 1000000
 
 -- | Waiting for the writer to shut down and the reader to see the peer do
 --   so, or for the peer's time to be up.
