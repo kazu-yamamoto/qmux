@@ -47,6 +47,11 @@ data Config = Config
     , confCloseGrace :: Int
     -- ^ How long, in microseconds, to wait for the peer to shut down its
     --   sending side once we have closed
+    , confRemembered :: Maybe TransportParameters
+    -- ^ The peer's parameters from an earlier connection, to send under
+    --   before its own arrive: 0-RTT (draft-ietf-quic-qmux-02 Sec 8.2)
+    , confOnPeerParameters :: TransportParameters -> IO ()
+    -- ^ Told the peer's parameters once they arrive, e.g. to remember them
     }
 
 defaultConfig :: Config
@@ -54,6 +59,8 @@ defaultConfig =
     Config
         { confParameters = defaultTransportParameters
         , confCloseGrace = 1000000
+        , confRemembered = Nothing
+        , confOnPeerParameters = \_ -> return ()
         }
 
 ----------------------------------------------------------------
@@ -182,7 +189,7 @@ newQMux qRole qConfig qStream = fixIO $ \ ~q -> do
         transport =
             Transport
                 { tSendControl = atomically . mapM_ (writeTQueue qControlQ . QFrame)
-                , tSendDatagram = sendDatagram' qPeerParams qDatagramQ
+                , tSendDatagram = sendDatagram' (confRemembered qConfig) qPeerParams qDatagramQ
                 , tIsClosed = (||) <$> readTVarIO qClosed <*> (isJust <$> readTVarIO qClose)
                 , tKeepAlive = keepAlive'
                 , tAbort = \err why ->
@@ -192,9 +199,20 @@ newQMux qRole qConfig qStream = fixIO $ \ ~q -> do
                 }
     dq <- newDatagramQ
     qSession <- newSession qRole (tpLimits mine) dq transport noHooks
+    case confRemembered qConfig of
+        Just old -> setPeerLimits qSession $ tpLimits old
+        Nothing -> return ()
     return QMux{..}
   where
     noHooks = StreamHooks (\_ _ -> return ()) (\_ _ _ -> return ())
+
+-- | The limits to send under, as the peer's parameters set them.
+setPeerLimits :: Session -> Limits -> IO ()
+setPeerLimits sess lim = do
+    writeIORef (peerLimits sess) lim
+    setTxMaxData sess $ limMaxData lim
+    setTxMaxStreams sess $ limMaxStreamsBidi lim
+    setTxUniMaxStreams sess $ limMaxStreamsUni lim
 
 -- | RFC 9000 Sec 10.1: the smaller of the two, where either is given.
 idleTimeout
@@ -209,10 +227,16 @@ idleTimeout mine mpeer = case filter (> 0) [ours, theirs] of
 -- | A DATAGRAM goes in one record and must be within the peer's limit
 --   (draft-ietf-quic-qmux-02 Sec 9.1, RFC 9221 Sec 3).
 sendDatagram'
-    :: TVar (Maybe TransportParameters) -> TQueue ByteString -> ByteString -> IO ()
-sendDatagram' peerVar dq dat = do
+    :: Maybe TransportParameters
+    -> TVar (Maybe TransportParameters)
+    -> TQueue ByteString
+    -> ByteString
+    -> IO ()
+sendDatagram' remembered peerVar dq dat = do
     mpeer <- readTVarIO peerVar
-    case mpeer of
+    -- Records stay within the default size until the peer's parameters.
+    let size0 p = p{tpMaxRecordSize = defaultMaxRecordSize}
+    case mpeer <|> (size0 <$> remembered) of
         Nothing -> E.throwIO $ ConnectionIsClosed "Cannot send DATAGRAM yet"
         Just peer -> do
             let limit = tpMaxDatagramFrameSize peer
@@ -348,12 +372,19 @@ reader q = loop "" True
     peerParameters bs = case decodeTransportParameters bs of
         Left why -> closeConnection qSession TransportParameterError why
         Right tp -> do
-            let lim = tpLimits tp
-            writeIORef (peerLimits qSession) lim
-            setTxMaxData qSession $ limMaxData lim
+            case confRemembered qConfig of
+                -- RFC 9000 Sec 7.4.1.  tls resends 0-RTT data rejected as
+                -- it was, so the server is held to them in either case.
+                Just old
+                    | lowers0RTTLimits old tp ->
+                        closeConnection qSession ProtocolViolation "0-RTT limits lowered"
+                    | otherwise -> do
+                        setPeerLimits qSession $ tpLimits tp
+                        -- The first frame: nothing has raised these yet.
+                        resetTxStreamLimits qSession $ tpLimits tp
+                Nothing -> setPeerLimits qSession $ tpLimits tp
             atomically $ writeTVar qPeerParams $ Just tp
-            setTxMaxStreams qSession $ limMaxStreamsBidi lim
-            setTxUniMaxStreams qSession $ limMaxStreamsUni lim
+            confOnPeerParameters qConfig tp
             -- The idle timeout may have changed.
             W.update id qIdle
     handleFrame frame = case frame of
@@ -448,20 +479,22 @@ writer q = do
     -- rest once its transport parameters are known.
     work = do
         ctrl <- not <$> isEmptyTQueue qControlQ
-        known <- isJust <$> readTVar qPeerParams
+        known <- (|| isJust (confRemembered qConfig)) . isJust <$> readTVar qPeerParams
         strm <- not <$> isEmptyStreamSTM qSession
         dgram <- not <$> isEmptyTQueue qDatagramQ
         check $ ctrl || (known && (strm || dgram))
     sendSome = do
         mpeer <- readTVarIO qPeerParams
         let budget = maybe defaultMaxRecordSize tpMaxRecordSize mpeer
+            -- Sending under the remembered limits until the peer's own.
+            mlim = mpeer <|> confRemembered qConfig
         ctrls <- atomically $ flushTQueue qControlQ
-        dgrams <- case mpeer of
+        dgrams <- case mlim of
             Nothing -> return []
             Just _ -> atomically $ takeDatagrams (budget - sizeOf ctrls) []
         let used = sizeOf ctrls + sum (map datagramSize dgrams)
             room = budget - used
-        msf <- case mpeer of
+        msf <- case mlim of
             Just _ | room > 64 -> takeStreamFrames qSession room
             _ -> return Nothing
         let sframes = maybe [] sfFrames msf

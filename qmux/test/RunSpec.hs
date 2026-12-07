@@ -15,7 +15,7 @@ import Network.QMux.IO
 import Network.QMux.Parameters
 import Network.QMux.Record
 import Network.QMux.Run
-import Network.QMux.Session.Types (Session)
+import Network.QMux.Session.Types (Limits (..), Session)
 import Network.QMux.Stream (Stream, streamId)
 import Network.QMux.Types
 import Network.QMux.Types.Role
@@ -230,6 +230,49 @@ spec = describe "runSession" $ do
             case r of
                 Left (ConnectionIsTimeout _) -> return ()
                 _ -> expectationFailure $ "not timed out: " ++ show r
+
+    describe "0-RTT with the parameters remembered" $ do
+        it "sends before the peer's parameters arrive" $ within $ do
+            (bsC, bsS0) <- newByteStreamPair
+            gate <- newTVarIO False
+            got <- newEmptyMVar
+            -- The server sends nothing, its parameters neither, until it
+            -- has what the client sent.
+            let bsS =
+                    bsS0
+                        { bsSendWith = \bss g -> do
+                            w <- atomically $ (Right <$> (readTVar gate >>= check)) `orElse` (Left <$> g)
+                            either (return . Left) (\_ -> bsSendWith bsS0 bss g) w
+                        }
+                conf =
+                    defaultConfig
+                        { confRemembered = Just defaultTransportParameters
+                        , confOnPeerParameters = putMVar got
+                        }
+            _ <- forkIO $ runSession Server defaultConfig bsS $ \sess -> do
+                s <- acceptStream sess
+                dat <- recvAll s
+                atomically $ writeTVar gate True
+                sendStream s dat
+                closeStream s
+            r <- runSession Client conf bsC $ \sess -> do
+                s <- stream sess
+                sendStream s "early"
+                shutdownStream s
+                recvAll s
+            r `shouldBe` "early"
+            takeMVar got `shouldReturn` defaultTransportParameters
+        it "closes with PROTOCOL_VIOLATION when the peer lowers them" $ within $ do
+            let tp = defaultTransportParameters
+                low = tp{tpLimits = (tpLimits tp){limMaxData = 1000}}
+                cconf = defaultConfig{confRemembered = Just tp}
+                sconf = defaultConfig{confParameters = low}
+            (bsC, bsS) <- newByteStreamPair
+            _ <- forkIO $ void $ tryQ $ runSession Server sconf bsS acceptStream
+            r <- tryQ $ runSession Client cconf bsC acceptStream
+            case r of
+                Left (TransportErrorIsSent ProtocolViolation _) -> return ()
+                _ -> expectationFailure $ "no PROTOCOL_VIOLATION: " ++ show (fmap streamId r)
 
 -- | A peer which sends its transport parameters and the frames given,
 --   and then nothing, not even answers.

@@ -10,6 +10,7 @@ module Network.QMux.Parameters (
     peerDefaultTransportParameters,
     encodeTransportParameters,
     decodeTransportParameters,
+    lowers0RTTLimits,
 ) where
 
 import qualified Control.Exception as E
@@ -182,3 +183,19 @@ decodeList bs =
                 len <- decodeLength rbuf
                 val <- extractByteString rbuf len
                 go rbuf (build . ((key, val) :))
+
+-- | Whether the parameters are below those remembered for 0-RTT
+--   (RFC 9000 Sec 7.4.1, RFC 9221 Sec 3).
+lowers0RTTLimits :: TransportParameters -> TransportParameters -> Bool
+lowers0RTTLimits old new =
+    or [f (tpLimits new) < f (tpLimits old) | f <- limits]
+        || tpMaxDatagramFrameSize new < tpMaxDatagramFrameSize old
+  where
+    limits =
+        [ limMaxData
+        , limMaxStreamDataBidiLocal
+        , limMaxStreamDataBidiRemote
+        , limMaxStreamDataUni
+        , limMaxStreamsBidi
+        , limMaxStreamsUni
+        ]
