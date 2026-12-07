@@ -1,4 +1,4 @@
-packages: qmux qmux-socket qmux-tls
+packages: qmux qmux-socket qmux-tls qmux-pipe
 -- time-manager 0.5.3 is not released yet.
 source-repository-package
   type: git

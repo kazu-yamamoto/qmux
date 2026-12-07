@@ -1,0 +1,54 @@
+cabal-version:      2.0
+name:               qmux-pipe
+version:            0.0.0
+license:            BSD3
+license-file:       LICENSE
+maintainer:         kazu@iij.ad.jp
+author:             Kazu Yamamoto
+synopsis:           QMux over pipes
+description:
+    QMux over a pair of POSIX pipes, such as the standard input and
+    output of a child process
+
+category:           Network
+build-type:         Simple
+extra-source-files: ChangeLog.md
+
+source-repository head
+    type:     git
+    location: https://github.com/kazu-yamamoto/qmux
+
+library
+    exposed-modules:    Network.QMux.Pipe
+    default-language:   Haskell2010
+    default-extensions: Strict StrictData
+    ghc-options:        -Wall -Wcompat
+    build-depends:
+        base >=4.9 && <5,
+        bytestring >=0.11 && <0.13,
+        qmux >=0.0 && <0.1,
+        stm >=2.5 && <2.6,
+        unix >=2.7 && <2.9
+
+    if os(windows)
+        buildable: False
+
+test-suite spec
+    type:               exitcode-stdio-1.0
+    main-is:            Spec.hs
+    build-tool-depends: hspec-discover:hspec-discover
+    hs-source-dirs:     test
+    other-modules:      PipeSpec
+    default-language:   Haskell2010
+    default-extensions: Strict StrictData
+    ghc-options:        -Wall -threaded
+    build-depends:
+        base >=4.9 && <5,
+        bytestring,
+        hspec,
+        qmux,
+        qmux-pipe,
+        unix
+
+    if os(windows)
+        buildable: False
