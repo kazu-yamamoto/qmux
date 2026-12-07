@@ -33,6 +33,7 @@ module Network.QMux (
     Stream,
     StreamId,
     streamId,
+    streamSession,
 
     -- ** Category
     isClientInitiatedBidirectional,
