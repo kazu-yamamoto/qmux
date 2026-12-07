@@ -1,0 +1,81 @@
+name: Haskell CI
+
+on:
+  push:
+    branches: [ 'main', 'ci' ]
+  pull_request:
+    branches: [ 'main' ]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows waits for a GHC with WinIO ver 2, which network 4.0 needs.
+        os:  [ 'ubuntu-latest' ]
+        ghc: [ '9.6', '9.8', '9.10', '9.12' ]
+        include:
+          - { os: macOS-latest, ghc: '9.12' }
+
+    env:
+      target-config: --test-show-details=streaming --enable-tests --disable-benchmarks
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: haskell-actions/setup@v2
+      id: setup
+      with:
+        ghc-version: ${{ matrix.ghc }}
+        cabal-version: latest
+
+    # network from git runs autoreconf.
+    - name: Install autoconf
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" = Linux ]; then
+          command -v autoreconf || (sudo apt-get update && sudo apt-get install -y autoconf)
+        else
+          command -v autoreconf || brew install autoconf
+        fi
+
+    # The Xcode on the macOS image cannot read the SDK stubs clang picks up.
+    - name: Link with the Command Line Tools
+      if: ${{ runner.os == 'macOS' }}
+      run: sudo xcode-select -s /Library/Developer/CommandLineTools
+
+    - name: Restore Cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.setup.outputs.cabal-store }}
+        key: cabal-${{ runner.os }}-${{ steps.setup.outputs.ghc-version }}-${{ hashFiles('**/*.cabal') }}-${{ hashFiles('**/cabal.project') }}
+
+    - name: Hackage index
+      run: cabal update
+
+    - name: Install dependencies
+      id: inst-dep
+      shell: bash
+      run: |
+        if cabal build --offline --only-dependencies ${{ env.target-config }} all
+        then
+          echo "installed=false" >> "$GITHUB_OUTPUT"
+        else
+          cabal build --only-dependencies ${{ env.target-config }} all
+          echo "installed=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Save Cache
+      uses: actions/cache/save@v4
+      if: ${{ steps.inst-dep.outputs.installed == 'true' }}
+      with:
+        path: ${{ steps.setup.outputs.cabal-store }}
+        key: cabal-${{ runner.os }}-${{ steps.setup.outputs.ghc-version }}-${{ hashFiles('**/*.cabal') }}-${{ hashFiles('**/cabal.project') }}
+
+    - name: Build
+      run: cabal build ${{ env.target-config }} all
+
+    - name: Run tests
+      run: cabal test ${{ env.target-config }} all
