@@ -23,6 +23,10 @@ module Network.QMux (
     waitFinishedSTM,
     keepAlive,
     abortConnection,
+    ping,
+    getSockAddrs,
+    probeTimeout,
+    sessionIsClient,
 
     -- * Stream
     Stream,
@@ -76,6 +80,7 @@ module Network.QMux (
     TransportError (..),
     ApplicationProtocolError (..),
     Milliseconds (..),
+    Microseconds (..),
 ) where
 
 import Network.QMux.ByteStream

@@ -8,6 +8,7 @@ import qualified Control.Exception as E
 import Control.Monad (forever, void)
 import qualified Data.ByteString as BS
 import System.Timeout (timeout)
+import Network.Socket (SockAddr (..))
 import Test.Hspec
 
 import Network.QMux.ByteStream
@@ -231,6 +232,23 @@ spec = describe "runSession" $ do
                 Left (ConnectionIsTimeout _) -> return ()
                 _ -> expectationFailure $ "not timed out: " ++ show r
 
+    it "tells the addresses and the probe timeout, and pings" $ within $ do
+        r <-
+            pair
+                defaultConfig
+                ( \sess -> do
+                    ping sess
+                    addrs <- getSockAddrs sess
+                    pto <- probeTimeout sess
+                    -- Still up after the answer to the QX_PING.
+                    s <- stream sess
+                    sendStream s "x"
+                    shutdownStream s
+                    x <- recvAll s
+                    return (addrs, pto, x)
+                )
+                echo
+        r `shouldBe` ((SockAddrUnix "", SockAddrUnix ""), Microseconds 1000000, "x")
     describe "0-RTT with the parameters remembered" $ do
         it "sends before the peer's parameters arrive" $ within $ do
             (bsC, bsS0) <- newByteStreamPair

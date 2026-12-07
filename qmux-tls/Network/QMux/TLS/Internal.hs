@@ -40,10 +40,11 @@ instance HasSession Connection where
 waitServerStoppingSTM :: Connection -> STM ()
 waitServerStoppingSTM = connServerStopping
 
--- | A TLS context as the byte stream under QMux.  The end of the peer's
---   sending side is its close_notify, and ours is our close_notify.
-tlsByteStream :: TLS.Context -> ByteStream
-tlsByteStream ctx =
+-- | A TLS context as the byte stream under QMux, with our address and
+--   the peer's.  The end of the peer's sending side is its close_notify,
+--   and ours is our close_notify.
+tlsByteStream :: TLS.Context -> (SockAddr, SockAddr) -> ByteStream
+tlsByteStream ctx addrs =
     ByteStream
         { bsRecvWith = TLS.recvDataWith ctx
         , bsSendWith = \bss -> TLS.sendDataWith ctx (LBS.fromChunks bss)
@@ -53,6 +54,7 @@ tlsByteStream ctx =
                     Just (E.SomeAsyncException _) -> E.throwIO e
                     Nothing -> return ()
         , bsClose = TLS.contextClose ctx
+        , bsSockAddrs = addrs
         }
 
 -- | Running QMux over a TLS context whose handshake is done, closing the
@@ -70,5 +72,5 @@ sessionOver
 sessionOver role conf stopping s ctx proto ref body = do
     local <- getSocketName s `E.onException` TLS.contextClose ctx
     remote <- getPeerName s `E.onException` TLS.contextClose ctx
-    runSession role conf (tlsByteStream ctx) $ \sess ->
+    runSession role conf (tlsByteStream ctx (local, remote)) $ \sess ->
         body $ Connection sess local remote proto stopping ref

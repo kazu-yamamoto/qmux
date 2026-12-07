@@ -6,6 +6,7 @@ import Control.Concurrent.STM
 import qualified Control.Exception as E
 import qualified Data.ByteString as BS
 import Network.Control
+import Network.Socket (SockAddr)
 
 import Network.QMux.DatagramQ
 import Network.QMux.Imports
@@ -396,6 +397,21 @@ keepAlive conn = tKeepAlive $ sessionTransport $ toSession conn
 abortConnection
     :: HasSession c => c -> ApplicationProtocolError -> ReasonPhrase -> IO ()
 abortConnection conn = tAbort $ sessionTransport $ toSession conn
+
+-- | Asking the peer for an answer, which it gives at once: a QX_PING, or
+--   a PING in QUIC.
+ping :: HasSession c => c -> IO ()
+ping conn = tPing $ sessionTransport $ toSession conn
+
+-- | Our address and the peer's.
+getSockAddrs :: HasSession c => c -> IO (SockAddr, SockAddr)
+getSockAddrs conn = tSockAddrs $ sessionTransport $ toSession conn
+
+-- | How long an answer may take: the PTO in QUIC, which is at least a
+--   round trip.  QMux leaves the round trip to the layer below, so this
+--   is a fixed second there.
+probeTimeout :: HasSession c => c -> IO Microseconds
+probeTimeout conn = tProbeTimeout $ sessionTransport $ toSession conn
 
 -- | Receiving a DATAGRAM frame.
 --   This blocks until a DATAGRAM frame is received.

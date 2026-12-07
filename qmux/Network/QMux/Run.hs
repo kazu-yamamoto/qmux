@@ -196,6 +196,10 @@ newQMux qRole qConfig qStream = fixIO $ \ ~q -> do
                     endWith q (ApplicationProtocolErrorIsSent err why) $
                         Just $
                             ConnectionCloseApp err why
+                , tPing = ping
+                , tSockAddrs = return $ bsSockAddrs qStream
+                , -- The round trip is the layer below's to know.
+                  tProbeTimeout = return $ Microseconds 1000000
                 }
     dq <- newDatagramQ
     qSession <- newSession qRole (tpLimits mine) dq transport noHooks

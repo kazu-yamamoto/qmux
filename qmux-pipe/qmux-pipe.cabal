@@ -26,6 +26,7 @@ library
     build-depends:
         base >=4.9 && <5,
         bytestring >=0.11 && <0.13,
+        network >=3.2.13 && <4.1,
         qmux >=0.0 && <0.1,
         stm >=2.5 && <2.6,
         unix >=2.7 && <2.9

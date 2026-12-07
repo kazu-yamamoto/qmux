@@ -1,4 +1,5 @@
 {-# LANGUAGE MultiWayIf #-}
+{-# LANGUAGE OverloadedStrings #-}
 
 -- | QMux over a pair of POSIX pipes: one to receive from, one to send
 --   to, such as the standard input and output of a child process.
@@ -22,6 +23,7 @@ import Data.IORef
 import Foreign.C.Error (eAGAIN, eINTR, eWOULDBLOCK, getErrno, throwErrno)
 import Foreign.Ptr (castPtr)
 import GHC.Conc (closeFdWith)
+import Network.Socket (SockAddr (..))
 import System.Posix.IO (FdOption (..), closeFd, setFdOption)
 import System.Posix.Internals (c_read, c_write)
 import System.Posix.Types (Fd (..))
@@ -50,6 +52,8 @@ pipeByteStream rfd wfd = do
             , -- The reader sees the end once what is in the pipe is read.
               bsShutdownWith = \_ -> closeOnce wopen wfd
             , bsClose = closeOnce ropen rfd >> closeOnce wopen wfd
+            , -- No addresses, as with a socket pair.
+              bsSockAddrs = (SockAddrUnix "", SockAddrUnix "")
             }
 
 -- | Closing a descriptor no more than once, telling the IO manager.

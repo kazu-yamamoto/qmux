@@ -34,14 +34,21 @@ waitServerStoppingSTM = connServerStopping
 
 -- | A connected stream socket as the byte stream under QMux: TCP, a UNIX
 --   domain socket or one of a socket pair.
-socketByteStream :: Socket -> ByteStream
-socketByteStream s =
+socketByteStream :: Socket -> IO ByteStream
+socketByteStream s = do
+    local <- getSocketName s
+    remote <- getPeerName s
+    return $ socketByteStream' s local remote
+
+socketByteStream' :: Socket -> SockAddr -> SockAddr -> ByteStream
+socketByteStream' s local remote =
     ByteStream
         { bsRecvWith = NSB.recvWith s 16384
         , bsSendWith = NSB.sendManyWith s
         , bsShutdownWith = \_ ->
             shutdown s ShutdownSend `E.catch` \(_ :: E.IOException) -> return ()
         , bsClose = close s
+        , bsSockAddrs = (local, remote)
         }
 
 -- | Running QMux over a connected socket, which it closes when done.
@@ -50,7 +57,7 @@ sessionOn
 sessionOn role conf stopping s body = do
     local <- getSocketName s `E.onException` close s
     remote <- getPeerName s `E.onException` close s
-    runSession role conf (socketByteStream s) $ \sess ->
+    runSession role conf (socketByteStream' s local remote) $ \sess ->
         body $ Connection sess local remote stopping
 
 -- | Running QMux over a connected socket as the given end, closing the

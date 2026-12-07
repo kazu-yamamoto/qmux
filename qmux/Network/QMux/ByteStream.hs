@@ -11,6 +11,7 @@ module Network.QMux.ByteStream (
 
 import Control.Concurrent.STM
 import qualified Data.ByteString as BS
+import Network.Socket (SockAddr (..))
 
 import Network.QMux.Imports
 
@@ -26,6 +27,9 @@ data ByteStream = ByteStream
     -- ^ Shutting down our sending side gracefully, as far as it goes.
     , bsClose :: IO ()
     -- ^ Releasing what it holds, at once.  Only after nothing else uses it.
+    , bsSockAddrs :: (SockAddr, SockAddr)
+    -- ^ Our address and the peer's; @SockAddrUnix ""@ for none, as an
+    --   unnamed UNIX domain socket has
     }
 
 -- | One direction: what is on the way, and whether its sender has shut down.
@@ -49,6 +53,7 @@ newByteStreamPair = do
             , bsSendWith = \bss giveUp -> send (filter (not . BS.null) bss) giveUp
             , bsShutdownWith = \_ -> atomically $ writeTVar seof True
             , bsClose = atomically $ writeTVar seof True
+            , bsSockAddrs = (SockAddrUnix "", SockAddrUnix "")
             }
       where
         recv = do

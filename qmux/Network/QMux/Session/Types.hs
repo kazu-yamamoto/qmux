@@ -23,6 +23,7 @@ import qualified Network.QMux.Types.Int64Map as IntMap
 import Network.QMux.Types.Int64Set (Int64Set)
 import qualified Network.QMux.Types.Int64Set as IntSet
 import Network.QMux.Types.Role
+import Network.Socket (SockAddr)
 
 newtype StreamIdBase = StreamIdBase {fromStreamIdBase :: Int64}
     deriving (Eq, Show)
@@ -78,6 +79,12 @@ data Transport = Transport
     -- ^ Keeping the connection from idling out while the action runs.
     , tAbort :: ApplicationProtocolError -> ReasonPhrase -> IO ()
     -- ^ Asking for the connection to end with this application error.
+    , tPing :: IO ()
+    -- ^ Sending a frame the peer answers: QX_PING, or PING in QUIC.
+    , tSockAddrs :: IO (SockAddr, SockAddr)
+    -- ^ Our address and the peer's.
+    , tProbeTimeout :: IO Microseconds
+    -- ^ How long to wait for an answer: the PTO in QUIC.
     }
 
 -- | The transport parameters the stream layer goes by (RFC 9000 Sec 18.2):
