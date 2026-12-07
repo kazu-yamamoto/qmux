@@ -5,7 +5,7 @@ module RunSpec where
 import Control.Concurrent
 import Control.Concurrent.STM
 import qualified Control.Exception as E
-import Control.Monad (forever)
+import Control.Monad (forever, void)
 import qualified Data.ByteString as BS
 import System.Timeout (timeout)
 import Test.Hspec
@@ -128,10 +128,15 @@ spec = describe "runSession" $ do
                     { confParameters =
                         defaultTransportParameters{tpMaxIdleTimeout = Milliseconds 300}
                     }
-        r <- pair conf (tryQ . acceptStream) (\sess -> () <$ tryQ (acceptStream sess))
+        (bsC, bsS0) <- newByteStreamPair
+        -- The server takes what comes 100ms late, so that the client
+        -- times out first rather than see the server shut down.
+        let bsS = bsS0{bsRecvWith = \g -> threadDelay 100000 >> bsRecvWith bsS0 g}
+        _ <- forkIO $ void $ tryQ $ runSession Server conf bsS acceptStream
+        r <- tryQ $ runSession Client conf bsC acceptStream
         case r of
             Left (ConnectionIsTimeout _) -> return ()
-            _ -> expectationFailure "not timed out"
+            _ -> expectationFailure $ "not timed out: " ++ show (fmap streamId r)
     it
         "closes with PROTOCOL_VIOLATION when the first frame is not QX_TRANSPORT_PARAMETERS" $ within $ do
         (bsC, bsS) <- newByteStreamPair
