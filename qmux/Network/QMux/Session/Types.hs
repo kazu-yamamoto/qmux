@@ -81,6 +81,9 @@ data Transport = Transport
     -- ^ Asking for the connection to end with this application error.
     , tPing :: IO ()
     -- ^ Sending a frame the peer answers: QX_PING, or PING in QUIC.
+    , tSetNormalClose :: ApplicationProtocolError -> IO ()
+    -- ^ Closing a normal end with this code instead of NO_ERROR, as
+    --   HTTP/3 does (RFC 9114 Sec 5.2); the peer's is a normal end too.
     , tSockAddrs :: IO (SockAddr, SockAddr)
     -- ^ Our address and the peer's.
     , tProbeTimeout :: IO Microseconds

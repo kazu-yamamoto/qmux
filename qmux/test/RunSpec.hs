@@ -249,6 +249,20 @@ spec = describe "runSession" $ do
                 )
                 echo
         r `shouldBe` ((SockAddrUnix "", SockAddrUnix ""), Microseconds 1000000, "x")
+    it "closes a normal end with the code set, taken as normal" $ within $ do
+        (bsC, bsS) <- newByteStreamPair
+        got <- newEmptyMVar
+        let h3NoError = ApplicationProtocolError 0x100
+        _ <- forkIO $ do
+            r <- tryQ $ runSession Server defaultConfig bsS $ \sess -> do
+                setNormalClose sess h3NoError
+                acceptStream sess
+            putMVar got r
+        runSession Client defaultConfig bsC $ \sess -> setNormalClose sess h3NoError
+        r <- takeMVar got
+        case r of
+            Left (ConnectionIsClosed _) -> return ()
+            _ -> expectationFailure $ "not a normal end: " ++ show (fmap streamId r)
     describe "0-RTT with the parameters remembered" $ do
         it "sends before the peer's parameters arrive" $ within $ do
             (bsC, bsS0) <- newByteStreamPair

@@ -24,6 +24,7 @@ module Network.QMux (
     keepAlive,
     abortConnection,
     ping,
+    setNormalClose,
     getSockAddrs,
     probeTimeout,
     sessionIsClient,

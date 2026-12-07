@@ -101,6 +101,8 @@ data QMux = QMux
     , qPingSent :: IORef Int64
     -- ^ The greatest QX_PING sequence number sent, 0 for none
     , qPingRecv :: IORef (Maybe Int64)
+    , qNormalClose :: IORef (Maybe ApplicationProtocolError)
+    -- ^ The code a normal end is closed with instead of NO_ERROR
     }
 
 -- | Running the application over a byte stream as one end of a QMux
@@ -167,6 +169,7 @@ newQMux qRole qConfig qStream = fixIO $ \ ~q -> do
     qCloseDeadline <- newTVarIO retry
     qClosed <- newTVarIO False
     qPingRecv <- newIORef Nothing
+    qNormalClose <- newIORef Nothing
     qPingSent <- newIORef 0
     qBusy <- newTVarIO 0
     let mine = confParameters qConfig
@@ -197,6 +200,7 @@ newQMux qRole qConfig qStream = fixIO $ \ ~q -> do
                         Just $
                             ConnectionCloseApp err why
                 , tPing = ping
+                , tSetNormalClose = writeIORef qNormalClose . Just
                 , tSockAddrs = return $ bsSockAddrs qStream
                 , -- The round trip is the layer below's to know.
                   tProbeTimeout = return $ Microseconds 1000000
@@ -281,12 +285,19 @@ aborted q ex@(Right _) = do
         _ -> ex
 aborted _ ex = return ex
 
+-- | The CONNECTION_CLOSE of a normal end.
+normalClose :: QMux -> IO Frame
+normalClose q = do
+    mcode <- readIORef $ qNormalClose q
+    return $ case mcode of
+        Nothing -> ConnectionClose NoError 0 ""
+        Just err -> ConnectionCloseApp err ""
+
 -- | Closing for the application, as quic does.
 closeFor :: QMux -> Either E.SomeException a -> IO ()
-closeFor q (Right _) =
-    endWith q (ConnectionIsClosed "connection is closed") $
-        Just $
-            ConnectionClose NoError 0 ""
+closeFor q (Right _) = do
+    frame <- normalClose q
+    endWith q (ConnectionIsClosed "connection is closed") $ Just frame
 closeFor q (Left se)
     | Just e@(ApplicationProtocolErrorIsSent err desc) <- E.fromException se =
         endWith q e $ Just $ ConnectionCloseApp err desc
@@ -401,7 +412,13 @@ reader q = loop "" True
             processStreamFrame qSession frame
         ConnectionClose NoError _ why -> peerClosed $ ConnectionIsClosed why
         ConnectionClose err _ why -> peerClosed $ TransportErrorIsReceived err why
-        ConnectionCloseApp err why -> peerClosed $ ApplicationProtocolErrorIsReceived err why
+        ConnectionCloseApp err why -> do
+            -- The application's normal end is one closed with no error.
+            normal <- (== Just err) <$> readIORef qNormalClose
+            peerClosed $
+                if normal
+                    then ConnectionIsClosed why
+                    else ApplicationProtocolErrorIsReceived err why
         Datagram _ dat -> do
             let limit = tpMaxDatagramFrameSize $ confParameters qConfig
             when (limit == 0) $
@@ -458,7 +475,8 @@ writer q = do
                 -- What the application queued before it was done goes
                 -- first on a normal close: the transport below loses
                 -- nothing, so neither do we.
-                flushed <- if graceful mframe then flush else return True
+                g <- graceful mframe
+                flushed <- if g then flush else return True
                 -- Sec 7.2: the CONNECTION_CLOSE, if any, and the shutdown.
                 ok <-
                     if flushed
@@ -470,8 +488,7 @@ writer q = do
                 when ok loop
     isPing QxPing{} = True
     isPing _ = False
-    graceful (Just (ConnectionClose NoError _ _)) = True
-    graceful _ = False
+    graceful mframe = (== mframe) . Just <$> normalClose q
     flush = do
         more <- atomically $ (True <$ work) `orElse` return False
         if more

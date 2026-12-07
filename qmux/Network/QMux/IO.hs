@@ -403,6 +403,13 @@ abortConnection conn = tAbort $ sessionTransport $ toSession conn
 ping :: HasSession c => c -> IO ()
 ping conn = tPing $ sessionTransport $ toSession conn
 
+-- | Closing a connection which ends normally with this application
+--   protocol error code, rather than with NO_ERROR, as HTTP/3 does with
+--   H3_NO_ERROR (RFC 9114 Sec 5.2).  The peer closing with this code is a
+--   normal end too.
+setNormalClose :: HasSession c => c -> ApplicationProtocolError -> IO ()
+setNormalClose conn = tSetNormalClose $ sessionTransport $ toSession conn
+
 -- | Our address and the peer's.
 getSockAddrs :: HasSession c => c -> IO (SockAddr, SockAddr)
 getSockAddrs conn = tSockAddrs $ sessionTransport $ toSession conn
