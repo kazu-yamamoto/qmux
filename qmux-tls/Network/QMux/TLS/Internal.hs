@@ -10,10 +10,13 @@ module Network.QMux.TLS.Internal (
 import Control.Concurrent.STM
 import qualified Control.Exception as E
 import Data.ByteString (ByteString)
+import Data.IORef
 import qualified Data.ByteString.Lazy as LBS
 import Network.QMux
 import Network.Socket
 import qualified Network.TLS as TLS
+
+import Network.QMux.TLS.Resumption
 
 -- | A QMux connection over TLS.
 data Connection = Connection
@@ -25,6 +28,8 @@ data Connection = Connection
     , alpn :: ByteString
     -- ^ The application protocol negotiated (draft-ietf-quic-qmux Sec 10.1)
     , connServerStopping :: STM ()
+    , connResumption :: IORef ResumptionInfo
+    -- ^ What this connection gives to resume the next one (clients)
     }
 
 instance HasSession Connection where
@@ -59,10 +64,11 @@ sessionOver
     -> Socket
     -> TLS.Context
     -> ByteString
+    -> IORef ResumptionInfo
     -> (Connection -> IO a)
     -> IO a
-sessionOver role conf stopping s ctx proto body = do
+sessionOver role conf stopping s ctx proto ref body = do
     local <- getSocketName s `E.onException` TLS.contextClose ctx
     remote <- getPeerName s `E.onException` TLS.contextClose ctx
     runSession role conf (tlsByteStream ctx) $ \sess ->
-        body $ Connection sess local remote proto stopping
+        body $ Connection sess local remote proto stopping ref

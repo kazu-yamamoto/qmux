@@ -7,15 +7,26 @@ module Network.QMux.TLS.Client (
     defaultClientConfig,
     run,
     runOn,
+
+    -- * Resumption
+    ResumptionInfo,
+    defaultResumptionInfo,
+    getResumptionInfo,
+    isResumptionPossible,
+    is0RTTPossible,
+    encodeResumptionInfo,
+    decodeResumptionInfo,
 ) where
 
 import Control.Concurrent.STM
 import qualified Control.Exception as E
 import Data.ByteString (ByteString)
+import Data.IORef
 import Data.X509.CertificateStore (CertificateStore, isEmptyCertificateStore)
 import Network.QMux
 import Network.QMux.Socket.Run (connectTCP)
 import Network.QMux.TLS.Internal
+import Network.QMux.TLS.Resumption
 import Network.Socket
 import qualified Network.TLS as TLS
 import System.X509 (getSystemCertificateStore)
@@ -35,6 +46,11 @@ data ClientConfig = ClientConfig
     -- ^ Microseconds to connect in; 0 or less for no limit
     , ccHandshakeTimeout :: Int
     -- ^ Microseconds for the TLS handshake; 0 or less for no limit
+    , ccResumption :: ResumptionInfo
+    -- ^ From an earlier connection by 'getResumptionInfo', to resume it
+    , ccUse0RTT :: Bool
+    -- ^ Whether to send early data when resuming (Sec 8.2); it can be
+    --   replayed, so it is for what is safe to repeat
     }
 
 defaultClientConfig :: ClientConfig
@@ -48,7 +64,15 @@ defaultClientConfig =
         , ccConfig = defaultConfig
         , ccConnectTimeout = 10000000
         , ccHandshakeTimeout = 10000000
+        , ccResumption = defaultResumptionInfo
+        , ccUse0RTT = False
         }
+
+-- | What the connection gives to resume the next one: the latest ticket
+--   and the server's parameters.  Tickets come after the handshake, so
+--   this is best taken when the connection is done.
+getResumptionInfo :: Connection -> IO ResumptionInfo
+getResumptionInfo = readIORef . connResumption
 
 -- | Connecting to the server over TCP, making a TLS connection and running
 --   the client on it.
@@ -65,11 +89,23 @@ runOn ClientConfig{..} s client = do
         if ccValidate && isEmptyCertificateStore ccCAStore
             then getSystemCertificateStore
             else return ccCAStore
-    ctx <- TLS.contextNew s (params caStore) `E.onException` close s
+    ref <- newIORef defaultResumptionInfo
+    ctx <- TLS.contextNew s (params ref caStore) `E.onException` close s
     proto <- handshake ctx `E.onException` TLS.contextClose ctx
-    sessionOver Client ccConfig retry s ctx proto client
+    let conf =
+            ccConfig
+                { confRemembered =
+                    if use0RTT then resumptionParameters ccResumption else Nothing
+                , confOnPeerParameters = \tp -> do
+                    modifyIORef' ref $ \ri -> ri{resumptionParameters = Just tp}
+                    confOnPeerParameters ccConfig tp
+                }
+    sessionOver Client conf retry s ctx proto ref client
   where
-    params caStore =
+    use0RTT = ccUse0RTT && is0RTTPossible ccResumption
+    -- Early data goes out with the protocol of the session resumed.
+    earlyALPN = resumptionSession ccResumption >>= TLS.sessionALPN . snd
+    params ref caStore =
         (TLS.defaultParamsClient ccServerName "")
             { TLS.clientShared =
                 TLS.defaultShared
@@ -78,7 +114,16 @@ runOn ClientConfig{..} s client = do
                         if ccValidate
                             then TLS.sharedValidationCache TLS.defaultShared
                             else skipValidation
+                    , TLS.sharedSessionManager =
+                        TLS.noSessionManager
+                            { TLS.sessionEstablish = \sid sdata -> do
+                                modifyIORef' ref $ \ri -> ri{resumptionSession = Just (sid, sdata)}
+                                return Nothing
+                            }
                     }
+            , TLS.clientWantSessionResumeList =
+                maybe [] (: []) $ resumptionSession ccResumption
+            , TLS.clientUseEarlyData = use0RTT
             , TLS.clientHooks =
                 TLS.defaultClientHooks
                     { TLS.onSuggestALPN = return $ Just ccALPN
@@ -97,7 +142,9 @@ runOn ClientConfig{..} s client = do
         case r of
             Left () -> E.throwIO $ ConnectionIsTimeout "TLS handshake"
             Right () -> do
-                mproto <- TLS.getNegotiatedProtocol ctx
+                -- With early data, the handshake goes on under QMux.
+                mproto <-
+                    if use0RTT then return earlyALPN else TLS.getNegotiatedProtocol ctx
                 case mproto of
                     -- Sec 10.1: no application protocol, no connection.
                     Just proto | proto `elem` ccALPN -> return proto

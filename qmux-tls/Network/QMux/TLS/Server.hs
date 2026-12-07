@@ -12,9 +12,11 @@ module Network.QMux.TLS.Server (
 import Control.Concurrent.STM
 import qualified Control.Exception as E
 import Data.ByteString (ByteString)
+import Data.IORef
 import Network.QMux
 import Network.QMux.Socket.Run (listenTCP, serveSockets)
 import Network.QMux.TLS.Internal
+import Network.QMux.TLS.Resumption
 import Network.Socket
 import qualified Network.TLS as TLS
 
@@ -29,6 +31,11 @@ data ServerConfig = ServerConfig
     -- ^ Microseconds the connections get to finish once the server stops
     , scHandshakeTimeout :: Int
     -- ^ Microseconds for the TLS handshake; 0 or less for no limit
+    , scSessionManager :: TLS.SessionManager
+    -- ^ Keeping the sessions to resume, e.g. with tls-session-manager
+    , scUse0RTT :: Bool
+    -- ^ Whether to take early data on resumption (Sec 8.2); it can be
+    --   replayed, so it is for applications which allow that
     }
 
 defaultServerConfig :: ServerConfig
@@ -40,6 +47,8 @@ defaultServerConfig =
         , scConfig = defaultConfig
         , scStopGrace = 5000000
         , scHandshakeTimeout = 10000000
+        , scSessionManager = TLS.noSessionManager
+        , scUse0RTT = False
         }
 
 -- | Serving connections over TLS over TCP on the addresses until the
@@ -61,17 +70,36 @@ connection ServerConfig{..} server stopping s = do
     chosen <- newTVarIO Nothing
     ctx <- TLS.contextNew s (params chosen) `E.onException` close s
     proto <- handshake ctx chosen `E.onException` TLS.contextClose ctx
-    sessionOver Server scConfig stopping s ctx proto server
+    ref <- newIORef defaultResumptionInfo
+    sessionOver Server scConfig stopping s ctx proto ref server
   where
+    mine = confParameters scConfig
     params chosen =
         TLS.defaultParamsServer
             { TLS.serverShared =
-                TLS.defaultShared{TLS.sharedCredentials = scCredentials}
+                TLS.defaultShared
+                    { TLS.sharedCredentials = scCredentials
+                    , TLS.sharedSessionManager = manager
+                    }
             , TLS.serverHooks =
                 TLS.defaultServerHooks
                     { TLS.onALPNClientSuggest = Just $ choose chosen
+                    , TLS.onAccept0RTT = return . accept0RTT
                     }
+            , TLS.serverEarlyDataSize = if scUse0RTT then maxBound else 0
             }
+    -- RFC 9000 Sec 7.4.1: what 0-RTT is held to is kept with the session,
+    -- and 0-RTT is refused if the server now allows less.
+    manager =
+        scSessionManager
+            { TLS.sessionEstablish = \sid sdata ->
+                TLS.sessionEstablish scSessionManager sid $
+                    sdata{TLS.sessionAppData = Just $ encodeTransportParameters mine}
+            }
+    accept0RTT sdata =
+        case TLS.sessionAppData sdata >>= either (const Nothing) Just . decodeTransportParameters of
+            Just old -> not $ lowers0RTTLimits old mine
+            Nothing -> False
     -- tls takes an empty answer for none.
     choose chosen protos = do
         mproto <- scALPN protos

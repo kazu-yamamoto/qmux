@@ -26,7 +26,10 @@ library
         Network.QMux.TLS.Client
         Network.QMux.TLS.Server
 
-    other-modules:      Network.QMux.TLS.Internal
+    other-modules:
+        Network.QMux.TLS.Internal
+        Network.QMux.TLS.Resumption
+
     default-language:   Haskell2010
     default-extensions: Strict StrictData
     ghc-options:        -Wall -Wcompat
