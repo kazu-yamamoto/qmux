@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeFamilies #-}
@@ -56,16 +57,20 @@ defaultConfig =
 
 ----------------------------------------------------------------
 
--- | A connection, as its idle timer sees it: how long it may stay idle.
+-- | A connection, as its idle timer sees it: how long it may stay idle,
+--   whether to keep it alive, and how.
 data Idle
 
 instance WatchdogFor Idle where
-    data ContextFor Idle = Idle (IO (Maybe Microseconds))
-    decide _ (Idle getTimeout) = do
+    data ContextFor Idle = Idle (IO (Maybe Microseconds)) (IO Bool) (IO ())
+    decide _ (Idle getTimeout getBusy ping) = do
         mto <- getTimeout
+        busy <- getBusy
         return $ case mto of
             Nothing -> W.unlimited
-            Just (Microseconds us) -> W.setTimeout $ fromIntegral us
+            Just (Microseconds us)
+                | busy -> W.setTimeoutProbing (fromIntegral us) ping
+                | otherwise -> W.setTimeout $ fromIntegral us
 
 data QMux = QMux
     { qRole :: Role
@@ -83,6 +88,10 @@ data QMux = QMux
     , qClosed :: TVar Bool
     -- ^ Our sending side is shut down, or given up on
     , qIdle :: Watchdog Idle
+    , qBusy :: TVar Int
+    -- ^ How many 'keepAlive's are running
+    , qPingSent :: IORef Int64
+    -- ^ The greatest QX_PING sequence number sent, 0 for none
     , qPingRecv :: IORef (Maybe Int64)
     }
 
@@ -124,19 +133,34 @@ newQMux qRole qConfig qStream = do
     qCloseDeadline <- newTVarIO retry
     qClosed <- newTVarIO False
     qPingRecv <- newIORef Nothing
+    qPingSent <- newIORef 0
+    qBusy <- newTVarIO 0
     let mine = confParameters qConfig
+        idle = do
+            peer <- readTVarIO qPeerParams
+            return $ idleTimeout mine peer
+        busy = (> 0) <$> readTVarIO qBusy
+        -- The watchdog's probe: it must return at once, and enqueueing does.
+        ping = do
+            n <- atomicModifyIORef' qPingSent $ \m -> (m + 1, m + 1)
+            atomically $ writeTQueue qControlQ $ QxPing n
+    qIdle <- W.newWatchdog $ Idle idle busy ping
+    let keepAlive' :: IO a -> IO a
+        keepAlive' = E.bracket_ (change 1) (change (-1))
+          where
+            -- Changed, so that the watchdog decides again.
+            change n = do
+                atomically $ modifyTVar' qBusy (+ n)
+                W.update id qIdle
         transport =
             Transport
                 { tSendControl = atomically . mapM_ (writeTQueue qControlQ . QFrame)
                 , tSendDatagram = sendDatagram' qPeerParams qDatagramQ
                 , tIsClosed = (||) <$> readTVarIO qClosed <*> (isJust <$> readTVarIO qClose)
+                , tKeepAlive = keepAlive'
                 }
     dq <- newDatagramQ
     qSession <- newSession qRole (tpLimits mine) dq transport noHooks
-    let idle = do
-            peer <- readTVarIO qPeerParams
-            return $ idleTimeout mine peer
-    qIdle <- W.newWatchdog $ Idle idle
     return QMux{..}
   where
     noHooks = StreamHooks (\_ _ -> return ()) (\_ _ _ -> return ())
@@ -270,9 +294,12 @@ reader q = loop "" True
                     closeConnection qSession ProtocolViolation "QX_PING not increasing"
                 writeIORef qPingRecv $ Just n
                 atomically $ writeTQueue qControlQ $ QxPingResponse n
-            -- We send no QX_PING yet: a response to one never sent.
-            QxPingResponse _ ->
-                closeConnection qSession ProtocolViolation "QX_PING response to nothing"
+            -- Sec 4.3: never above what we sent.  The record has reset
+            -- the idle timer already.
+            QxPingResponse n -> do
+                sent <- readIORef qPingSent
+                when (n > sent || n <= 0) $
+                    closeConnection qSession ProtocolViolation "QX_PING response to nothing"
             _ -> return ()
         handleFrames False fs
     isTP QxTransportParameters{} = True
@@ -341,7 +368,9 @@ writer q = do
                 atomically $ writeTVar qClosed True
                 return False
             Right (Right ()) -> do
-                W.update id qIdle
+                -- Not for QX_PING alone: a peer which is gone and never
+                -- answers would otherwise never time out.
+                unless (all isPing qframes) $ W.update id qIdle
                 return True
     loop = do
         next <-
@@ -363,6 +392,8 @@ writer q = do
             Right () -> do
                 ok <- sendSome
                 when ok loop
+    isPing QxPing{} = True
+    isPing _ = False
     graceful (Just (ConnectionClose NoError _ _)) = True
     graceful _ = False
     flush = do

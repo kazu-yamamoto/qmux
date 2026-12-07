@@ -381,6 +381,13 @@ stopStream s aerr = do
 sendDatagram :: HasSession c => c -> ByteString -> IO ()
 sendDatagram conn = tSendDatagram $ sessionTransport $ toSession conn
 
+-- | Keeping the connection from idling out while the action runs: when
+--   the peer has been quiet for half the idle timeout, it is asked for a
+--   sign of life (a PING, or a QX_PING in QMux).  A peer which is gone
+--   still times out.
+keepAlive :: HasSession c => c -> IO a -> IO a
+keepAlive conn = tKeepAlive $ sessionTransport $ toSession conn
+
 -- | Receiving a DATAGRAM frame.
 --   This blocks until a DATAGRAM frame is received.
 recvDatagram :: HasSession c => c -> IO ByteString

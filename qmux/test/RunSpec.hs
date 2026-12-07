@@ -5,6 +5,7 @@ module RunSpec where
 import Control.Concurrent
 import Control.Concurrent.STM
 import qualified Control.Exception as E
+import Control.Monad (forever)
 import qualified Data.ByteString as BS
 import System.Timeout (timeout)
 import Test.Hspec
@@ -143,6 +144,50 @@ spec = describe "runSession" $ do
         case r of
             Left (TransportErrorIsSent ProtocolViolation _) -> return ()
             _ -> expectationFailure "no PROTOCOL_VIOLATION"
+    describe "keepAlive" $ do
+        let conf =
+                defaultConfig
+                    { confParameters =
+                        defaultTransportParameters{tpMaxIdleTimeout = Milliseconds 300}
+                    }
+        it "keeps an idle connection alive with QX_PING" $ within $ do
+            r <-
+                pair
+                    conf
+                    ( \sess -> do
+                        keepAlive sess $ threadDelay 1500000
+                        s <- stream sess
+                        sendStream s "alive"
+                        shutdownStream s
+                        recvAll s
+                    )
+                    echo
+            r `shouldBe` "alive"
+        it "still times out a peer which never answers" $ within $ do
+            r <- withSilentPeer [] $ \bs ->
+                tryQ $ runSession Client conf bs $ \sess ->
+                    keepAlive sess $ acceptStream sess
+            case r of
+                Left (ConnectionIsTimeout _) -> return ()
+                _ -> expectationFailure "not timed out"
+    it "closes with PROTOCOL_VIOLATION on a QX_PING response to nothing" $ within $ do
+        r <- withSilentPeer [QxPingResponse 1] $ \bs ->
+            tryQ $ runSession Client defaultConfig bs acceptStream
+        case r of
+            Left (TransportErrorIsSent ProtocolViolation _) -> return ()
+            _ -> expectationFailure "no PROTOCOL_VIOLATION"
+
+-- | A peer which sends its transport parameters and the frames given,
+--   and then nothing, not even answers.
+withSilentPeer :: [QFrame] -> (ByteStream -> IO a) -> IO a
+withSilentPeer frames body = do
+    (bsC, bsS) <- newByteStreamPair
+    let tp = encodeTransportParameters defaultTransportParameters
+    bss <- encodeRecord defaultMaxRecordSize $ QxTransportParameters tp : frames
+    _ <- bsSendWith bsS bss retry
+    -- Taking what comes, so that the sender never waits for room.
+    _ <- forkIO $ forever $ bsRecvWith bsS retry
+    body bsC
 
 -- | 'E.try' at 'QUICException'.
 tryQ :: IO a -> IO (Either QUICException a)

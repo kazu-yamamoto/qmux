@@ -1,3 +1,4 @@
+{-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RecordWildCards #-}
 
 -- | The stream layer of a connection, which QUIC and QMux share.
@@ -73,6 +74,8 @@ data Transport = Transport
     -- ^ Sending a DATAGRAM frame, or throwing why it cannot go.
     , tIsClosed :: IO Bool
     -- ^ Whether the transport has closed, sending nothing more.
+    , tKeepAlive :: forall a. IO a -> IO a
+    -- ^ Keeping the connection from idling out while the action runs.
     }
 
 -- | The transport parameters the stream layer goes by (RFC 9000 Sec 18.2):

@@ -18,6 +18,7 @@ module Network.QMux (
     Session,
     HasSession (..),
     waitFinishedSTM,
+    keepAlive,
 
     -- * Stream
     Stream,
