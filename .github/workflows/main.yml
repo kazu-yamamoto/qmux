@@ -23,15 +23,9 @@ jobs:
       target-config: --test-show-details=streaming --enable-tests --disable-benchmarks
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
 
-    - uses: haskell-actions/setup@v2
-      id: setup
-      with:
-        ghc-version: ${{ matrix.ghc }}
-        cabal-version: latest
-
-    # network from git runs autoreconf.
+    # network from git runs autoreconf, already in the setup's cabal update.
     - name: Install autoconf
       shell: bash
       run: |
@@ -40,6 +34,12 @@ jobs:
         else
           command -v autoreconf || brew install autoconf
         fi
+
+    - uses: haskell-actions/setup@v2
+      id: setup
+      with:
+        ghc-version: ${{ matrix.ghc }}
+        cabal-version: latest
 
     # The Xcode on the macOS image cannot read the SDK stubs clang picks up.
     - name: Link with the Command Line Tools
