@@ -117,10 +117,15 @@ spec = describe "QMux over TLS" $ do
             (mgr, resumed, _) <- sessionManager
             withServer' (\sc -> sc{S.scSessionManager = mgr}) echo $ \port -> do
                 let cc = clientConfig port
-                ri <- C.run cc $ \conn -> ask conn "1" >> C.getResumptionInfo conn
+                (ri, m1) <- C.run cc $ \conn -> do
+                    _ <- ask conn "1"
+                    (,) <$> C.getResumptionInfo conn <*> getHandshakeMode conn
+                m1 `shouldBe` Just TLS.FullHandshake
                 C.isResumptionPossible ri `shouldBe` True
                 C.is0RTTPossible ri `shouldBe` False
-                C.run cc{C.ccResumption = ri} (`ask` "2") `shouldReturn` "2"
+                r <- C.run cc{C.ccResumption = ri} $ \conn ->
+                    (,) <$> ask conn "2" <*> getHandshakeMode conn
+                r `shouldBe` ("2", Just TLS.PreSharedKey)
             readIORef resumed `shouldReturn` 1
         it "sends early data when the server takes it" $ within $ do
             (mgr, _, once) <- sessionManager
@@ -135,8 +140,9 @@ spec = describe "QMux over TLS" $ do
                 let dat = BS.replicate 100000 0x64
                 r <- C.run cc{C.ccResumption = ri} $ \conn -> do
                     a <- ask conn dat
-                    return (a, alpn conn)
-                r `shouldBe` (dat, "qmux-test")
+                    m <- getHandshakeMode conn
+                    return (a, alpn conn, m)
+                r `shouldBe` (dat, "qmux-test", Just TLS.RTT0)
             readIORef once `shouldReturn` 1
 
 -- | A session manager in memory, counting resumptions with and without

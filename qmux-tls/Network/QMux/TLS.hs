@@ -5,6 +5,7 @@ module Network.QMux.TLS (
     localSockAddr,
     remoteSockAddr,
     alpn,
+    getHandshakeMode,
     waitServerStoppingSTM,
     tlsByteStream,
     module Network.QMux,

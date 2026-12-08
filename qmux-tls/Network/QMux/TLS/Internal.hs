@@ -2,6 +2,7 @@
 
 module Network.QMux.TLS.Internal (
     Connection (..),
+    getHandshakeMode,
     waitServerStoppingSTM,
     tlsByteStream,
     sessionOver,
@@ -30,10 +31,18 @@ data Connection = Connection
     , connServerStopping :: STM ()
     , connResumption :: IORef ResumptionInfo
     -- ^ What this connection gives to resume the next one (clients)
+    , connTLS :: TLS.Context
     }
 
 instance HasSession Connection where
     toSession = connSession
+
+-- | How the TLS handshake went: 'TLS.PreSharedKey' for a resumption,
+--   'TLS.RTT0' when the server took the early data.  With early data, a
+--   client knows only once the handshake is over under QMux.
+getHandshakeMode :: Connection -> IO (Maybe TLS.HandshakeMode13)
+getHandshakeMode conn =
+    (>>= TLS.infoTLS13HandshakeMode) <$> TLS.contextGetInformation (connTLS conn)
 
 -- | Returning once the server this connection belongs to is told to stop,
 --   to finish what it is doing.  Never returns for a client.
@@ -73,4 +82,4 @@ sessionOver role conf stopping s ctx proto ref body = do
     local <- getSocketName s `E.onException` TLS.contextClose ctx
     remote <- getPeerName s `E.onException` TLS.contextClose ctx
     runSession role conf (tlsByteStream ctx (local, remote)) $ \sess ->
-        body $ Connection sess local remote proto stopping ref
+        body $ Connection sess local remote proto stopping ref ctx
