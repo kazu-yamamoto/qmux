@@ -47,7 +47,7 @@ jobs:
       run: sudo xcode-select -s /Library/Developer/CommandLineTools
 
     - name: Restore Cache
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ${{ steps.setup.outputs.cabal-store }}
         key: cabal-${{ runner.os }}-${{ steps.setup.outputs.ghc-version }}-${{ hashFiles('**/*.cabal') }}-${{ hashFiles('**/cabal.project') }}
@@ -68,7 +68,7 @@ jobs:
         fi
 
     - name: Save Cache
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v5
       if: ${{ steps.inst-dep.outputs.installed == 'true' }}
       with:
         path: ${{ steps.setup.outputs.cabal-store }}
