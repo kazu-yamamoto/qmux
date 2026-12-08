@@ -1,7 +1,27 @@
 -- | QMux (draft-ietf-quic-qmux): the streams of QUIC over an ordered,
 --   reliable byte stream.  This is the stream API, which quic shares, and
---   'runSession', which runs QMux over a 'ByteStream'.  The packages
---   qmux-socket and qmux-tls give the byte streams.
+--   'runSession', which runs QMux over a t'ByteStream'.  The packages
+--   qmux-socket, qmux-tls and qmux-pipe give the byte streams.
+--
+--   An echo over a pair of byte streams in memory:
+--
+-- > {-# LANGUAGE OverloadedStrings #-}
+-- > import Control.Concurrent (forkIO)
+-- > import Network.QMux
+-- >
+-- > main :: IO ()
+-- > main = do
+-- >     (c, s) <- newByteStreamPair
+-- >     _ <- forkIO $ runSession Server defaultConfig s $ \sess -> do
+-- >         strm <- acceptStream sess
+-- >         recvStream strm 1024 >>= sendStream strm
+-- >         closeStream strm
+-- >     r <- runSession Client defaultConfig c $ \sess -> do
+-- >         strm <- stream sess
+-- >         sendStream strm "hello"
+-- >         shutdownStream strm
+-- >         recvStream strm 1024
+-- >     print r
 module Network.QMux (
     -- * Running
     runSession,

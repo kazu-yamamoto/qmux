@@ -23,6 +23,8 @@ import Network.QMux.Record (defaultMaxRecordSize)
 import Network.QMux.Session.Types (Limits (..))
 import Network.QMux.Types
 
+-- | What QX_TRANSPORT_PARAMETERS carries (draft-ietf-quic-qmux-02 Sec 5):
+--   the ones of RFC 9000 that QMux keeps, and max_record_size.
 data TransportParameters = TransportParameters
     { tpMaxIdleTimeout :: Milliseconds
     -- ^ 0 for none
@@ -88,6 +90,8 @@ prohibited k = k `elem` [0x00, 0x02, 0x03] || (0x0a <= k && k <= 0x10)
 
 ----------------------------------------------------------------
 
+-- | The body of QX_TRANSPORT_PARAMETERS, which
+--   'decodeTransportParameters' takes back.
 encodeTransportParameters :: TransportParameters -> ByteString
 encodeTransportParameters tp =
     BS.concat

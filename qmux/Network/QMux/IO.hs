@@ -1,5 +1,8 @@
 {-# LANGUAGE OverloadedStrings #-}
 
+-- | The stream API on a session: opening, accepting, sending, receiving
+--   and closing streams, and DATAGRAMs.  "Network.QMux" exports what
+--   applications use.
 module Network.QMux.IO where
 
 import Control.Concurrent.STM
@@ -49,6 +52,8 @@ sendStream s dat = sendStreamMany s [dat]
 
 ----------------------------------------------------------------
 
+-- | What flow control holds a send at: the stream's limit, the
+--   connection's, or both.
 data Blocked
     = BothBlocked Stream Int64 Int64
     | ConnBlocked Int64
@@ -131,6 +136,7 @@ sendStreamManyWith s dats0 giveUp = do
                     return $ Right (n, dats2)
                 Left blocked -> return $ Left blocked
 
+-- | Telling the peer with STREAM_DATA_BLOCKED and DATA_BLOCKED.
 sendBlocked :: HasSession c => c -> Blocked -> IO ()
 sendBlocked conn blocked = sendControl conn frames
   where
@@ -139,6 +145,7 @@ sendBlocked conn blocked = sendControl conn frames
         ConnBlocked n -> [DataBlocked n]
         BothBlocked strm n m -> [StreamDataBlocked (streamId strm) n, DataBlocked m]
 
+-- | The first octets given, and the rest.
 split :: Int -> [BS.ByteString] -> ([BS.ByteString], [BS.ByteString])
 split n0 dats0 = loop n0 dats0 id
   where
@@ -153,6 +160,8 @@ split n0 dats0 = loop n0 dats0 id
       where
         len = BS.length bs
 
+-- | How many of the octets flow control lets go now, or what blocks them.
+--   Told to wait, it waits until some can go.
 checkBlocked :: Stream -> Int -> Bool -> STM (Either Blocked Int)
 checkBlocked s len wait = do
     let conn = streamSession s

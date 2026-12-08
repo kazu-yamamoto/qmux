@@ -17,6 +17,7 @@ import Data.Maybe (isJust)
 import Network.QMux
 import qualified Network.TLS as TLS
 
+-- | What a client keeps from a connection to resume the next one.
 data ResumptionInfo = ResumptionInfo
     { resumptionSession :: Maybe (TLS.SessionID, TLS.SessionData)
     -- ^ The latest ticket from the server
@@ -25,9 +26,11 @@ data ResumptionInfo = ResumptionInfo
     }
     deriving (Eq, Show)
 
+-- | Nothing to resume.
 defaultResumptionInfo :: ResumptionInfo
 defaultResumptionInfo = ResumptionInfo Nothing Nothing
 
+-- | Whether there is a ticket to resume with.
 isResumptionPossible :: ResumptionInfo -> Bool
 isResumptionPossible = isJust . resumptionSession
 
@@ -58,6 +61,7 @@ encodeResumptionInfo ri =
     opt = maybe (B.word8 0) (B.word8 1 <>)
     field bs = B.word32BE (fromIntegral $ BS.length bs) <> B.byteString bs
 
+-- | Taking back what 'encodeResumptionInfo' made.
 decodeResumptionInfo :: BS.ByteString -> Maybe ResumptionInfo
 decodeResumptionInfo bs0 = do
     (1, bs1) <- BS.uncons bs0

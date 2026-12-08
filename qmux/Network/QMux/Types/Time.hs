@@ -23,7 +23,10 @@ import Network.QMux.Imports
 
 ----------------------------------------------------------------
 
+-- | Milliseconds, as max_idle_timeout is given in.
 newtype Milliseconds = Milliseconds Int64 deriving (Eq, Ord, Num, Bits)
+
+-- | Microseconds.
 newtype Microseconds = Microseconds Int64 deriving (Eq, Ord, Num, Bits)
 
 instance Show Milliseconds where
@@ -79,7 +82,8 @@ getFutureTimeMicrosecond us = (`addMicroseconds` us) <$> getTimeMicrosecond
 addMicroseconds :: TimeMicrosecond -> Microseconds -> TimeMicrosecond
 addMicroseconds (TimeMicrosecond t) (Microseconds n) = TimeMicrosecond (t + n)
 
--- | For 'threadDelay' and 'registerDelay', which take an 'Int': past
+-- | For 'Control.Concurrent.threadDelay' and
+--   'Control.Concurrent.STM.registerDelay', which take an 'Int': past
 --   what it holds, as long as it can.
 toDelay :: Microseconds -> Int
 toDelay (Microseconds n) = fromIntegral $ max 0 $ min n $ fromIntegral (maxBound :: Int)

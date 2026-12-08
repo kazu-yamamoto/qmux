@@ -15,6 +15,8 @@ import Network.Socket (SockAddr (..))
 
 import Network.QMux.Imports
 
+-- | A byte stream as QMux uses it.  qmux-socket, qmux-tls and qmux-pipe
+--   make them over sockets, TLS and pipes.
 data ByteStream = ByteStream
     { bsRecvWith :: forall a. STM a -> IO (Either a ByteString)
     -- ^ What has arrived, or "" once the peer has shut down its sending

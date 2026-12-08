@@ -1,7 +1,27 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
--- | QMux clients over TLS.
+-- | QMux clients over TLS over TCP.  The application protocol is
+--   agreed with ALPN (draft-ietf-quic-qmux-02 Sec 8.1):
+--
+-- > {-# LANGUAGE OverloadedStrings #-}
+-- > import Network.QMux.TLS
+-- > import qualified Network.QMux.TLS.Client as C
+-- >
+-- > main :: IO ()
+-- > main = C.run cc $ \conn -> do
+-- >     strm <- stream conn
+-- >     sendStream strm "hello"
+-- >     shutdownStream strm
+-- >     recvStream strm 1024 >>= print
+-- >   where
+-- >     cc =
+-- >         C.defaultClientConfig
+-- >             { C.ccServerName = "127.0.0.1"
+-- >             , C.ccPortName = "4433"
+-- >             , C.ccALPN = ["echo-qx02"]
+-- >             , C.ccValidate = False
+-- >             }
 module Network.QMux.TLS.Client (
     ClientConfig (..),
     defaultClientConfig,
@@ -31,12 +51,14 @@ import Network.Socket
 import qualified Network.TLS as TLS
 import System.X509 (getSystemCertificateStore)
 
+-- | Where to connect, how to make the TLS connection, and how to run
+--   QMux over it.
 data ClientConfig = ClientConfig
     { ccServerName :: HostName
     , ccPortName :: ServiceName
     , ccALPN :: [ByteString]
     -- ^ The application protocols to offer, one of which the server must
-    --   take (draft-ietf-quic-qmux Sec 10.1)
+    --   take (draft-ietf-quic-qmux-02 Sec 8.1)
     , ccValidate :: Bool
     -- ^ Whether to validate the server's certificate
     , ccCAStore :: CertificateStore
@@ -53,6 +75,8 @@ data ClientConfig = ClientConfig
     --   replayed, so it is for what is safe to repeat
     }
 
+-- | 127.0.0.1, port 443, no application protocol (set 'ccALPN'),
+--   validation with the system's certificates, and no resumption.
 defaultClientConfig :: ClientConfig
 defaultClientConfig =
     ClientConfig
@@ -146,6 +170,6 @@ runOn ClientConfig{..} s client = do
                 mproto <-
                     if use0RTT then return earlyALPN else TLS.getNegotiatedProtocol ctx
                 case mproto of
-                    -- Sec 10.1: no application protocol, no connection.
+                    -- Sec 8.1: no application protocol, no connection.
                     Just proto | proto `elem` ccALPN -> return proto
                     _ -> E.throwIO $ ConnectionIsClosed "no application protocol"

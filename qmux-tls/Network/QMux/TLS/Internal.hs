@@ -27,7 +27,7 @@ data Connection = Connection
     , remoteSockAddr :: SockAddr
     -- ^ The peer's address
     , alpn :: ByteString
-    -- ^ The application protocol negotiated (draft-ietf-quic-qmux Sec 10.1)
+    -- ^ The application protocol negotiated (draft-ietf-quic-qmux-02 Sec 8.1)
     , connServerStopping :: STM ()
     , connResumption :: IORef ResumptionInfo
     -- ^ What this connection gives to resume the next one (clients)

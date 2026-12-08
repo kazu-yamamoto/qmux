@@ -41,6 +41,7 @@ import Network.QMux.Stream (syncFinTx)
 import Network.QMux.Types
 import Network.QMux.Types.Role
 
+-- | How 'runSession' runs a connection.
 data Config = Config
     { confParameters :: TransportParameters
     -- ^ What we tell the peer
@@ -54,6 +55,8 @@ data Config = Config
     -- ^ Told the peer's parameters once they arrive, e.g. to remember them
     }
 
+-- | 'defaultTransportParameters', a second for the peer's shutdown, and
+--   no 0-RTT.
 defaultConfig :: Config
 defaultConfig =
     Config
@@ -97,7 +100,7 @@ data QMux = QMux
     -- ^ Our sending side is shut down, or given up on
     , qIdle :: Watchdog Idle
     , qBusy :: TVar Int
-    -- ^ How many 'keepAlive's are running
+    -- ^ How many 'Network.QMux.IO.keepAlive's are running
     , qPingSent :: IORef Int64
     -- ^ The greatest QX_PING sequence number sent, 0 for none
     , qPingRecv :: IORef (Maybe Int64)

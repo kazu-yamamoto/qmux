@@ -103,10 +103,11 @@ setRxStreamClosed strm@Stream{..} = do
 -- | The error code of the RESET_STREAM the peer sent for this stream, if it
 --   sent one.
 --
--- After a RESET_STREAM, 'recvStream' returns an empty 'ByteString', just as
--- it does at the end of the stream.  This tells the two apart: HTTP/3, for
--- one, has to tell its QPACK encoder about a request whose reset it saw
--- (RFC 9204, section 4.4.2), and had no way to know that it was reset.
+-- After a RESET_STREAM, 'Network.QMux.IO.recvStream' returns an empty
+-- 'ByteString', just as it does at the end of the stream.  This tells the
+-- two apart: HTTP/3, for one, has to tell its QPACK encoder about a request
+-- whose reset it saw (RFC 9204, section 4.4.2), and had no way to know that
+-- it was reset.
 resetReceived :: Stream -> IO (Maybe ApplicationProtocolError)
 resetReceived Stream{..} = readIORef streamResetRx
 
@@ -230,7 +231,8 @@ addRxCreditedSTM Stream{..} n =
 --   stream and nobody has counted as consumed, given what the application
 --   has consumed: what is owed back once the application is done with it.
 --
--- What it read it has already counted itself, in 'recvStream'.  The rest --
+-- What it read it has already counted itself, in
+-- 'Network.QMux.IO.recvStream'.  The rest --
 -- a request body a server answers without reading, or what was lost on the
 -- way of a stream whose end is known -- was spent by the peer all the same,
 -- and left uncounted the window we advertise stays that much smaller for

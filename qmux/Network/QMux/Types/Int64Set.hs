@@ -1,8 +1,9 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 
--- | Sets of the 62-bit integers of QUIC: an 'IntSet' where 'Int' has 64
---   bits, which loses nothing, and a 'Set' of 'Int64' elsewhere.
+-- | Sets of the 62-bit integers of QUIC: an 'Data.IntSet.IntSet' where
+--   'Int' has 64 bits, which loses nothing, and a 'Data.Set.Set' of
+--   'Int64' elsewhere.
 module Network.QMux.Types.Int64Set (
     Int64Set,
     empty,

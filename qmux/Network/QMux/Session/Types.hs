@@ -182,6 +182,7 @@ class HasSession c where
 instance HasSession Session where
     toSession = id
 
+-- | Whether this end is the client.
 sessionIsClient :: HasSession c => c -> Bool
 sessionIsClient c = sessionRole (toSession c) == Client
 

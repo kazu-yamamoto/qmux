@@ -1,8 +1,9 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE DeriveTraversable #-}
 
--- | Maps keyed by the 62-bit integers of QUIC: an 'IntMap' where 'Int' has
---   64 bits, which loses nothing, and a 'Map' of 'Int64' elsewhere.
+-- | Maps keyed by the 62-bit integers of QUIC: an 'Data.IntMap.IntMap'
+--   where 'Int' has 64 bits, which loses nothing, and a 'Data.Map.Map' of
+--   'Int64' elsewhere.
 module Network.QMux.Types.Int64Map (
     Int64Map,
     empty,

@@ -131,5 +131,7 @@ alertName 121 = "EchRequired"
 alertName   x = "AlertDescription " ++ show x
 {- FOURMOLU_ENABLE -}
 
+-- | An error code of the application, as in RESET_STREAM and
+--   CONNECTION_CLOSE (RFC 9000 Sec 20.2).
 newtype ApplicationProtocolError = ApplicationProtocolError Int64
     deriving (Eq, Show)

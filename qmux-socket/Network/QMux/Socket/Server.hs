@@ -1,6 +1,19 @@
 {-# LANGUAGE RecordWildCards #-}
 
--- | QMux servers over sockets.
+-- | QMux servers over sockets: TCP here, and any family with 'runOn'.
+--   An echo server for the client in "Network.QMux.Socket.Client":
+--
+-- > import Control.Concurrent.STM
+-- > import Network.QMux.Socket
+-- > import qualified Network.QMux.Socket.Server as S
+-- >
+-- > main :: IO ()
+-- > main = do
+-- >     stop <- newTVarIO False
+-- >     S.run S.defaultServerConfig (readTVar stop >>= check) $ \conn -> do
+-- >         strm <- acceptStream conn
+-- >         recvStream strm 1024 >>= sendStream strm
+-- >         closeStream strm
 module Network.QMux.Socket.Server (
     ServerConfig (..),
     defaultServerConfig,
@@ -15,6 +28,7 @@ import Network.QMux.Socket.Internal
 import Network.QMux.Socket.Run
 import Network.Socket
 
+-- | Where to listen and how to run the connections.
 data ServerConfig = ServerConfig
     { scAddresses :: [(HostName, ServiceName)]
     , scConfig :: Config
@@ -22,6 +36,7 @@ data ServerConfig = ServerConfig
     -- ^ Microseconds the connections get to finish once the server stops
     }
 
+-- | 127.0.0.1, port 4433, 'defaultConfig' and 5 seconds to stop.
 defaultServerConfig :: ServerConfig
 defaultServerConfig =
     ServerConfig

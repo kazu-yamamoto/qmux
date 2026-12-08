@@ -1,7 +1,31 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
--- | QMux servers over TLS.
+-- | QMux servers over TLS over TCP.  An echo server, taking the
+--   application protocol its client in "Network.QMux.TLS.Client" offers:
+--
+-- > {-# LANGUAGE OverloadedStrings #-}
+-- > import Control.Concurrent.STM
+-- > import Network.QMux.TLS
+-- > import qualified Network.QMux.TLS.Server as S
+-- > import Network.TLS (Credentials (..), credentialLoadX509)
+-- >
+-- > main :: IO ()
+-- > main = do
+-- >     Right cred <- credentialLoadX509 "servercert.pem" "serverkey.pem"
+-- >     let sc =
+-- >             S.defaultServerConfig
+-- >                 { S.scAddresses = [("127.0.0.1", "4433")]
+-- >                 , S.scCredentials = Credentials [cred]
+-- >                 , S.scALPN = \protos ->
+-- >                     return $
+-- >                         if "echo-qx02" `elem` protos then Just "echo-qx02" else Nothing
+-- >                 }
+-- >     stop <- newTVarIO False
+-- >     S.run sc (readTVar stop >>= check) $ \conn -> do
+-- >         strm <- acceptStream conn
+-- >         recvStream strm 1024 >>= sendStream strm
+-- >         closeStream strm
 module Network.QMux.TLS.Server (
     ServerConfig (..),
     defaultServerConfig,
@@ -20,12 +44,14 @@ import Network.QMux.TLS.Resumption
 import Network.Socket
 import qualified Network.TLS as TLS
 
+-- | Where to listen, how to make the TLS connections, and how to run
+--   QMux over them.
 data ServerConfig = ServerConfig
     { scAddresses :: [(HostName, ServiceName)]
     , scCredentials :: TLS.Credentials
     , scALPN :: [ByteString] -> IO (Maybe ByteString)
     -- ^ Choosing the application protocol among those the client offers;
-    --   'Nothing' refuses the client (draft-ietf-quic-qmux Sec 10.1)
+    --   'Nothing' refuses the client (draft-ietf-quic-qmux-02 Sec 8.1)
     , scConfig :: Config
     , scStopGrace :: Int
     -- ^ Microseconds the connections get to finish once the server stops
@@ -38,6 +64,8 @@ data ServerConfig = ServerConfig
     --   replayed, so it is for applications which allow that
     }
 
+-- | 127.0.0.1, port 443, no credentials or application protocol (set
+--   'scCredentials' and 'scALPN'), no resumption and no 0-RTT.
 defaultServerConfig :: ServerConfig
 defaultServerConfig =
     ServerConfig
