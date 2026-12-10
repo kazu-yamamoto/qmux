@@ -132,14 +132,12 @@ checkRxMaxStreams conn@(toSession -> Session{..}) sid = do
         0 -> readTVarIO myStreamId
         1 -> readIORef peerStreamId
         2 -> readTVarIO myUniStreamId
-        3 -> readIORef peerUniStreamId
-        _ -> error "readForClient"
+        _ -> readIORef peerUniStreamId
     readForServer = case streamType of
         0 -> readIORef peerStreamId
         1 -> readTVarIO myStreamId
         2 -> readIORef peerUniStreamId
-        3 -> readTVarIO myUniStreamId
-        _ -> error "readForServer"
+        _ -> readTVarIO myUniStreamId
 
 -- | Counting one of the peer's streams as done with, and answering the new
 --   limit for MAX_STREAMS if it is time to announce one.
