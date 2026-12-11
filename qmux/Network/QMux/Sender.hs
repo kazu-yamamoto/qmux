@@ -1,3 +1,5 @@
+{-# LANGUAGE MultiWayIf #-}
+
 -- | Taking what the streams have queued as STREAM frames, as much as the
 --   transport has room for.  The transport decides when and how much: it
 --   pulls, and what it has no room for stays queued.
@@ -35,27 +37,60 @@ streamFrameMaxOverhead =
 
 -- | STREAM frames taking at most the given octets, or 'Nothing' if nothing
 --   is queued.  Entries are merged into one frame where they follow on in
---   the same stream.  An entry too large for the room left stops the taking;
---   the first one is split instead, and the rest put back in its place.
+--   the same stream.  An entry too large for the room left is split, and
+--   the rest put back in its place, unless the room is too small to bother.
 takeStreamFrames :: HasSession c => c -> Int -> IO (Maybe StreamFrames)
-takeStreamFrames conn budget = do
-    mx <- peekLive
-    case mx of
-        Nothing -> return Nothing
-        Just tx -> Just <$> first tx
+takeStreamFrames conn budget = go id Nothing [] 0
   where
-    first (TxStreamData s off dats len fin)
-        | len + streamFrameMaxOverhead > budget = do
-            let n = budget - streamFrameMaxOverhead
-                (dats1, dats2) = splitData n dats
-            replaceSendStreamQ conn $
-                TxStreamData s (off + fromIntegral n) dats2 (len - n) fin
-            return $ StreamFrames [StreamF (streamId s) off dats1 False] [] [s]
-        | otherwise = do
-            _ <- takeSendStreamQ conn
-            fin' <- packFin conn s fin
-            let sb = if fin' then (s :) else id
-            loop s off dats fin' (len + streamFrameMaxOverhead) id sb (s :)
+    -- The frames done, the one being filled, the streams whose FIN is among
+    -- them, and the octets they take.
+    go
+        :: ([Piece] -> [Piece])
+        -> Maybe Piece
+        -> [Stream]
+        -> Int
+        -> IO (Maybe StreamFrames)
+    go done mcur fins total = do
+        mx <- if isNothing mcur then peekLive else peekMore
+        case mx of
+            Nothing -> return $ result done mcur fins
+            Just (TxStreamData s off dats len fin) -> do
+                let merged = case mcur of
+                        Just (Piece s0 off0 dats0 _) ->
+                            streamId s0 == streamId s
+                                && off0 + fromIntegral (totalLen dats0) == off
+                        Nothing -> False
+                    overhead = if merged then 0 else streamFrameMaxOverhead
+                    room = budget - total - overhead
+                    -- Where what is taken of this entry goes.
+                    add dats' fin' = case mcur of
+                        Just (Piece s0 off0 dats0 _)
+                            | merged -> (done, Piece s0 off0 (dats0 ++ dats') fin')
+                        Just cur -> (done . (cur :), Piece s off dats' fin')
+                        Nothing -> (done, Piece s off dats' fin')
+                if
+                    | len <= room -> do
+                        _ <- takeSendStreamQ conn -- cf peekMore
+                        fin' <- packFin conn s fin -- must be after takeSendStreamQ
+                        let fins' = if fin' then s : fins else fins
+                            (done', cur) = add dats fin'
+                        go done' (Just cur) fins' (total + overhead + len)
+                    | room >= minPiece || isNothing mcur && room > 0 -> do
+                        let (dats1, dats2) = splitData room dats
+                            (done', cur) = add dats1 False
+                        replaceSendStreamQ conn $
+                            TxStreamData s (off + fromIntegral room) dats2 (len - room) fin
+                        return $ result done' (Just cur) fins
+                    | otherwise -> return $ result done mcur fins
+    result _ Nothing _ = Nothing
+    result done (Just cur) fins =
+        let pieces = done [cur]
+         in Just $
+                StreamFrames
+                    { sfFrames = [StreamF (streamId s) off dats fin | Piece s off dats fin <- pieces]
+                    , sfFinished = fins
+                    , sfCarried = [s | Piece s _ _ _ <- pieces]
+                    }
     -- Giving the application a moment, so that what it is about to queue
     -- goes out in the same packet.
     peekMore = do
@@ -76,45 +111,13 @@ takeStreamFrames conn budget = do
                     peekLive
                 else return mx
         Nothing -> return mx
-    -- The frame being filled is that of the stream given, from the offset
-    -- given, and is made only once it is full.
-    loop
-        :: Stream
-        -> Offset
-        -> [StreamData]
-        -> Bool
-        -> Int
-        -> ([Frame] -> [Frame])
-        -> ([Stream] -> [Stream])
-        -> ([Stream] -> [Stream])
-        -> IO StreamFrames
-    loop s off dats fin total build sb cb = do
-        mx <- peekMore
-        case mx of
-            Nothing -> done
-            Just (TxStreamData s1 off1 dats1 len1 fin1) -> do
-                -- Entries of the same stream are merged into one frame,
-                -- any other stream needs a frame of its own.
-                -- Merged only where it follows on.
-                let sid = streamId s
-                    sid1 = streamId s1
-                    merged = sid == sid1 && off + fromIntegral (totalLen dats) == off1
-                    cost
-                        | merged = len1
-                        | otherwise = len1 + streamFrameMaxOverhead
-                    total1 = cost + total
-                if total1 <= budget
-                    then do
-                        _ <- takeSendStreamQ conn -- cf peekMore
-                        fin1' <- packFin conn s1 fin1 -- must be after takeSendStreamQ
-                        let sb1 = if fin1' then sb . (s1 :) else sb
-                        if merged
-                            then loop s1 off (dats ++ dats1) fin1' total1 build sb1 cb
-                            else loop s1 off1 dats1 fin1' total1 (build . (frame :)) sb1 (cb . (s1 :))
-                    else done
-      where
-        frame = StreamF (streamId s) off dats fin
-        done = return $ StreamFrames (build [frame]) (sb []) (cb [])
+
+-- | A STREAM frame being filled: its stream, offset, data and FIN.
+data Piece = Piece Stream Offset [StreamData] Bool
+
+-- | Below this, the room left in a packet is not worth a piece of an entry.
+minPiece :: Int
+minPiece = 32
 
 -- | Taking the FIN queued right after, if it is for the same stream.
 packFin :: HasSession c => c -> Stream -> Bool -> IO Bool
