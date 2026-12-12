@@ -125,7 +125,8 @@ connection ServerConfig{..} server stopping s = do
                     sdata{TLS.sessionAppData = Just $ encodeTransportParameters mine}
             }
     accept0RTT sdata =
-        case TLS.sessionAppData sdata >>= either (const Nothing) Just . decodeTransportParameters of
+        case TLS.sessionAppData sdata
+            >>= either (const Nothing) Just . decodeTransportParameters of
             Just old -> not $ lowers0RTTLimits old mine
             Nothing -> False
     -- tls takes an empty answer for none.

@@ -5,9 +5,9 @@ module TLSSpec where
 
 import Control.Concurrent
 import Control.Concurrent.STM
-import Data.IORef
 import qualified Control.Exception as E
 import qualified Data.ByteString as BS
+import Data.IORef
 import Network.Socket
 import qualified Network.TLS as TLS
 import System.Timeout (timeout)

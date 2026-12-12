@@ -7,8 +7,8 @@ import Control.Concurrent.STM
 import qualified Control.Exception as E
 import Control.Monad (forever, void)
 import qualified Data.ByteString as BS
-import System.Timeout (timeout)
 import Network.Socket (SockAddr (..))
+import System.Timeout (timeout)
 import Test.Hspec
 
 import Network.QMux.ByteStream
@@ -139,17 +139,19 @@ spec = describe "runSession" $ do
             Left (ConnectionIsTimeout _) -> return ()
             _ -> expectationFailure $ "not timed out: " ++ show (fmap streamId r)
     it
-        "closes with PROTOCOL_VIOLATION when the first frame is not QX_TRANSPORT_PARAMETERS" $ within $ do
-        (bsC, bsS) <- newByteStreamPair
-        _ <- forkIO $ do
-            -- The peer: a record of PADDING, then waiting for what comes.
-            bss <- encodeRecord defaultMaxRecordSize [QFrame $ Padding 1]
-            _ <- bsSendWith bsS bss retry
-            return ()
-        r <- tryQ $ runSession Client defaultConfig bsC acceptStream
-        case r of
-            Left (TransportErrorIsSent ProtocolViolation _) -> return ()
-            _ -> expectationFailure "no PROTOCOL_VIOLATION"
+        "closes with PROTOCOL_VIOLATION when the first frame is not QX_TRANSPORT_PARAMETERS"
+        $ within
+        $ do
+            (bsC, bsS) <- newByteStreamPair
+            _ <- forkIO $ do
+                -- The peer: a record of PADDING, then waiting for what comes.
+                bss <- encodeRecord defaultMaxRecordSize [QFrame $ Padding 1]
+                _ <- bsSendWith bsS bss retry
+                return ()
+            r <- tryQ $ runSession Client defaultConfig bsC acceptStream
+            case r of
+                Left (TransportErrorIsSent ProtocolViolation _) -> return ()
+                _ -> expectationFailure "no PROTOCOL_VIOLATION"
     describe "keepAlive" $ do
         let conf =
                 defaultConfig

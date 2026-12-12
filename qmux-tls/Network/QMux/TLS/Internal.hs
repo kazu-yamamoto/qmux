@@ -11,8 +11,8 @@ module Network.QMux.TLS.Internal (
 import Control.Concurrent.STM
 import qualified Control.Exception as E
 import Data.ByteString (ByteString)
-import Data.IORef
 import qualified Data.ByteString.Lazy as LBS
+import Data.IORef
 import Network.QMux
 import Network.Socket
 import qualified Network.TLS as TLS
