@@ -11,6 +11,7 @@ module Network.QMux.Stream.Types (
     RecvStreamQ (..),
     RxStreamData (..),
     Reass (..),
+    Frag (..),
     Length,
     syncFinTx,
     waitFinTx,
@@ -20,6 +21,7 @@ module Network.QMux.Stream.Types (
 import Control.Concurrent.STM
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Sequence (Seq)
 import Network.Control
 
 import Network.QMux.Imports
@@ -132,10 +134,18 @@ data RxStreamData = RxStreamData
 
 -- | What a stream holds past the point it has delivered in order.
 data Reass = Reass
-    { reassPieces :: Map Offset StreamData
-    -- ^ Disjoint, and each starting past the delivered offset
+    { reassFrags :: Map Offset Frag
+    -- ^ Keyed by where each starts: disjoint, never adjacent, and each
+    --   starting past the delivered offset
     , reassFin :: Maybe Offset
     -- ^ Where the stream ends, once a FIN is held but not yet delivered
+    }
+
+-- | Contiguous octets held, from its key in 'reassFrags' to 'fragEnd'.
+data Frag = Frag
+    { fragEnd :: Offset
+    , fragData :: Seq StreamData
+    -- ^ Not copied when joined, except where a chunk is small
     }
 
 ----------------------------------------------------------------
