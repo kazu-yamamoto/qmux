@@ -515,7 +515,7 @@ writer q = do
         ctrls <- atomically $ flushTQueue qControlQ
         dgrams <- case mlim of
             Nothing -> return []
-            Just _ -> atomically $ takeDatagrams (budget - sizeOf ctrls) []
+            Just _ -> atomically $ takeDatagrams (budget - sizeOf ctrls) id
         let used = sizeOf ctrls + sum (map datagramSize dgrams)
             room = budget - used
         msf <- case mlim of
@@ -527,16 +527,18 @@ writer q = do
             then return True
             else do
                 ok <- sendRecord qframes
-                when ok $ mapM_ (mapM_ syncFinTx . sfFinished) msf
+                case msf of
+                    Just sf | ok -> mapM_ syncFinTx $ sfFinished sf
+                    _ -> return ()
                 return ok
-    takeDatagrams room acc = do
+    takeDatagrams room build = do
         mx <- tryPeekTQueue qDatagramQ
         case mx of
             Just dat
                 | datagramSize dat <= room -> do
                     _ <- readTQueue qDatagramQ
-                    takeDatagrams (room - datagramSize dat) (dat : acc)
-            _ -> return $ reverse acc
+                    takeDatagrams (room - datagramSize dat) (build . (dat :))
+            _ -> return $ build []
     datagramSize dat = 1 + 8 + BS.length dat
     -- Control frames are small; an upper bound.
     sizeOf = sum . map frameSize
