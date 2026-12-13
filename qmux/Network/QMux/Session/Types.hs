@@ -129,6 +129,8 @@ data Session = Session
       -- connection's window, for as long as the peer has not finished it.
       -- See 'Network.QUIC.Connection.StreamTable.departStream'.
       departedStreams   :: TVar (Int64Map Departed)
+    , -- | What all the streams hold out of order, as 'reassCost' charges it.
+      reassCostTotal    :: IORef Int
     , myStreamId        :: TVar Concurrency -- C:0 S:1
     , myUniStreamId     :: TVar Concurrency -- C:2 S:3
     , peerStreamId      :: IORef Concurrency -- C:1 S:0
@@ -154,6 +156,7 @@ newSession sessionRole sessionMyLimits recvDatagramQ sessionTransport sessionHoo
     sendStreamQ       <- newTQueueIO
     streamTable       <- newTVarIO emptyStreamTable
     departedStreams   <- newTVarIO IntMap.empty
+    reassCostTotal    <- newIORef 0
     myStreamId        <- newTVarIO (newConcurrency sessionRole Bidirectional 0)
     myUniStreamId     <- newTVarIO (newConcurrency sessionRole Unidirectional 0)
     peerStreamId      <- newIORef peerConcurrency

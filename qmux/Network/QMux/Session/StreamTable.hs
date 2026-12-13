@@ -95,8 +95,9 @@ resetTxStreamLimits (toSession -> Session{..}) serverParams = do
                 serverInitial sid serverParams
 
 delStream :: HasSession c => c -> Stream -> IO ()
-delStream (toSession -> Session{..}) strm =
+delStream (toSession -> Session{..}) strm = do
     atomically $ modifyTVar' streamTable $ deleteStream $ streamId strm
+    dropReass strm
 
 ----------------------------------------------------------------
 
@@ -121,6 +122,7 @@ departStream conn strm = do
     -- The application's own, which only it moves.
     consumed <- getRxConsumed strm
     lim <- getRxMaxStreamData strm
+    dropReass strm
     atomically $ do
         modifyTVar' (streamTable (toSession conn)) $ deleteStream sid
         owed <- takeRxOwedSTM strm consumed

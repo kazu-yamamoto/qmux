@@ -54,7 +54,12 @@ module Network.QMux.Stream (
     putRxCryptoData,
     FlowCntl (..),
     tryReassemble,
-    maxReassFragments,
+    reassCost,
+    dropReass,
+    reassFragmentCost,
+    reassWindowFactor,
+    Reass (..),
+    emptyReass,
 
     -- * Table
     StreamTable,

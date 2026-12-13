@@ -81,6 +81,7 @@ test-suite spec
     other-modules:
         ParametersSpec
         RecordSpec
+        ReassSpec
         RunSpec
     default-language:   Haskell2010
     default-extensions: Strict StrictData
