@@ -6,12 +6,14 @@ module Network.QMux.Socket.Run (
     connectTCP,
     listenTCP,
     serveSockets,
+    setUserTimeout,
 ) where
 
 import Control.Concurrent (threadDelay)
 import Control.Concurrent.STM
 import qualified Control.Exception as E
 import Control.Monad (forM, forM_, void)
+import Network.QMux (Config (..), Milliseconds (..), TransportParameters (..))
 import Network.Socket
 import System.ThreadManager
 
@@ -92,3 +94,15 @@ serveSockets grace stop lsocks server = do
 noDelay :: Socket -> IO ()
 noDelay s =
     setSocketOption s NoDelay 1 `E.catch` \(_ :: E.IOException) -> return ()
+
+-- | Limiting how long TCP retransmits unacknowledged data to our idle
+--   timeout: QMux cannot see acknowledgments, so a peer which is gone is
+--   TCP's to notice (quicwg/qmux#81).  Nothing where it is not supported.
+setUserTimeout :: Config -> Socket -> IO ()
+setUserTimeout conf s
+    | ms > 0 && isSupportedSocketOption UserTimeout =
+        setSocketOption s UserTimeout (fromIntegral ms)
+            `E.catch` \(_ :: E.IOException) -> return ()
+    | otherwise = return ()
+  where
+    Milliseconds ms = tpMaxIdleTimeout $ confParameters conf

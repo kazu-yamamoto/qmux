@@ -14,6 +14,7 @@ import Data.ByteString (ByteString)
 import qualified Data.ByteString.Lazy as LBS
 import Data.IORef
 import Network.QMux
+import Network.QMux.Socket.Run (setUserTimeout)
 import Network.Socket
 import qualified Network.TLS as TLS
 
@@ -79,6 +80,7 @@ sessionOver
     -> (Connection -> IO a)
     -> IO a
 sessionOver role conf stopping s ctx proto ref body = do
+    setUserTimeout conf s
     local <- getSocketName s `E.onException` TLS.contextClose ctx
     remote <- getPeerName s `E.onException` TLS.contextClose ctx
     runSession role conf (tlsByteStream ctx (local, remote)) $ \sess ->

@@ -11,6 +11,7 @@ module Network.QMux.Socket.Internal (
 import Control.Concurrent.STM
 import qualified Control.Exception as E
 import Network.QMux
+import Network.QMux.Socket.Run (setUserTimeout)
 import Network.Socket
 import qualified Network.Socket.ByteString as NSB
 
@@ -55,6 +56,7 @@ socketByteStream' s local remote =
 sessionOn
     :: Role -> Config -> STM () -> Socket -> (Connection -> IO a) -> IO a
 sessionOn role conf stopping s body = do
+    setUserTimeout conf s
     local <- getSocketName s `E.onException` close s
     remote <- getPeerName s `E.onException` close s
     runSession role conf (socketByteStream' s local remote) $ \sess ->

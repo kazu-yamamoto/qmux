@@ -18,7 +18,9 @@ import Control.Concurrent.STM
 import qualified Control.Exception as E
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Short as Short
+import GHC.IO.Exception (IOErrorType (TimeExpired))
 import System.IO (fixIO)
+import System.IO.Error (ioeGetErrorType)
 import System.ThreadManager (
     Managed,
     forkManagedResult,
@@ -330,7 +332,7 @@ reader q = loop "" True
         case er of
             Left (e :: E.SomeException)
                 | isAsyncException e -> E.throwIO e
-                | otherwise -> endWith q ConnectionIsReset Nothing
+                | otherwise -> endWith q (transportFailure e) Nothing
             Right (Left Timeout) -> endWith q (ConnectionIsTimeout "idle timeout") Nothing
             Right (Left Abandon) -> return ()
             Right (Right bs)
@@ -458,15 +460,15 @@ writer q = do
                 | isAsyncException e -> E.throwIO e
                 | otherwise -> do
                     atomically $ writeTVar qClosed True
-                    endWith q ConnectionIsReset Nothing
+                    endWith q (transportFailure e) Nothing
                     return False
             Right (Left ()) -> do
                 atomically $ writeTVar qClosed True
                 return False
             Right (Right ()) -> do
-                -- Not for QX_PING alone: a peer which is gone and never
-                -- answers would otherwise never time out.
-                unless (all isPing qframes) $ W.update id qIdle
+                -- Any record, QX_PING alone too (draft Sec 7.1): a peer
+                -- which is gone is the underlying transport's to notice.
+                W.update id qIdle
                 return True
     loop = do
         next <-
@@ -489,8 +491,6 @@ writer q = do
             Right () -> do
                 ok <- sendSome
                 when ok loop
-    isPing QxPing{} = True
-    isPing _ = False
     graceful mframe = (== mframe) . Just <$> normalClose q
     flush = do
         more <- atomically $ (True <$ work) `orElse` return False
@@ -550,3 +550,11 @@ writer q = do
     shutdown = do
         bsShutdownWith qStream $ join (readTVar qCloseDeadline)
         atomically $ writeTVar qClosed True
+
+-- | Why the underlying transport failed: TCP giving up on unacknowledged
+--   data (ETIMEDOUT, e.g. past TCP_USER_TIMEOUT) is a timeout, the rest
+--   a reset.
+transportFailure :: E.SomeException -> QUICException
+transportFailure e = case E.fromException e of
+    Just ioe | ioeGetErrorType ioe == TimeExpired -> ConnectionIsTimeout "transport timeout"
+    _ -> ConnectionIsReset

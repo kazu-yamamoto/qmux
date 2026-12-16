@@ -171,13 +171,17 @@ spec = describe "runSession" $ do
                     )
                     echo
             r `shouldBe` "alive"
-        it "still times out a peer which never answers" $ within $ do
+        -- Every record sent resets the idle timer, QX_PING too (draft Sec
+        -- 7.1): a peer which is gone is the transport's to notice (#81).
+        it "leaves a peer which never answers to the transport" $ within $ do
             r <- withSilentPeer [] $ \bs ->
-                tryQ $ runSession Client conf bs $ \sess ->
-                    keepAlive sess $ acceptStream sess
+                timeout 1500000 $
+                    tryQ $
+                        runSession Client conf bs $ \sess ->
+                            keepAlive sess $ acceptStream sess
             case r of
-                Left (ConnectionIsTimeout _) -> return ()
-                _ -> expectationFailure "not timed out"
+                Nothing -> return ()
+                Just _ -> expectationFailure "ended by the idle timer"
     it "closes with PROTOCOL_VIOLATION on a QX_PING response to nothing" $ within $ do
         r <- withSilentPeer [QxPingResponse 1] $ \bs ->
             tryQ $ runSession Client defaultConfig bs acceptStream
