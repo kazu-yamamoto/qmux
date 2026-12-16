@@ -115,16 +115,21 @@ runOn ClientConfig{..} s client = do
             else return ccCAStore
     ref <- newIORef defaultResumptionInfo
     ctx <- TLS.contextNew s (params ref caStore) `E.onException` close s
-    proto <- handshake ctx `E.onException` TLS.contextClose ctx
-    let conf =
+    (proto, offered) <- handshake ctx `E.onException` TLS.contextClose ctx
+    mreplay <- if offered then Just <$> newReplay else return Nothing
+    -- Writing under the remembered limits only if tls sends early data.
+    let remembered = if offered then resumptionParameters ccResumption else Nothing
+        conf =
             ccConfig
-                { confRemembered =
-                    if use0RTT then resumptionParameters ccResumption else Nothing
+                { confRemembered = remembered
                 , confOnPeerParameters = \tp -> do
+                    case mreplay of
+                        Just rp -> replayIfRejected ctx rp $ maybe False (`lowers0RTTLimits` tp) remembered
+                        Nothing -> return ()
                     modifyIORef' ref $ \ri -> ri{resumptionParameters = Just tp}
                     confOnPeerParameters ccConfig tp
                 }
-    sessionOver Client conf retry s ctx proto ref client
+    sessionOver Client conf mreplay retry s ctx proto ref client
   where
     use0RTT = ccUse0RTT && is0RTTPossible ccResumption
     -- Early data goes out with the protocol of the session resumed.
@@ -148,6 +153,8 @@ runOn ClientConfig{..} s client = do
             , TLS.clientWantSessionResumeList =
                 maybe [] (: []) $ resumptionSession ccResumption
             , TLS.clientUseEarlyData = use0RTT
+            , -- Rejected early data is re-sent by us (draft Sec 8.2).
+              TLS.clientResendEarlyData = False
             , TLS.clientHooks =
                 TLS.defaultClientHooks
                     { TLS.onSuggestALPN = return $ Just ccALPN
@@ -166,10 +173,11 @@ runOn ClientConfig{..} s client = do
         case r of
             Left () -> E.throwIO $ ConnectionIsTimeout "TLS handshake"
             Right () -> do
+                offered <- if use0RTT then TLS.isEarlyDataOffered ctx else return False
                 -- With early data, the handshake goes on under QMux.
                 mproto <-
-                    if use0RTT then return earlyALPN else TLS.getNegotiatedProtocol ctx
+                    if offered then return earlyALPN else TLS.getNegotiatedProtocol ctx
                 case mproto of
                     -- Sec 8.1: no application protocol, no connection.
-                    Just proto | proto `elem` ccALPN -> return proto
+                    Just proto | proto `elem` ccALPN -> return (proto, offered)
                     _ -> E.throwIO $ ConnectionIsClosed "no application protocol"

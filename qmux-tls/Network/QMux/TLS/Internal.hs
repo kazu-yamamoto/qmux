@@ -1,4 +1,6 @@
+{-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TupleSections #-}
 
 module Network.QMux.TLS.Internal (
     Connection (..),
@@ -6,8 +8,12 @@ module Network.QMux.TLS.Internal (
     waitServerStoppingSTM,
     tlsByteStream,
     sessionOver,
+    Replay,
+    newReplay,
+    replayIfRejected,
 ) where
 
+import Control.Concurrent.MVar
 import Control.Concurrent.STM
 import qualified Control.Exception as E
 import Data.ByteString (ByteString)
@@ -50,14 +56,52 @@ getHandshakeMode conn =
 waitServerStoppingSTM :: Connection -> STM ()
 waitServerStoppingSTM = connServerStopping
 
+-- | What a client sending early data keeps of its writes until it knows
+--   whether the server took them.  tls drops early data rejected and what
+--   follows until we let it send again (no resend).
+data Replay = Replay
+    { rpLock :: MVar ()
+    , rpCopy :: IORef (Maybe [ByteString])
+    -- ^ The writes so far, the last first; 'Nothing' once known
+    }
+
+newReplay :: IO Replay
+newReplay = Replay <$> newMVar () <*> newIORef (Just [])
+
+-- | Once the server's parameters are in, so the client Finished is out:
+--   if the early data was rejected, re-sending all that was written, as
+--   it was, unless the server now allows less than it was written under.
+replayIfRejected :: TLS.Context -> Replay -> Bool -> IO ()
+replayIfRejected ctx Replay{..} lowered = do
+    rejected <- atomically $ TLS.earlyDataRejectedSTM ctx
+    withMVar rpLock $ \_ -> do
+        mcopy <- atomicModifyIORef' rpCopy (Nothing,)
+        case mcopy of
+            Just written | rejected && not lowered -> do
+                TLS.allowSendAfterRejectedEarlyData ctx
+                TLS.sendData ctx (LBS.fromChunks $ reverse written)
+                    `E.catch` \(e :: E.SomeException) ->
+                        case E.fromException e of
+                            Just (E.SomeAsyncException _) -> E.throwIO e
+                            Nothing -> return ()
+            _ -> return ()
+
 -- | A TLS context as the byte stream under QMux, with our address and
 --   the peer's.  The end of the peer's sending side is its close_notify,
 --   and ours is our close_notify.
-tlsByteStream :: TLS.Context -> (SockAddr, SockAddr) -> ByteStream
-tlsByteStream ctx addrs =
+tlsByteStream
+    :: Maybe Replay -> TLS.Context -> (SockAddr, SockAddr) -> ByteStream
+tlsByteStream mreplay ctx addrs =
     ByteStream
         { bsRecvWith = TLS.recvDataWith ctx
-        , bsSendWith = \bss -> TLS.sendDataWith ctx (LBS.fromChunks bss)
+        , bsSendWith = case mreplay of
+            Nothing -> \bss -> TLS.sendDataWith ctx (LBS.fromChunks bss)
+            Just Replay{..} -> \bss giveUp -> withMVar rpLock $ \_ -> do
+                r <- TLS.sendDataWith ctx (LBS.fromChunks bss) giveUp
+                case r of
+                    Right () -> modifyIORef' rpCopy $ fmap (reverse bss ++)
+                    Left _ -> return ()
+                return r
         , bsShutdownWith = \giveUp ->
             TLS.byeWith ctx giveUp `E.catch` \(e :: E.SomeException) ->
                 case E.fromException e of
@@ -72,6 +116,7 @@ tlsByteStream ctx addrs =
 sessionOver
     :: Role
     -> Config
+    -> Maybe Replay
     -> STM ()
     -> Socket
     -> TLS.Context
@@ -79,9 +124,9 @@ sessionOver
     -> IORef ResumptionInfo
     -> (Connection -> IO a)
     -> IO a
-sessionOver role conf stopping s ctx proto ref body = do
+sessionOver role conf mreplay stopping s ctx proto ref body = do
     setUserTimeout conf s
     local <- getSocketName s `E.onException` TLS.contextClose ctx
     remote <- getPeerName s `E.onException` TLS.contextClose ctx
-    runSession role conf (tlsByteStream ctx (local, remote)) $ \sess ->
+    runSession role conf (tlsByteStream mreplay ctx (local, remote)) $ \sess ->
         body $ Connection sess local remote proto stopping ref ctx

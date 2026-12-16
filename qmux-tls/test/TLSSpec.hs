@@ -30,6 +30,14 @@ echo conn = do
     recvAll s >>= sendStream s
     closeStream s
 
+-- | 'echo' for every stream, until the client is done.
+echoAll :: Connection -> IO ()
+echoAll conn = do
+    r <- E.try $ echo conn
+    case r of
+        Left (_ :: E.SomeException) -> return ()
+        Right () -> echoAll conn
+
 ask :: Connection -> BS.ByteString -> IO BS.ByteString
 ask conn dat = do
     s <- stream conn
@@ -144,6 +152,24 @@ spec = describe "QMux over TLS" $ do
                     return (a, alpn conn, m)
                 r `shouldBe` (dat, "qmux-test", Just TLS.RTT0)
             readIORef once `shouldReturn` 1
+        it "re-sends early data the server rejects" $ within $ do
+            (mgr, _, _) <- sessionManager
+            let modify sc = sc{S.scSessionManager = mgr, S.scUse0RTT = True}
+            withServer' modify echoAll $ \port -> do
+                let cc = (clientConfig port){C.ccUse0RTT = True}
+                ri <- C.run cc $ \conn -> ask conn "1" >> C.getResumptionInfo conn
+                let use dat = C.run cc{C.ccResumption = ri} $ \conn -> do
+                        a <- ask conn dat
+                        b <- ask conn "after"
+                        m <- getHandshakeMode conn
+                        return (a, b, m)
+                use "2" `shouldReturn` ("2", "after", Just TLS.RTT0)
+                -- The ticket again: early data is taken only once.
+                mapM_
+                    ( \dat ->
+                        use dat `shouldReturn` (dat, "after", Just TLS.FullHandshake)
+                    )
+                    ["small", BS.replicate 100000 0x65]
 
 -- | A session manager in memory, counting resumptions with and without
 --   early data.

@@ -99,7 +99,7 @@ connection ServerConfig{..} server stopping s = do
     ctx <- TLS.contextNew s (params chosen) `E.onException` close s
     proto <- handshake ctx chosen `E.onException` TLS.contextClose ctx
     ref <- newIORef defaultResumptionInfo
-    sessionOver Server scConfig stopping s ctx proto ref server
+    sessionOver Server scConfig Nothing stopping s ctx proto ref server
   where
     mine = confParameters scConfig
     params chosen =

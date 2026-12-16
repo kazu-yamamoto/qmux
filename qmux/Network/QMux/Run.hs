@@ -391,7 +391,7 @@ reader q = loop "" True
         Left why -> closeConnection qSession TransportParameterError why
         Right tp -> do
             case confRemembered qConfig of
-                -- RFC 9000 Sec 7.4.1.  tls resends 0-RTT data rejected as
+                -- RFC 9000 Sec 7.4.1.  0-RTT data rejected is re-sent as
                 -- it was, so the server is held to them in either case.
                 Just old
                     | lowers0RTTLimits old tp ->
