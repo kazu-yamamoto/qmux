@@ -15,7 +15,10 @@ param :: BS.ByteString -> BS.ByteString -> BS.ByteString
 param k v = k <> BS.singleton (fromIntegral $ BS.length v) <> v
 
 spec :: Spec
-spec = describe "decodeTransportParameters" $ do
+spec = decodeSpec >> lowersSpec
+
+decodeSpec :: Spec
+decodeSpec = describe "decodeTransportParameters" $ do
     it "gives back what was encoded" $ do
         let tp =
                 defaultTransportParameters
@@ -53,3 +56,12 @@ spec = describe "decodeTransportParameters" $ do
     it "keeps the idle timeout" $
         fmap tpMaxIdleTimeout (decodeTransportParameters $ param "\x01" "\x40\x64")
             `shouldBe` Right (Milliseconds 100)
+
+lowersSpec :: Spec
+lowersSpec = describe "lowers0RTTLimits" $ do
+    let tp = defaultTransportParameters{tpMaxRecordSize = 65536}
+    it "takes a smaller max_record_size as lower" $
+        lowers0RTTLimits tp tp{tpMaxRecordSize = 16382} `shouldBe` True
+    it "takes the same or larger as not lower" $ do
+        lowers0RTTLimits tp tp `shouldBe` False
+        lowers0RTTLimits tp tp{tpMaxRecordSize = 100000} `shouldBe` False

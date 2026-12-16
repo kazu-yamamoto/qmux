@@ -247,9 +247,7 @@ sendDatagram'
     -> IO ()
 sendDatagram' remembered peerVar dq dat = do
     mpeer <- readTVarIO peerVar
-    -- Records stay within the default size until the peer's parameters.
-    let size0 p = p{tpMaxRecordSize = defaultMaxRecordSize}
-    case mpeer <|> (size0 <$> remembered) of
+    case mpeer <|> remembered of
         Nothing -> E.throwIO $ ConnectionIsClosed "Cannot send DATAGRAM yet"
         Just peer -> do
             let limit = tpMaxDatagramFrameSize peer
@@ -452,7 +450,8 @@ writer q = do
             `orElse` join (readTVar qCloseDeadline)
     sendRecord qframes = do
         mpeer <- readTVarIO qPeerParams
-        let siz = maybe defaultMaxRecordSize tpMaxRecordSize mpeer
+        -- In 0-RTT, the size remembered.
+        let siz = maybe defaultMaxRecordSize tpMaxRecordSize $ mpeer <|> confRemembered qConfig
         bss <- encodeRecord siz qframes
         r <- E.try $ bsSendWith qStream bss giveUp
         case r of
@@ -509,9 +508,9 @@ writer q = do
         check $ ctrl || (known && (strm || dgram))
     sendSome = do
         mpeer <- readTVarIO qPeerParams
-        let budget = maybe defaultMaxRecordSize tpMaxRecordSize mpeer
-            -- Sending under the remembered limits until the peer's own.
-            mlim = mpeer <|> confRemembered qConfig
+        -- Sending under the remembered limits until the peer's own.
+        let mlim = mpeer <|> confRemembered qConfig
+            budget = maybe defaultMaxRecordSize tpMaxRecordSize mlim
         ctrls <- atomically $ flushTQueue qControlQ
         dgrams <- case mlim of
             Nothing -> return []

@@ -189,11 +189,13 @@ decodeList bs =
                 go rbuf (build . ((key, val) :))
 
 -- | Whether the parameters are below those remembered for 0-RTT
---   (RFC 9000 Sec 7.4.1, RFC 9221 Sec 3).
+--   (RFC 9000 Sec 7.4.1, RFC 9221 Sec 3).  max_record_size is remembered
+--   too, as max_udp_payload_size is in QUIC (quicwg/qmux#75).
 lowers0RTTLimits :: TransportParameters -> TransportParameters -> Bool
 lowers0RTTLimits old new =
     or [f (tpLimits new) < f (tpLimits old) | f <- limits]
         || tpMaxDatagramFrameSize new < tpMaxDatagramFrameSize old
+        || tpMaxRecordSize new < tpMaxRecordSize old
   where
     limits =
         [ limMaxData

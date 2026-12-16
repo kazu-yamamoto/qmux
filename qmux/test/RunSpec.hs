@@ -300,6 +300,24 @@ spec = describe "runSession" $ do
                 recvAll s
             r `shouldBe` "early"
             takeMVar got `shouldReturn` defaultTransportParameters
+        it "writes records of the size remembered" $ within $ do
+            (bsC, bsS) <- newByteStreamPair
+            let tp = defaultTransportParameters{tpMaxRecordSize = 65536}
+                conf = defaultConfig{confRemembered = Just tp}
+            -- The peer says nothing: the client is in 0-RTT throughout.
+            _ <- forkIO $ void $ tryQ $ runSession Client conf bsC $ \sess -> do
+                s <- stream sess
+                sendStream s $ BS.replicate 40000 0x61
+                threadDelay 10000000
+            let largest buf = case parseRecord 65536 buf of
+                    Right (Parsed frames rest)
+                        | BS.length frames > defaultMaxRecordSize -> return $ BS.length frames
+                        | otherwise -> largest rest
+                    _ -> do
+                        bs <- either (const "") id <$> bsRecvWith bsS retry
+                        largest (buf <> bs)
+            siz <- largest ""
+            siz `shouldSatisfy` (<= 65536)
         it "closes with PROTOCOL_VIOLATION when the peer lowers them" $ within $ do
             let tp = defaultTransportParameters
                 low = tp{tpLimits = (tpLimits tp){limMaxData = 1000}}
