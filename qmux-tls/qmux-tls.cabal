@@ -43,7 +43,7 @@ library
         qmux >=0.0 && <0.1,
         qmux-socket >=0.0 && <0.1,
         stm >=2.5 && <2.6,
-        tls >=2.7 && <2.8
+        tls >=2.7.1 && <2.8
 
 test-suite spec
     type:               exitcode-stdio-1.0
