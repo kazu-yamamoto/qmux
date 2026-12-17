@@ -10,10 +10,9 @@ source-repository-package
   type: git
   location: https://github.com/haskell/network.git
   tag: 38d89a806daad8a620cdbf7d79da6846a1df50b9
--- tls 2.7 is not released yet; haskell-tls/hs-tls#710 for the early
--- data gate (no resend).
+-- tls 2.7 is not released yet (7896b28b has #710: early data gate).
 source-repository-package
   type: git
-  location: https://github.com/kazu-yamamoto/hs-tls.git
-  tag: 659e1d732485f165f80ad9e75b7db6516eee5f3c
+  location: https://github.com/haskell-tls/hs-tls.git
+  tag: 7896b28b47657ebaed5fa4fdc343b2a4367a80d0
   subdir: tls
