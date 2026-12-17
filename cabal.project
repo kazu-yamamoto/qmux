@@ -1,10 +1,4 @@
 packages: qmux qmux-socket qmux-tls qmux-pipe
--- time-manager 0.5.3 is not released yet.
-source-repository-package
-  type: git
-  location: https://github.com/kazu-yamamoto/wai.git
-  tag: 8e4aeec0c331390a4cac32e9932a691c27467133
-  subdir: time-manager
 -- network 4.0 is not released yet (38d89a8 has #672: UserTimeout).
 source-repository-package
   type: git
