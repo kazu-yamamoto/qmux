@@ -66,10 +66,10 @@ library
         base16-bytestring >=1.0 && <1.1,
         bytestring >=0.10,
         containers,
+        crypton >=2.1.0 && <2.4,
         network >=3.2.13 && <4.1,
         network-byte-order >=0.1.7 && <0.2,
         network-control >=0.2 && <0.3,
-        random >=1.2 && <1.4,
         stm >=2.5 && <2.6,
         time-manager >=0.5.3 && <0.6
 

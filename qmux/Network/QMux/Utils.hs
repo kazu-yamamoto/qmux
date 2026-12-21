@@ -4,7 +4,7 @@
 module Network.QMux.Utils where
 
 import Control.Exception qualified as E
-import Control.Monad (replicateM)
+import Crypto.Random qualified as Crypto
 import Data.ByteString qualified as BS
 import Data.ByteString.Base16
 import Data.ByteString.Char8 qualified as C8
@@ -12,6 +12,7 @@ import Data.ByteString.Internal (ByteString (..))
 import Data.ByteString.Short (ShortByteString)
 import Data.ByteString.Short qualified as Short
 import Data.Char (chr)
+import Data.IORef
 #if __GLASGOW_HASKELL__ < 910
 import Data.List (foldl')
 #endif
@@ -21,7 +22,7 @@ import Foreign.Ptr (Ptr, plusPtr)
 #if !MIN_VERSION_base(4,17,0)
 import Data.Bits (Bits, unsafeShiftL, unsafeShiftR)
 #endif
-import System.Random (randomIO)
+import System.IO.Unsafe (unsafePerformIO)
 
 #if !MIN_VERSION_base(4,17,0)
 -- Data.Bits has them from base 4.17 (GHC 9.4) on.
@@ -54,11 +55,22 @@ enc16s = Short.toShort . encode . Short.fromShort
 shortToString :: ShortByteString -> String
 shortToString = map (chr . fromIntegral) . Short.unpack
 
-getRandomOneByte :: IO Word8
-getRandomOneByte = randomIO
+-- | A CSPRNG seeded from the system's entropy: connection IDs, path
+--   challenges and the like must not be predictable.  Asking the system
+--   each time would cost a system call each.
+theDRG :: IORef Crypto.ChaChaDRG
+theDRG = unsafePerformIO $ Crypto.drgNew >>= newIORef
+{-# NOINLINE theDRG #-}
+
+getRandomBytesBS :: Int -> IO ByteString
+getRandomBytesBS n = atomicModifyIORef' theDRG $ \g ->
+    let (bs, g') = Crypto.randomBytesGenerate n g in (g', bs)
 
 getRandomBytes :: Int -> IO ShortByteString
-getRandomBytes n = Short.pack <$> replicateM n getRandomOneByte
+getRandomBytes n = Short.toShort <$> getRandomBytesBS n
+
+getRandomOneByte :: IO Word8
+getRandomOneByte = BS.head <$> getRandomBytesBS 1
 
 {-# INLINE totalLen #-}
 totalLen :: [ByteString] -> Int
