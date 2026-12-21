@@ -39,7 +39,7 @@ module Network.QMux.TLS.Client (
 ) where
 
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Data.ByteString (ByteString)
 import Data.IORef
 import Data.X509.CertificateStore (CertificateStore, isEmptyCertificateStore)
@@ -48,7 +48,7 @@ import Network.QMux.Socket.Run (connectTCP)
 import Network.QMux.TLS.Internal
 import Network.QMux.TLS.Resumption
 import Network.Socket
-import qualified Network.TLS as TLS
+import Network.TLS qualified as TLS
 import System.X509 (getSystemCertificateStore)
 
 -- | Where to connect, how to make the TLS connection, and how to run

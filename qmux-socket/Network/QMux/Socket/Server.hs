@@ -22,7 +22,7 @@ module Network.QMux.Socket.Server (
 ) where
 
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Network.QMux
 import Network.QMux.Socket.Internal
 import Network.QMux.Socket.Run

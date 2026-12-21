@@ -10,7 +10,7 @@ module Network.QMux.Sender (
 ) where
 
 import Control.Concurrent (yield)
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 
 import Network.QMux.Imports
 import Network.QMux.Session

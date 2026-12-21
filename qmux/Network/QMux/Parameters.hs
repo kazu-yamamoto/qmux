@@ -13,9 +13,9 @@ module Network.QMux.Parameters (
     lowers0RTTLimits,
 ) where
 
-import qualified Control.Exception as E
-import qualified Data.ByteString as BS
-import qualified Data.Set as Set
+import Control.Exception qualified as E
+import Data.ByteString qualified as BS
+import Data.Set qualified as Set
 import System.IO.Unsafe (unsafeDupablePerformIO)
 
 import Network.QMux.Imports

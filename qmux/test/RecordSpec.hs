@@ -2,7 +2,7 @@
 
 module RecordSpec where
 
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Data.Either (isLeft)
 import Test.Hspec
 

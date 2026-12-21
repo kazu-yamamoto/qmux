@@ -15,9 +15,9 @@ module Network.QMux.Run (
 ) where
 
 import Control.Concurrent.STM
-import qualified Control.Exception as E
-import qualified Data.ByteString as BS
-import qualified Data.ByteString.Short as Short
+import Control.Exception qualified as E
+import Data.ByteString qualified as BS
+import Data.ByteString.Short qualified as Short
 import GHC.IO.Exception (IOErrorType (TimeExpired))
 import System.IO (fixIO)
 import System.IO.Error (ioeGetErrorType)
@@ -29,7 +29,7 @@ import System.ThreadManager (
     waitManagedSTM,
  )
 import System.Watchdog (Watchdog, WatchdogFor (..))
-import qualified System.Watchdog as W
+import System.Watchdog qualified as W
 
 import Network.QMux.ByteStream
 import Network.QMux.DatagramQ

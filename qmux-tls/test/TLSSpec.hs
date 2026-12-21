@@ -5,17 +5,17 @@ module TLSSpec where
 
 import Control.Concurrent
 import Control.Concurrent.STM
-import qualified Control.Exception as E
-import qualified Data.ByteString as BS
+import Control.Exception qualified as E
+import Data.ByteString qualified as BS
 import Data.IORef
 import Network.Socket
-import qualified Network.TLS as TLS
+import Network.TLS qualified as TLS
 import System.Timeout (timeout)
 import Test.Hspec
 
 import Network.QMux.TLS
-import qualified Network.QMux.TLS.Client as C
-import qualified Network.QMux.TLS.Server as S
+import Network.QMux.TLS.Client qualified as C
+import Network.QMux.TLS.Server qualified as S
 
 recvAll :: Stream -> IO BS.ByteString
 recvAll s = go []

@@ -18,7 +18,7 @@ module Network.QMux.Types.CID (
     cidInfoSRT,
 ) where
 
-import qualified Data.ByteString.Short as Short
+import Data.ByteString.Short qualified as Short
 
 import Network.QMux.Imports
 

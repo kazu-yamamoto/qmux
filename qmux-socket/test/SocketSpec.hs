@@ -5,9 +5,9 @@ module SocketSpec where
 
 import Control.Concurrent
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Control.Monad
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Network.Socket
 import System.Directory (getTemporaryDirectory, removeFile)
 import System.FilePath ((</>))
@@ -15,8 +15,8 @@ import System.Timeout (timeout)
 import Test.Hspec
 
 import Network.QMux.Socket
-import qualified Network.QMux.Socket.Client as C
-import qualified Network.QMux.Socket.Server as S
+import Network.QMux.Socket.Client qualified as C
+import Network.QMux.Socket.Server qualified as S
 
 recvAll :: Stream -> IO BS.ByteString
 recvAll s = go []

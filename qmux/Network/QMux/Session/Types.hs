@@ -5,7 +5,7 @@
 module Network.QMux.Session.Types where
 
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Network.Control (
     RxFlow,
     TxFlow,
@@ -19,9 +19,9 @@ import Network.QMux.Stream.Table
 import Network.QMux.Stream.Types
 import Network.QMux.Types
 import Network.QMux.Types.Int64Map (Int64Map)
-import qualified Network.QMux.Types.Int64Map as IntMap
+import Network.QMux.Types.Int64Map qualified as IntMap
 import Network.QMux.Types.Int64Set (Int64Set)
-import qualified Network.QMux.Types.Int64Set as IntSet
+import Network.QMux.Types.Int64Set qualified as IntSet
 import Network.QMux.Types.Role
 import Network.Socket (SockAddr)
 

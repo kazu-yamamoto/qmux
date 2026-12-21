@@ -8,7 +8,7 @@ module Network.QMux.Stream.Table (
 ) where
 
 import Network.QMux.Types.Int64Map (Int64Map)
-import qualified Network.QMux.Types.Int64Map as Map
+import Network.QMux.Types.Int64Map qualified as Map
 
 import Network.QMux.Stream.Types
 import Network.QMux.Types

@@ -9,13 +9,13 @@ module Network.QMux.TLS.Resumption (
     decodeResumptionInfo,
 ) where
 
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Data.ByteString.Builder (Builder)
-import qualified Data.ByteString.Builder as B
-import qualified Data.ByteString.Lazy as LBS
+import Data.ByteString.Builder qualified as B
+import Data.ByteString.Lazy qualified as LBS
 import Data.Maybe (isJust)
 import Network.QMux
-import qualified Network.TLS as TLS
+import Network.TLS qualified as TLS
 
 -- | What a client keeps from a connection to resume the next one.
 data ResumptionInfo = ResumptionInfo

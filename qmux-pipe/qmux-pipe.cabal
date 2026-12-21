@@ -22,7 +22,7 @@ source-repository head
 library
     exposed-modules:    Network.QMux.Pipe
     default-language:   Haskell2010
-    default-extensions: Strict StrictData
+    default-extensions: Strict StrictData ImportQualifiedPost
     ghc-options:        -Wall -Wcompat
     build-depends:
         base >=4.9 && <5,
@@ -42,7 +42,7 @@ test-suite spec
     hs-source-dirs:     test
     other-modules:      PipeSpec
     default-language:   Haskell2010
-    default-extensions: Strict StrictData
+    default-extensions: Strict StrictData ImportQualifiedPost
     ghc-options:        -Wall -threaded
     build-depends:
         base >=4.9 && <5,

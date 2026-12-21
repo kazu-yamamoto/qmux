@@ -17,8 +17,8 @@ module Network.QMux.Session.StreamTable (
 ) where
 
 import Control.Concurrent.STM
-import qualified Network.QMux.Types.Int64Map as IntMap
-import qualified Network.QMux.Types.Int64Set as IntSet
+import Network.QMux.Types.Int64Map qualified as IntMap
+import Network.QMux.Types.Int64Set qualified as IntSet
 
 import Network.QMux.Imports
 import Network.QMux.Session.Queue

@@ -4,8 +4,8 @@
 module PipeSpec where
 
 import Control.Concurrent
-import qualified Control.Exception as E
-import qualified Data.ByteString as BS
+import Control.Exception qualified as E
+import Data.ByteString qualified as BS
 import System.Posix.IO (FdOption (..), createPipe, queryFdOption)
 import System.Posix.Types (Fd)
 import System.Timeout (timeout)

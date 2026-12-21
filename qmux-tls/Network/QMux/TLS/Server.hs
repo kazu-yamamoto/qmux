@@ -34,7 +34,7 @@ module Network.QMux.TLS.Server (
 ) where
 
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Data.ByteString (ByteString)
 import Data.IORef
 import Network.QMux
@@ -42,7 +42,7 @@ import Network.QMux.Socket.Run (listenTCP, serveSockets)
 import Network.QMux.TLS.Internal
 import Network.QMux.TLS.Resumption
 import Network.Socket
-import qualified Network.TLS as TLS
+import Network.TLS qualified as TLS
 
 -- | Where to listen, how to make the TLS connections, and how to run
 --   QMux over them.

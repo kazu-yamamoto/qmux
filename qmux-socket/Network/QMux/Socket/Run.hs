@@ -11,7 +11,7 @@ module Network.QMux.Socket.Run (
 
 import Control.Concurrent (threadDelay)
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Control.Monad (forM, forM_, void)
 import Network.QMux (Config (..), Milliseconds (..), TransportParameters (..))
 import Network.Socket

@@ -15,14 +15,14 @@ module Network.QMux.TLS.Internal (
 
 import Control.Concurrent.MVar
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Data.ByteString (ByteString)
-import qualified Data.ByteString.Lazy as LBS
+import Data.ByteString.Lazy qualified as LBS
 import Data.IORef
 import Network.QMux
 import Network.QMux.Socket.Run (setUserTimeout)
 import Network.Socket
-import qualified Network.TLS as TLS
+import Network.TLS qualified as TLS
 
 import Network.QMux.TLS.Resumption
 

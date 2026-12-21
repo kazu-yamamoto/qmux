@@ -4,9 +4,9 @@ module RunSpec where
 
 import Control.Concurrent
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Control.Monad (forever, void)
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Network.Socket (SockAddr (..))
 import System.Timeout (timeout)
 import Test.Hspec

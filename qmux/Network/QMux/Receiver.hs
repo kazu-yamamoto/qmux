@@ -7,7 +7,7 @@ module Network.QMux.Receiver (
     processStreamFrame,
 ) where
 
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 
 import Network.QMux.Imports
 import Network.QMux.Session

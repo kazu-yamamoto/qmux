@@ -3,14 +3,14 @@
 
 module Network.QMux.Utils where
 
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Control.Monad (replicateM)
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Data.ByteString.Base16
-import qualified Data.ByteString.Char8 as C8
+import Data.ByteString.Char8 qualified as C8
 import Data.ByteString.Internal (ByteString (..))
 import Data.ByteString.Short (ShortByteString)
-import qualified Data.ByteString.Short as Short
+import Data.ByteString.Short qualified as Short
 import Data.Char (chr)
 #if __GLASGOW_HASKELL__ < 910
 import Data.List (foldl')
@@ -18,7 +18,21 @@ import Data.List (foldl')
 import Data.Word
 import Foreign.ForeignPtr (withForeignPtr)
 import Foreign.Ptr (Ptr, plusPtr)
+#if !MIN_VERSION_base(4,17,0)
+import Data.Bits (Bits, unsafeShiftL, unsafeShiftR)
+#endif
 import System.Random (randomIO)
+
+#if !MIN_VERSION_base(4,17,0)
+-- Data.Bits has them from base 4.17 (GHC 9.4) on.
+infixl 8 !<<.
+(!<<.) :: Bits a => a -> Int -> a
+(!<<.) = unsafeShiftL
+
+infixl 8 !>>.
+(!>>.) :: Bits a => a -> Int -> a
+(!>>.) = unsafeShiftR
+#endif
 
 -- GHC 8.0 does not provide fromRight.
 fromRight :: b -> Either a b -> b

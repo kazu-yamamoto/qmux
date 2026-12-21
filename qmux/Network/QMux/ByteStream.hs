@@ -10,7 +10,7 @@ module Network.QMux.ByteStream (
 ) where
 
 import Control.Concurrent.STM
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Network.Socket (SockAddr (..))
 
 import Network.QMux.Imports

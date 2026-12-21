@@ -13,10 +13,10 @@ module Network.QMux.Pipe (
 import Control.Concurrent (threadWaitReadSTM, threadWaitWriteSTM)
 import Control.Concurrent.MVar
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Control.Monad (when)
 import Data.ByteString (ByteString)
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Data.ByteString.Internal (createAndTrim)
 import Data.ByteString.Unsafe (unsafeUseAsCStringLen)
 import Data.IORef

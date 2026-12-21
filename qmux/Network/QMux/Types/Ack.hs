@@ -3,7 +3,7 @@ module Network.QMux.Types.Ack where
 import Data.Int (Int64)
 
 import Network.QMux.Types.Int64Set (Int64Set)
-import qualified Network.QMux.Types.Int64Set as IntSet
+import Network.QMux.Types.Int64Set qualified as IntSet
 
 type PacketNumber = Int64
 

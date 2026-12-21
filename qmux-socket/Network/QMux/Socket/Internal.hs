@@ -9,11 +9,11 @@ module Network.QMux.Socket.Internal (
 ) where
 
 import Control.Concurrent.STM
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 import Network.QMux
 import Network.QMux.Socket.Run (setUserTimeout)
 import Network.Socket
-import qualified Network.Socket.ByteString as NSB
+import Network.Socket.ByteString qualified as NSB
 
 -- | A QMux connection over a socket.
 data Connection = Connection

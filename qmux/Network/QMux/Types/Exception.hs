@@ -1,6 +1,6 @@
 module Network.QMux.Types.Exception where
 
-import qualified Control.Exception as E
+import Control.Exception qualified as E
 
 import Network.QMux.Imports
 import Network.QMux.Types.Error
