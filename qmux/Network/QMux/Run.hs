@@ -1,3 +1,4 @@
+{-# LANGUAGE MultiWayIf #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RecordWildCards #-}
@@ -14,6 +15,7 @@ module Network.QMux.Run (
     runSession,
 ) where
 
+import Control.Concurrent (MVar, newMVar, withMVar)
 import Control.Concurrent.STM
 import Control.Exception qualified as E
 import Data.ByteString qualified as BS
@@ -55,6 +57,14 @@ data Config = Config
     --   before its own arrive: 0-RTT (draft-ietf-quic-qmux-02 Sec 8.2)
     , confOnPeerParameters :: TransportParameters -> IO ()
     -- ^ Told the peer's parameters once they arrive, e.g. to remember them
+    , confEarlyDataRejected :: TransportParameters -> IO Bool
+    -- ^ With 'confRemembered', given the server's parameters when they
+    --   arrive: whether it rejected early data which the layer below
+    --   could not re-send, so the streams are to be reset.  It may throw
+    --   to end the connection instead, e.g. for another protocol.
+    , confSendAfterRejected :: IO ()
+    -- ^ Letting the layer below send again once the streams are reset,
+    --   if it held back what followed rejected early data
     }
 
 -- | 'defaultTransportParameters', a second for the peer's shutdown, and
@@ -66,6 +76,8 @@ defaultConfig =
         , confCloseGrace = 1000000
         , confRemembered = Nothing
         , confOnPeerParameters = \_ -> return ()
+        , confEarlyDataRejected = \_ -> return False
+        , confSendAfterRejected = return ()
         }
 
 ----------------------------------------------------------------
@@ -108,6 +120,9 @@ data QMux = QMux
     , qPingRecv :: IORef (Maybe Int64)
     , qNormalClose :: IORef (Maybe ApplicationProtocolError)
     -- ^ The code a normal end is closed with instead of NO_ERROR
+    , qSendLock :: MVar ()
+    -- ^ Held by the writer from taking frames to sending them, and by a
+    --   reset of the streams, which drops what is queued
     }
 
 -- | Running the application over a byte stream as one end of a QMux
@@ -177,6 +192,7 @@ newQMux qRole qConfig qStream = fixIO $ \ ~q -> do
     qNormalClose <- newIORef Nothing
     qPingSent <- newIORef 0
     qBusy <- newTVarIO 0
+    qSendLock <- newMVar ()
     let mine = confParameters qConfig
         idle = do
             peer <- readTVarIO qPeerParams
@@ -391,15 +407,18 @@ reader q = loop "" True
         Left why -> closeConnection qSession TransportParameterError why
         Right tp -> do
             case confRemembered qConfig of
-                -- RFC 9000 Sec 7.4.1.  0-RTT data rejected is re-sent as
-                -- it was, so the server is held to them in either case.
-                Just old
-                    | lowers0RTTLimits old tp ->
-                        closeConnection qSession ProtocolViolation "0-RTT limits lowered"
-                    | otherwise -> do
-                        setPeerLimits qSession $ tpLimits tp
-                        -- The first frame: nothing has raised these yet.
-                        resetTxStreamLimits qSession $ tpLimits tp
+                Just old -> do
+                    rejected <- confEarlyDataRejected qConfig tp
+                    if
+                        | rejected -> startOver tp
+                        -- RFC 9000 Sec 7.4.1: for 0-RTT accepted, or
+                        -- rejected and re-sent as it was.
+                        | lowers0RTTLimits old tp ->
+                            closeConnection qSession ProtocolViolation "0-RTT limits lowered"
+                        | otherwise -> do
+                            setPeerLimits qSession $ tpLimits tp
+                            -- The first frame: nothing has raised these yet.
+                            resetTxStreamLimits qSession $ tpLimits tp
                 Nothing -> setPeerLimits qSession $ tpLimits tp
             atomically $ writeTVar qPeerParams $ Just tp
             confOnPeerParameters qConfig tp
@@ -432,6 +451,16 @@ reader q = loop "" True
         _ -> processStreamFrame qSession frame
     -- Sec 7.3: our sending side is shut down without a frame.
     peerClosed why = endWith q why Nothing
+    -- draft-ietf-quic-qmux Sec 8.2: rejected early data is not sent.  The
+    -- streams start over under the server's parameters, and the first
+    -- frame sent from here is QX_TRANSPORT_PARAMETERS.
+    startOver tp = withMVar qSendLock $ \_ -> do
+        _ <- atomically $ (,) <$> flushTQueue qControlQ <*> flushTQueue qDatagramQ
+        resetStreamsForRejected qSession $ tpLimits tp
+        setPeerLimits qSession $ tpLimits tp
+        let mine = encodeTransportParameters $ confParameters qConfig
+        atomically $ writeTQueue qControlQ $ QxTransportParameters mine
+        confSendAfterRejected qConfig
 
 ----------------------------------------------------------------
 
@@ -440,7 +469,7 @@ reader q = loop "" True
 writer :: QMux -> IO ()
 writer q = do
     let tp = encodeTransportParameters $ confParameters qConfig
-    ok <- sendRecord [QxTransportParameters tp]
+    ok <- withMVar qSendLock $ \_ -> sendRecord [QxTransportParameters tp]
     if ok then loop else shutdown
   where
     QMux{..} = q
@@ -488,14 +517,14 @@ writer q = do
                         else return False
                 when ok shutdown
             Right () -> do
-                ok <- sendSome
+                ok <- withMVar qSendLock $ \_ -> sendSome
                 when ok loop
     graceful mframe = (== mframe) . Just <$> normalClose q
     flush = do
         more <- atomically $ (True <$ work) `orElse` return False
         if more
             then do
-                ok <- sendSome
+                ok <- withMVar qSendLock $ \_ -> sendSome
                 if ok then flush else return False
             else return True
     -- Something to send: frames of the peer's to answer at once, and the

@@ -20,31 +20,45 @@ import Network.QMux.Types
 -- | Creating a bidirectional stream.
 stream :: HasSession c => c -> IO Stream
 stream conn = do
+    e <- atomically $ currentEpochSTM $ toSession conn
     -- FLOW CONTROL: MAX_STREAMS: send: respecting peer's limit
     sid <- waitMyNewStreamId conn
-    addStream conn sid
+    addMyStream conn e sid
 
 -- | Creating a unidirectional stream.
 unidirectionalStream :: HasSession c => c -> IO Stream
 unidirectionalStream conn = do
+    e <- atomically $ currentEpochSTM $ toSession conn
     -- FLOW CONTROL: MAX_STREAMS: send: respecting peer's limit
     sid <- waitMyNewUniStreamId conn
-    addStream conn sid
+    addMyStream conn e sid
 
 -- | 'stream' which gives up waiting for the peer's limit on streams once
 --   the 'STM' action succeeds.
 --
 --   @since 0.4.0
 streamWith :: HasSession c => c -> STM a -> IO (Either a Stream)
-streamWith conn giveUp =
-    waitMyNewStreamIdWith conn giveUp >>= traverse (addStream conn)
+streamWith conn giveUp = do
+    e <- atomically $ currentEpochSTM $ toSession conn
+    waitMyNewStreamIdWith conn giveUp >>= traverse (addMyStream conn e)
 
 -- | 'unidirectionalStream' which gives up as 'streamWith' does.
 --
 --   @since 0.4.0
 unidirectionalStreamWith :: HasSession c => c -> STM a -> IO (Either a Stream)
-unidirectionalStreamWith conn giveUp =
-    waitMyNewUniStreamIdWith conn giveUp >>= traverse (addStream conn)
+unidirectionalStreamWith conn giveUp = do
+    e <- atomically $ currentEpochSTM $ toSession conn
+    waitMyNewUniStreamIdWith conn giveUp >>= traverse (addMyStream conn e)
+
+-- | Adding a stream of ours whose ID was taken in epoch @e@: one taken
+--   before rejected 0-RTT reset the streams is not to be used.
+addMyStream :: HasSession c => c -> Int -> StreamId -> IO Stream
+addMyStream conn e sid = do
+    strm <- addStream conn sid
+    when (streamEpoch strm /= e) $ do
+        delStream conn strm
+        E.throwIO EarlyDataIsRejected
+    return strm
 
 -- | Sending data in the stream.
 sendStream :: Stream -> ByteString -> IO ()
@@ -122,6 +136,7 @@ sendStreamManyWith s dats0 giveUp = do
                 flowControl dats len True
       where
         queueing = do
+            checkStaleSTM s
             -- Reset meanwhile: counted now, it would be in no final size
             -- and the connection window would lose it for good.
             reset <- isTxStreamResetSTM s
@@ -198,6 +213,7 @@ shutdownStream s = either return return =<< shutdownStreamWith s retry
 --   @since 0.4.0
 shutdownStreamWith :: Stream -> STM a -> IO (Either a ())
 shutdownStreamWith s giveUp = do
+    atomically $ checkStaleSTM s
     sclosed <- isTxStreamClosed s
     when sclosed $ E.throwIO StreamIsClosed
     setTxStreamClosed s
@@ -233,10 +249,12 @@ closeStreamWith s aerr giveUp = do
         receiveOnly =
             (sessionIsClient conn && isServerInitiatedUnidirectional sid)
                 || (sessionIsServer conn && isClientInitiatedUnidirectional sid)
+    -- A stale stream is gone with the early data: nothing to send for it.
+    stale <- atomically $ isStaleSTM s
     closed <- (||) <$> transportClosed conn <*> isConnectionEnded conn
     sclosed <- isTxStreamClosed s
     r <-
-        if receiveOnly || closed || sclosed
+        if receiveOnly || closed || sclosed || stale
             then return $ Right ()
             else do
                 setTxStreamClosed s
@@ -260,8 +278,9 @@ stopUnfinished s aerr = do
             (sessionIsClient conn && isClientInitiatedUnidirectional sid)
                 || (sessionIsServer conn && isServerInitiatedUnidirectional sid)
     closed <- (||) <$> transportClosed conn <*> isConnectionEnded conn
+    stale <- atomically $ isStaleSTM s
     final <- rxFinal <$> getRxBounds s
-    unless (sendOnly || closed || isJust final) $ stopStream s aerr
+    unless (sendOnly || closed || stale || isJust final) $ stopStream s aerr
 
 -- | Taking the stream out of the table and counting it as done with, once.
 --
@@ -278,7 +297,9 @@ stopUnfinished s aerr = do
 releaseStream :: Stream -> IO ()
 releaseStream s = do
     first <- markReleased s
-    when first $ do
+    -- A stale stream was dropped with the session's state it counted in.
+    stale <- atomically $ isStaleSTM s
+    when (first && not stale) $ do
         -- FLOW CONTROL: MAX_DATA: recv: what the connection counted as
         -- received for this stream and the application will never read:
         -- a request body a server answers without reading, say, or what
@@ -361,7 +382,8 @@ resetStream s aerr = do
     let conn = streamSession s
     let sid = streamId s
     sclosed <- isTxStreamClosed s
-    unless sclosed $ do
+    stale <- atomically $ isStaleSTM s
+    unless (sclosed || stale) $ do
         finalSize <- resetTxStream s
         sendControl conn [ResetStream sid aerr finalSize]
     stopUnfinished s aerr
@@ -381,7 +403,8 @@ stopStream s aerr = do
     let conn = streamSession s
     let sid = streamId s
     sclosed <- isRxStreamClosed s
-    unless sclosed $ do
+    stale <- atomically $ isStaleSTM s
+    unless (sclosed || stale) $ do
         setRxStreamClosed s
         sendControl conn [StopSending sid aerr]
 

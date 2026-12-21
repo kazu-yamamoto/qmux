@@ -8,6 +8,7 @@ module Network.QMux.Session.StreamTable (
     findStream,
     addStream,
     resetTxStreamLimits,
+    resetStreamsForRejected,
     delStream,
     departStream,
     Arrival (..),
@@ -17,6 +18,7 @@ module Network.QMux.Session.StreamTable (
 ) where
 
 import Control.Concurrent.STM
+import Network.Control (newRxFlow, newTxFlow)
 import Network.QMux.Types.Int64Map qualified as IntMap
 import Network.QMux.Types.Int64Set qualified as IntSet
 
@@ -93,6 +95,32 @@ resetTxStreamLimits (toSession -> Session{..}) serverParams = do
         when (sid >= 0 && isClientInitiated sid) $
             resetTxMaxStreamData strm $
                 serverInitial sid serverParams
+
+-- | 0-RTT rejected (draft-ietf-quic-qmux Sec 8.2, RFC 9001 Sec 4.6.2):
+--   the early data is not sent, so the streams, their IDs and the flow
+--   control start over under the limits the server gives now.  The streams
+--   made so far are stale, and what they queued is dropped.
+resetStreamsForRejected :: HasSession c => c -> Limits -> IO ()
+resetStreamsForRejected (toSession -> Session{..}) serverParams = do
+    strms <- atomically $ do
+        modifyTVar' sessionEpoch (+ 1)
+        modifyTVar' peerLimitsReset (+ 1)
+        strms <- tableStreams <$> readTVar streamTable
+        writeTVar streamTable emptyStreamTable
+        writeTVar departedStreams IntMap.empty
+        writeTVar myStreamId $
+            newConcurrency sessionRole Bidirectional $
+                limMaxStreamsBidi serverParams
+        writeTVar myUniStreamId $
+            newConcurrency sessionRole Unidirectional $
+                limMaxStreamsUni serverParams
+        writeTVar flowTx $ newTxFlow $ limMaxData serverParams
+        void $ flushTQueue sendStreamQ
+        return strms
+    writeIORef peerLimits serverParams
+    writeIORef flowRx $ newRxFlow $ limMaxData sessionMyLimits
+    mapM_ dropReass strms
+    writeIORef reassCostTotal 0
 
 delStream :: HasSession c => c -> Stream -> IO ()
 delStream (toSession -> Session{..}) strm = do

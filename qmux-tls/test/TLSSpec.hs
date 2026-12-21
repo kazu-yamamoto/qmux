@@ -1,5 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TupleSections #-}
 
 module TLSSpec where
 
@@ -13,6 +14,7 @@ import Network.TLS qualified as TLS
 import System.Timeout (timeout)
 import Test.Hspec
 
+import Network.QMux
 import Network.QMux.TLS
 import Network.QMux.TLS.Client qualified as C
 import Network.QMux.TLS.Server qualified as S
@@ -158,18 +160,63 @@ spec = describe "QMux over TLS" $ do
             withServer' modify echoAll $ \port -> do
                 let cc = (clientConfig port){C.ccUse0RTT = True}
                 ri <- C.run cc $ \conn -> ask conn "1" >> C.getResumptionInfo conn
-                let use dat = C.run cc{C.ccResumption = ri} $ \conn -> do
-                        a <- ask conn dat
-                        b <- ask conn "after"
-                        m <- getHandshakeMode conn
-                        return (a, b, m)
-                use "2" `shouldReturn` ("2", "after", Just TLS.RTT0)
+                let use dat = C.run cc{C.ccResumption = ri} $ askAgain dat
+                use "2" `shouldReturn` ("2", False, "after", Just TLS.RTT0)
                 -- The ticket again: early data is taken only once.
                 mapM_
                     ( \dat ->
-                        use dat `shouldReturn` (dat, "after", Just TLS.FullHandshake)
+                        use dat `shouldReturn` (dat, False, "after", Just TLS.FullHandshake)
                     )
                     ["small", BS.replicate 100000 0x65]
+        it "resets the streams when the server rejects and lowers the limits" $ within $ do
+            (mgr, _, _) <- sessionManager
+            let modify sc = sc{S.scSessionManager = mgr, S.scUse0RTT = True}
+                lower sc =
+                    let conf = S.scConfig sc
+                        tp = confParameters conf
+                        lim = (tpLimits tp){limMaxData = 65536}
+                     in (modify sc){S.scConfig = conf{confParameters = tp{tpLimits = lim}}}
+                cc0 port = (clientConfig port){C.ccUse0RTT = True}
+            ri <- withServer' modify echoAll $ \port ->
+                C.run (cc0 port) $ \conn -> ask conn "1" >> C.getResumptionInfo conn
+            -- The server refuses 0-RTT under limits it has lowered.
+            withServer' lower echoAll $ \port -> do
+                let dat = BS.replicate 100000 0x66
+                C.run (cc0 port){C.ccResumption = ri} (askAgain dat)
+                    `shouldReturn` (dat, True, "after", Just TLS.PreSharedKey)
+        it "ends the connection when the server picks another protocol" $ within $ do
+            (mgr, _, _) <- sessionManager
+            let modify sc = sc{S.scSessionManager = mgr, S.scUse0RTT = True}
+                other sc =
+                    (modify sc)
+                        { S.scALPN = \protos ->
+                            return $ if "other" `elem` protos then Just "other" else Nothing
+                        }
+                cc0 port =
+                    (clientConfig port){C.ccUse0RTT = True, C.ccALPN = ["qmux-test", "other"]}
+            ri <- withServer' modify echoAll $ \port ->
+                C.run (cc0 port) $ \conn -> ask conn "1" >> C.getResumptionInfo conn
+            withServer' other echoAll $ \port -> do
+                r <- E.try $ C.run (cc0 port){C.ccResumption = ri} $ \conn -> ask conn "2"
+                case r of
+                    Left EarlyDataIsRejected -> return ()
+                    _ -> expectationFailure $ show r
+
+-- | Asking, and asking again on the same connection if the early data was
+--   rejected, which resets the stream; then asking once more.
+askAgain
+    :: BS.ByteString
+    -> Connection
+    -> IO (BS.ByteString, Bool, BS.ByteString, Maybe TLS.HandshakeMode13)
+askAgain dat conn = do
+    r <- E.try $ ask conn dat
+    (a, rejected) <- case r of
+        Right a -> return (a, False)
+        Left EarlyDataIsRejected -> (,True) <$> ask conn dat
+        Left e -> E.throwIO e
+    b <- ask conn "after"
+    m <- getHandshakeMode conn
+    return (a, rejected, b, m)
 
 -- | A session manager in memory, counting resumptions with and without
 --   early data.

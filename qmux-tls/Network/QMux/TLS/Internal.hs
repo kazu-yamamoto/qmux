@@ -10,12 +10,13 @@ module Network.QMux.TLS.Internal (
     sessionOver,
     Replay,
     newReplay,
-    replayIfRejected,
+    earlyDataRejected,
 ) where
 
 import Control.Concurrent.MVar
 import Control.Concurrent.STM
 import Control.Exception qualified as E
+import Control.Monad (when)
 import Data.ByteString (ByteString)
 import Data.ByteString.Lazy qualified as LBS
 import Data.IORef
@@ -69,22 +70,32 @@ newReplay :: IO Replay
 newReplay = Replay <$> newMVar () <*> newIORef (Just [])
 
 -- | Once the server's parameters are in, so the client Finished is out:
---   if the early data was rejected, re-sending all that was written, as
---   it was, unless the server now allows less than it was written under.
-replayIfRejected :: TLS.Context -> Replay -> Bool -> IO ()
-replayIfRejected ctx Replay{..} lowered = do
+--   whether the early data was rejected and is still to be dealt with.
+--   Rejected, all that was written is re-sent as it was, which the server
+--   cannot tell from the application sending it again
+--   (draft-ietf-quic-qmux Sec 8.2), unless the server now allows less
+--   than it was written under: then the streams are to be reset.  Under
+--   another application protocol, nothing written makes sense: ended.
+earlyDataRejected :: TLS.Context -> ByteString -> Replay -> Bool -> IO Bool
+earlyDataRejected ctx proto Replay{..} lowered = do
     rejected <- atomically $ TLS.earlyDataRejectedSTM ctx
     withMVar rpLock $ \_ -> do
         mcopy <- atomicModifyIORef' rpCopy (Nothing,)
         case mcopy of
-            Just written | rejected && not lowered -> do
-                TLS.allowSendAfterRejectedEarlyData ctx
-                TLS.sendData ctx (LBS.fromChunks $ reverse written)
-                    `E.catch` \(e :: E.SomeException) ->
-                        case E.fromException e of
-                            Just (E.SomeAsyncException _) -> E.throwIO e
-                            Nothing -> return ()
-            _ -> return ()
+            Just written | rejected -> do
+                mproto <- TLS.getNegotiatedProtocol ctx
+                when (mproto /= Just proto) $ E.throwIO EarlyDataIsRejected
+                if lowered
+                    then return True
+                    else do
+                        TLS.allowSendAfterRejectedEarlyData ctx
+                        TLS.sendData ctx (LBS.fromChunks $ reverse written)
+                            `E.catch` \(e :: E.SomeException) ->
+                                case E.fromException e of
+                                    Just (E.SomeAsyncException _) -> E.throwIO e
+                                    Nothing -> return ()
+                        return False
+            _ -> return False
 
 -- | A TLS context as the byte stream under QMux, with our address and
 --   the peer's.  The end of the peer's sending side is its close_notify,

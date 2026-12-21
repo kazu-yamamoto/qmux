@@ -72,7 +72,9 @@ data ClientConfig = ClientConfig
     -- ^ From an earlier connection by 'getResumptionInfo', to resume it
     , ccUse0RTT :: Bool
     -- ^ Whether to send early data when resuming (Sec 8.2); it can be
-    --   replayed, so it is for what is safe to repeat
+    --   replayed, so it is for what is safe to repeat.  Rejected, it is
+    --   sent again for the application; if the server lowered its limits,
+    --   the streams opened throw 'EarlyDataIsRejected' instead.
     }
 
 -- | 127.0.0.1, port 443, no application protocol (set 'ccALPN'),
@@ -123,11 +125,14 @@ runOn ClientConfig{..} s client = do
             ccConfig
                 { confRemembered = remembered
                 , confOnPeerParameters = \tp -> do
-                    case mreplay of
-                        Just rp -> replayIfRejected ctx rp $ maybe False (`lowers0RTTLimits` tp) remembered
-                        Nothing -> return ()
                     modifyIORef' ref $ \ri -> ri{resumptionParameters = Just tp}
                     confOnPeerParameters ccConfig tp
+                , confEarlyDataRejected = \tp -> case mreplay of
+                    Just rp ->
+                        earlyDataRejected ctx proto rp $
+                            maybe False (`lowers0RTTLimits` tp) remembered
+                    Nothing -> return False
+                , confSendAfterRejected = TLS.allowSendAfterRejectedEarlyData ctx
                 }
     sessionOver Client conf mreplay retry s ctx proto ref client
   where

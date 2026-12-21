@@ -147,6 +147,9 @@ data Session = Session
     --   connection throws.  The first reason recorded stays.
     , sessionEndCause   :: TVar (Maybe E.SomeException)
     -- ^ What 'sessionEnd' was made of, as thrown.
+    , sessionEpoch      :: TVar Int
+    -- ^ Moved on when rejected 0-RTT resets the streams: a stream made
+    --   before is stale.
     }
 
 newSession :: Role -> Limits -> DatagramQ -> Transport -> StreamHooks -> IO Session
@@ -168,6 +171,7 @@ newSession sessionRole sessionMyLimits recvDatagramQ sessionTransport sessionHoo
     peerLimitsReset   <- newTVarIO 0
     sessionEnd        <- newTVarIO Nothing
     sessionEndCause   <- newTVarIO Nothing
+    sessionEpoch      <- newTVarIO 0
     return Session{..}
   where
     peer
@@ -214,6 +218,10 @@ isConnectionEnded conn = isJust <$> readTVarIO (sessionEnd $ toSession conn)
 --   @since 0.3.25
 waitFinishedSTM :: HasSession c => c -> STM a
 waitFinishedSTM conn = readTVar (sessionEnd $ toSession conn) >>= maybe retry throwSTM
+
+-- | Which reset of the streams the session is at.
+currentEpochSTM :: Session -> STM Int
+currentEpochSTM = readTVar . sessionEpoch
 
 -- | Waiting for the connection to end, without throwing.
 connectionEndedSTM :: HasSession c => c -> STM ()

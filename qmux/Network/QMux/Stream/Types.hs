@@ -17,6 +17,8 @@ module Network.QMux.Stream.Types (
     syncFinTx,
     waitFinTx,
     waitFinTxSTM,
+    isStaleSTM,
+    checkStaleSTM,
 ) where
 
 import Control.Concurrent.STM
@@ -28,6 +30,7 @@ import Network.Control
 import Network.QMux.Imports
 import {-# SOURCE #-} Network.QMux.Session.Types (
     Session,
+    currentEpochSTM,
     waitFinishedSTM,
  )
 import Network.QMux.Types
@@ -58,6 +61,8 @@ data Stream = Stream
     -- ^ Whether we are done with it and have counted it so
     , streamRxBounds :: TVar RxBounds
     -- ^ What has been seen of the stream's end (RFC 9000 Sec 4.5)
+    , streamEpoch :: Int
+    -- ^ The session's epoch when the stream was made
     }
 
 -- | What the receiving side has seen of where a stream ends.
@@ -103,6 +108,7 @@ newStream streamSession streamId txLim rxLim = do
     streamResetRx   <- newIORef Nothing
     streamReleased  <- newIORef False
     streamRxBounds  <- newTVarIO emptyRxBounds
+    streamEpoch     <- atomically $ currentEpochSTM streamSession
     return Stream{..}
 {- FOURMOLU_ENABLE -}
 
@@ -114,7 +120,19 @@ waitFinTx = atomically . waitFinTxSTM
 
 waitFinTxSTM :: Stream -> STM ()
 waitFinTxSTM s =
-    takeTMVar (streamSyncFinTx s) `orElse` waitFinishedSTM (streamSession s)
+    takeTMVar (streamSyncFinTx s)
+        `orElse` waitFinishedSTM (streamSession s)
+        `orElse` (isStaleSTM s >>= check >> throwSTM EarlyDataIsRejected)
+
+-- | Whether the stream was reset with the others when 0-RTT was rejected.
+isStaleSTM :: Stream -> STM Bool
+isStaleSTM s = (/= streamEpoch s) <$> currentEpochSTM (streamSession s)
+
+-- | Throwing 'EarlyDataIsRejected' for a stale stream.
+checkStaleSTM :: Stream -> STM ()
+checkStaleSTM s = do
+    stale <- isStaleSTM s
+    when stale $ throwSTM EarlyDataIsRejected
 
 ----------------------------------------------------------------
 

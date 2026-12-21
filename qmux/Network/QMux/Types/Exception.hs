@@ -16,6 +16,11 @@ data QUICException
     | ConnectionIsTimeout String
     | ConnectionIsReset
     | StreamIsClosed
+    | -- | Early data the server rejected and which could not be re-sent:
+      --   under lower limits, the streams opened are reset
+      --   (draft-ietf-quic-qmux Sec 8.2); under another protocol, the
+      --   connection is ended.
+      EarlyDataIsRejected
     | VersionIsUnknown Word32
     | NoVersionIsSpecified
     | VersionNegotiationFailed

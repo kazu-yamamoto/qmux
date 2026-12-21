@@ -15,6 +15,9 @@ module Network.QMux.Stream (
     syncFinTx,
     waitFinTx,
     waitFinTxSTM,
+    streamEpoch,
+    isStaleSTM,
+    checkStaleSTM,
 
     -- * Misc
     resetTxStream,
