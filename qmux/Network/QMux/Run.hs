@@ -571,12 +571,10 @@ writer q = do
                     takeDatagrams (room - datagramSize dat) (build . (dat :))
             _ -> return $ build []
     datagramSize dat = 1 + 8 + BS.length dat
-    -- Control frames are small; an upper bound.
     sizeOf = sum . map frameSize
     frameSize (QxTransportParameters bs) = 8 + 8 + BS.length bs
-    frameSize (QFrame (ConnectionClose _ _ why)) = 32 + shortLength why
-    frameSize (QFrame (ConnectionCloseApp _ why)) = 32 + shortLength why
-    frameSize _ = 32
+    frameSize (QFrame frame) = frameBound frame
+    frameSize _ = 8 + 8 -- QX_PING and its response
     shortLength = Short.length
     -- A reason too long for a record is cut, rather than not sent at all.
     cutReason siz qframe = case qframe of
@@ -584,7 +582,7 @@ writer q = do
         QFrame (ConnectionCloseApp err why) -> QFrame $ ConnectionCloseApp err $ cut why
         _ -> qframe
       where
-        room = siz - 32 -- cf frameSize
+        room = siz - 32 -- cf frameBound
         cut why
             | shortLength why <= room = why
             | otherwise = Short.toShort $ BS.take room $ Short.fromShort why
