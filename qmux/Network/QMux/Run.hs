@@ -480,7 +480,7 @@ writer q = do
         mpeer <- readTVarIO qPeerParams
         -- In 0-RTT, the size remembered.
         let siz = maybe defaultMaxRecordSize tpMaxRecordSize $ mpeer <|> confRemembered qConfig
-        bss <- encodeRecord siz qframes
+        bss <- encodeRecord siz $ map (cutReason siz) qframes
         r <- E.try $ bsSendWith qStream bss giveUp
         case r of
             Left (e :: E.SomeException)
@@ -539,7 +539,7 @@ writer q = do
         -- Sending under the remembered limits until the peer's own.
         let mlim = mpeer <|> confRemembered qConfig
             budget = maybe defaultMaxRecordSize tpMaxRecordSize mlim
-        ctrls <- atomically $ flushTQueue qControlQ
+        ctrls <- atomically $ takeControls budget id
         dgrams <- case mlim of
             Nothing -> return []
             Just _ -> atomically $ takeDatagrams (budget - sizeOf ctrls) id
@@ -553,6 +553,15 @@ writer q = do
         if null qframes
             then return True
             else sendingFins qSession (maybe [] sfFinished msf) $ sendRecord qframes
+    -- As many as fit in a record: the rest go in the next ones.
+    takeControls room build = do
+        mx <- tryPeekTQueue qControlQ
+        case mx of
+            Just qframe
+                | frameSize qframe <= room -> do
+                    _ <- readTQueue qControlQ
+                    takeControls (room - frameSize qframe) (build . (qframe :))
+            _ -> return $ build []
     takeDatagrams room build = do
         mx <- tryPeekTQueue qDatagramQ
         case mx of
@@ -569,6 +578,16 @@ writer q = do
     frameSize (QFrame (ConnectionCloseApp _ why)) = 32 + shortLength why
     frameSize _ = 32
     shortLength = Short.length
+    -- A reason too long for a record is cut, rather than not sent at all.
+    cutReason siz qframe = case qframe of
+        QFrame (ConnectionClose err typ why) -> QFrame $ ConnectionClose err typ $ cut why
+        QFrame (ConnectionCloseApp err why) -> QFrame $ ConnectionCloseApp err $ cut why
+        _ -> qframe
+      where
+        room = siz - 32 -- cf frameSize
+        cut why
+            | shortLength why <= room = why
+            | otherwise = Short.toShort $ BS.take room $ Short.fromShort why
     shutdown = do
         bsShutdownWith qStream $ join (readTVar qCloseDeadline)
         atomically $ writeTVar qClosed True

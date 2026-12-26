@@ -7,6 +7,7 @@ import Control.Concurrent.STM
 import Control.Exception qualified as E
 import Control.Monad (forever, void)
 import Data.ByteString qualified as BS
+import Data.ByteString.Short qualified as Short
 import Network.Socket (SockAddr (..))
 import System.Timeout (timeout)
 import Test.Hspec
@@ -16,7 +17,7 @@ import Network.QMux.IO
 import Network.QMux.Parameters
 import Network.QMux.Record
 import Network.QMux.Run
-import Network.QMux.Session.Types (Limits (..), Session)
+import Network.QMux.Session.Types (Limits (..), Session, sendControl)
 import Network.QMux.Stream (Stream, streamId)
 import Network.QMux.Types
 import Network.QMux.Types.Role
@@ -136,6 +137,38 @@ spec = describe "runSession" $ do
             sendStream s "hello"
             E.try $ shutdownStream s
         either (\e -> show (e :: QUICException)) show r `shouldBe` "()"
+    it "splits control frames into records of the size allowed" $ within $ do
+        r <-
+            pair
+                defaultConfig
+                ( \sess -> do
+                    sendControl sess $ replicate 4000 $ MaxData 1073741823
+                    s <- stream sess
+                    sendStream s "hello"
+                    shutdownStream s
+                    recvAll s
+                )
+                echo
+        r `shouldBe` "hello"
+    it "closes with a reason longer than a record" $ within $ do
+        (bsC, bsS) <- newByteStreamPair
+        done <- newEmptyMVar
+        _ <- forkIO $ do
+            r <- E.try $ runSession Server defaultConfig bsS $ \sess ->
+                void $ acceptStream sess
+            putMVar done r
+        r <- E.try $ runSession Client defaultConfig bsC $ \sess -> do
+            abortConnection sess (ApplicationProtocolError 9) $
+                Short.toShort $
+                    BS.replicate 20000 0x61
+            threadDelay 3000000
+        case r of
+            Left (ApplicationProtocolErrorIsSent (ApplicationProtocolError 9) _) -> return ()
+            _ -> expectationFailure $ show (r :: Either QUICException ())
+        r' <- takeMVar done
+        case r' of
+            Left (ApplicationProtocolErrorIsReceived (ApplicationProtocolError 9) _) -> return ()
+            _ -> expectationFailure $ show (r' :: Either QUICException ())
     it "tells the client the server has closed" $ within $ do
         r <- pair defaultConfig (tryQ . acceptStream) (\_ -> return ())
         case r of
