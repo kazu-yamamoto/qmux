@@ -36,6 +36,9 @@ library
         stm >=2.5 && <2.6,
         time-manager >=0.5.3 && <0.6
 
+    if os(windows)
+        build-depends: network >=4.0.1
+
 test-suite spec
     type:               exitcode-stdio-1.0
     main-is:            Spec.hs
@@ -55,3 +58,6 @@ test-suite spec
         qmux,
         qmux-socket,
         stm
+
+    if os(windows)
+        ghc-options: -with-rtsopts=--io-manager=native

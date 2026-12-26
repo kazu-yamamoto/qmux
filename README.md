@@ -15,4 +15,9 @@ The API is the same as quic's: `stream`, `acceptStream`, `sendStream`,
 `recvStream` and so on work on any session, QUIC or QMux, through the
 `HasSession` class.
 
+On Windows, `qmux-socket` and `qmux-tls` need `network` 4.0.1 or later, and so
+GHC 9.12.5 or later in 9.12, or 9.14.2 or later.  They work under the native
+I/O manager (WinIO) only, so an executable is to be linked with `-threaded`
+and `-with-rtsopts=--io-manager=native`.
+
 This is experimental and not on Hackage yet.

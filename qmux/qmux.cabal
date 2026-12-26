@@ -95,3 +95,6 @@ test-suite spec
         hspec,
         qmux,
         stm
+
+    if os(windows)
+        ghc-options: -with-rtsopts=--io-manager=native

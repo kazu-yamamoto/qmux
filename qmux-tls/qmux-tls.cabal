@@ -45,6 +45,9 @@ library
         stm >=2.5 && <2.6,
         tls >=2.7.1 && <2.8
 
+    if os(windows)
+        build-depends: network >=4.0.1
+
 test-suite spec
     type:               exitcode-stdio-1.0
     main-is:            Spec.hs
@@ -63,3 +66,6 @@ test-suite spec
         qmux-tls,
         stm,
         tls
+
+    if os(windows)
+        ghc-options: -with-rtsopts=--io-manager=native
