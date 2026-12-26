@@ -60,7 +60,8 @@ addMyStream conn e sid = do
         E.throwIO EarlyDataIsRejected
     return strm
 
--- | Sending data in the stream.
+-- | Sending data in the stream.  This waits while the peer's flow control
+--   windows are shut, or while much is queued on the connection already.
 sendStream :: Stream -> ByteString -> IO ()
 sendStream s dat = sendStreamMany s [dat]
 
@@ -98,7 +99,7 @@ sendStreamMany s dats = either id return =<< sendStreamManyWith s dats retry
 sendStreamWith :: Stream -> ByteString -> STM a -> IO (Either a ())
 sendStreamWith s dat = sendStreamManyWith s [dat]
 
--- | 'sendStreamMany' which gives up waiting for the flow control window
+-- | 'sendStreamMany' which gives up waiting, as 'sendStream' does,
 --   once the 'STM' action succeeds.  Part of the data may have been sent
 --   by then, so the stream is to be reset.
 --
@@ -141,6 +142,11 @@ sendStreamManyWith s dats0 giveUp = do
             -- and the connection window would lose it for good.
             reset <- isTxStreamResetSTM s
             when reset $ throwSTM StreamIsClosed
+            checkConnectionEndSTM conn
+            -- What the peer's windows allow may be far more than we can
+            -- send.  All of it goes in once there is room: it is in memory
+            -- already.
+            waitSendStreamQSTM conn
             r <- checkBlocked s len wait
             case r of
                 Right n -> do
@@ -180,7 +186,6 @@ split n0 dats0 = loop n0 dats0 id
 checkBlocked :: Stream -> Int -> Bool -> STM (Either Blocked Int)
 checkBlocked s len wait = do
     let conn = streamSession s
-    checkConnectionEndSTM conn
     strmFlow <- readStreamFlowTx s
     connFlow <- readConnectionFlowTx conn
     let strmWindow = txWindowSize strmFlow

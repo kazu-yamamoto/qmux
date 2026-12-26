@@ -118,6 +118,24 @@ spec = describe "runSession" $ do
                         echo sess
                         recvDatagram sess >>= sendDatagram sess
                 `shouldReturn` "dgram"
+    -- A peer may close as soon as it has the FIN, before the writer has
+    -- marked it as sent: 'shutdownStream' took it for unsent then.
+    it "does not take a FIN being sent for unsent when the peer closes" $ within $ do
+        (bsC0, bsS) <- newByteStreamPair
+        let bsC =
+                bsC0
+                    { bsSendWith = \bss giveUp -> do
+                        r <- bsSendWith bsC0 bss giveUp
+                        threadDelay 100000
+                        return r
+                    }
+        _ <- forkIO $ runSession Server defaultConfig bsS $ \sess ->
+            acceptStream sess >>= void . recvAll
+        r <- runSession Client defaultConfig bsC $ \sess -> do
+            s <- stream sess
+            sendStream s "hello"
+            E.try $ shutdownStream s
+        either (\e -> show (e :: QUICException)) show r `shouldBe` "()"
     it "tells the client the server has closed" $ within $ do
         r <- pair defaultConfig (tryQ . acceptStream) (\_ -> return ())
         case r of

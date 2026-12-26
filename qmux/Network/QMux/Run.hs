@@ -41,7 +41,6 @@ import Network.QMux.Receiver
 import Network.QMux.Record
 import Network.QMux.Sender
 import Network.QMux.Session
-import Network.QMux.Stream (syncFinTx)
 import Network.QMux.Types
 import Network.QMux.Types.Role
 
@@ -553,12 +552,7 @@ writer q = do
             qframes = ctrls ++ map (QFrame . Datagram True) dgrams ++ map QFrame sframes
         if null qframes
             then return True
-            else do
-                ok <- sendRecord qframes
-                case msf of
-                    Just sf | ok -> mapM_ syncFinTx $ sfFinished sf
-                    _ -> return ()
-                return ok
+            else sendingFins qSession (maybe [] sfFinished msf) $ sendRecord qframes
     takeDatagrams room build = do
         mx <- tryPeekTQueue qDatagramQ
         case mx of

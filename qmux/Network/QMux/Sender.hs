@@ -7,9 +7,12 @@ module Network.QMux.Sender (
     StreamFrames (..),
     streamFrameMaxOverhead,
     takeStreamFrames,
+    sendingFins,
 ) where
 
 import Control.Concurrent (yield)
+import Control.Concurrent.STM
+import Control.Exception qualified as E
 import Data.ByteString qualified as BS
 
 import Network.QMux.Imports
@@ -20,7 +23,7 @@ import Network.QMux.Types
 data StreamFrames = StreamFrames
     { sfFrames :: [Frame]
     , sfFinished :: [Stream]
-    -- ^ The streams whose FIN is among the frames, to 'syncFinTx' once sent
+    -- ^ The streams whose FIN is among the frames, for 'sendingFins'
     , sfCarried :: [Stream]
     -- ^ The streams the frames carry data of
     }
@@ -111,6 +114,18 @@ takeStreamFrames conn budget = go id Nothing [] 0
                     peekLive
                 else return mx
         Nothing -> return mx
+
+-- | Sending what carries the FINs of the streams, then marking them as sent
+--   if it was.
+sendingFins :: HasSession c => c -> [Stream] -> IO Bool -> IO Bool
+sendingFins _ [] send = send
+sendingFins conn finished send = (going True >> sendAndMark) `E.finally` going False
+  where
+    sendAndMark = do
+        ok <- send
+        when ok $ mapM_ syncFinTx finished
+        return ok
+    going = atomically . writeTVar (sessionFinSending $ toSession conn)
 
 -- | A STREAM frame being filled: its stream, offset, data and FIN.
 data Piece = Piece Stream Offset [StreamData] Bool

@@ -116,6 +116,8 @@ resetStreamsForRejected (toSession -> Session{..}) serverParams = do
                 limMaxStreamsUni serverParams
         writeTVar flowTx $ newTxFlow $ limMaxData serverParams
         void $ flushTQueue sendStreamQ
+        writeTVar sendStreamQBytes 0
+        writeTVar sendStreamQFull False
         return strms
     writeIORef peerLimits serverParams
     writeIORef flowRx $ newRxFlow $ limMaxData sessionMyLimits

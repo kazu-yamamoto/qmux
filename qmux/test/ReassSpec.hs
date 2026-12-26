@@ -11,6 +11,7 @@ import Test.Hspec
 import Network.QMux.DatagramQ
 import Network.QMux.Session.Types
 import Network.QMux.Stream
+import Network.QMux.Types (Frame)
 import Network.QMux.Types.Role
 import Network.QMux.Types.Time
 
@@ -88,7 +89,11 @@ scratchStream = do
 
 -- | A session whose transport does nothing: only its streams are used.
 scratchSession :: IO Session
-scratchSession = do
+scratchSession = scratchSessionWith $ \_ -> return ()
+
+-- | One which gives the control frames it would send to the action.
+scratchSessionWith :: ([Frame] -> IO ()) -> IO Session
+scratchSessionWith sendCtl = do
     dq <- newDatagramQ
     newSession Server limits dq transport hooks
   where
@@ -96,7 +101,7 @@ scratchSession = do
     hooks = StreamHooks (\_ _ -> return ()) (\_ _ _ -> return ())
     transport =
         Transport
-            { tSendControl = \_ -> return ()
+            { tSendControl = sendCtl
             , tSendDatagram = \_ -> return ()
             , tIsClosed = return False
             , tKeepAlive = id

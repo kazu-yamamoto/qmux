@@ -123,6 +123,12 @@ data Session = Session
     , peerLimits        :: IORef Limits
     , inputQ            :: InputQ
     , sendStreamQ       :: SendStreamQ
+    , sendStreamQBytes  :: TVar Int
+    -- ^ The octets in 'sendStreamQ'
+    , sendStreamQFull   :: TVar Bool
+    -- ^ From 'maxSendStreamQBytes' on, until half of it has been taken.
+    --   Apart from the count, so that what waits for it is not woken by
+    --   every packet.
     , recvDatagramQ     :: DatagramQ
     , streamTable       :: TVar StreamTable
     , -- | What a stream the application has closed still owes the
@@ -150,6 +156,8 @@ data Session = Session
     , sessionEpoch      :: TVar Int
     -- ^ Moved on when rejected 0-RTT resets the streams: a stream made
     --   before is stale.
+    , sessionFinSending :: TVar Bool
+    -- ^ Whether the transport is sending a FIN it has not marked as sent yet
     }
 
 newSession :: Role -> Limits -> DatagramQ -> Transport -> StreamHooks -> IO Session
@@ -157,6 +165,8 @@ newSession sessionRole sessionMyLimits recvDatagramQ sessionTransport sessionHoo
     peerLimits        <- newIORef zeroLimits
     inputQ            <- newTQueueIO
     sendStreamQ       <- newTQueueIO
+    sendStreamQBytes  <- newTVarIO 0
+    sendStreamQFull   <- newTVarIO False
     streamTable       <- newTVarIO emptyStreamTable
     departedStreams   <- newTVarIO IntMap.empty
     reassCostTotal    <- newIORef 0
@@ -172,6 +182,7 @@ newSession sessionRole sessionMyLimits recvDatagramQ sessionTransport sessionHoo
     sessionEnd        <- newTVarIO Nothing
     sessionEndCause   <- newTVarIO Nothing
     sessionEpoch      <- newTVarIO 0
+    sessionFinSending <- newTVarIO False
     return Session{..}
   where
     peer
@@ -202,6 +213,14 @@ type InputQ = TQueue Input
 
 type SendStreamQ = TQueue TxStreamData
 
+-- | How many octets of stream data a connection queues before
+--   'Network.QMux.sendStream' waits for the transport to take some.
+--
+-- The peer's flow control windows do not bound it: they are as large as the
+-- peer likes, and it can open them wide and then take nothing.
+maxSendStreamQBytes :: Int
+maxSendStreamQBytes = 1048576
+
 -- | What the connection's end was made of, as thrown, if it has ended; an
 --   asynchronous exception wrapped in 'BadThingHappen'.
 connectionEndCause :: HasSession c => c -> IO (Maybe E.SomeException)
@@ -218,6 +237,10 @@ isConnectionEnded conn = isJust <$> readTVarIO (sessionEnd $ toSession conn)
 --   @since 0.3.25
 waitFinishedSTM :: HasSession c => c -> STM a
 waitFinishedSTM conn = readTVar (sessionEnd $ toSession conn) >>= maybe retry throwSTM
+
+-- | Waiting for the transport to mark the FINs it is sending.
+waitFinSettledSTM :: Session -> STM ()
+waitFinSettledSTM sess = readTVar (sessionFinSending sess) >>= check . not
 
 -- | Which reset of the streams the session is at.
 currentEpochSTM :: Session -> STM Int

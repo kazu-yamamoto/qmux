@@ -83,6 +83,7 @@ test-suite spec
         RecordSpec
         ReassSpec
         RunSpec
+        StreamSpec
     default-language:   Haskell2010
     default-extensions: Strict StrictData ImportQualifiedPost
     ghc-options:        -Wall -threaded
@@ -90,6 +91,7 @@ test-suite spec
         base >=4.9 && <5,
         bytestring,
         network,
+        network-control,
         hspec,
         qmux,
         stm

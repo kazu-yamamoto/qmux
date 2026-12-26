@@ -31,6 +31,7 @@ import Network.QMux.Imports
 import {-# SOURCE #-} Network.QMux.Session.Types (
     Session,
     currentEpochSTM,
+    waitFinSettledSTM,
     waitFinishedSTM,
  )
 import Network.QMux.Types
@@ -118,11 +119,16 @@ syncFinTx s = void $ atomically $ tryPutTMVar (streamSyncFinTx s) ()
 waitFinTx :: Stream -> IO ()
 waitFinTx = atomically . waitFinTxSTM
 
+-- | A peer that has got the FIN may close the connection before the
+--   transport has marked it as sent: that is waited for, not to take it for
+--   unsent.
 waitFinTxSTM :: Stream -> STM ()
 waitFinTxSTM s =
     takeTMVar (streamSyncFinTx s)
-        `orElse` waitFinishedSTM (streamSession s)
+        `orElse` (waitFinSettledSTM sess >> waitFinishedSTM sess)
         `orElse` (isStaleSTM s >>= check >> throwSTM EarlyDataIsRejected)
+  where
+    sess = streamSession s
 
 -- | Whether the stream was reset with the others when 0-RTT was rejected.
 isStaleSTM :: Stream -> STM Bool
