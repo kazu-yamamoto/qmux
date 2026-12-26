@@ -25,16 +25,6 @@ jobs:
     steps:
     - uses: actions/checkout@v5
 
-    # network from git runs autoreconf, already in the setup's cabal update.
-    - name: Install autoconf
-      shell: bash
-      run: |
-        if [ "$RUNNER_OS" = Linux ]; then
-          command -v autoreconf || (sudo apt-get update && sudo apt-get install -y autoconf)
-        else
-          command -v autoreconf || brew install autoconf
-        fi
-
     - uses: haskell-actions/setup@v2
       id: setup
       with:

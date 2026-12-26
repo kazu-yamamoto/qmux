@@ -49,7 +49,7 @@ import Network.QMux.TLS.Internal
 import Network.QMux.TLS.Resumption
 import Network.Socket
 import Network.TLS qualified as TLS
-import System.X509 (getSystemCertificateStore)
+import System.X509 (getCachedSystemCertificateStore)
 
 -- | Where to connect, how to make the TLS connection, and how to run
 --   QMux over it.
@@ -113,7 +113,7 @@ runOn :: ClientConfig -> Socket -> (Connection -> IO a) -> IO a
 runOn ClientConfig{..} s client = do
     caStore <-
         if ccValidate && isEmptyCertificateStore ccCAStore
-            then getSystemCertificateStore
+            then getCachedSystemCertificateStore
             else return ccCAStore
     ref <- newIORef defaultResumptionInfo
     ctx <- TLS.contextNew s (params ref caStore) `E.onException` close s

@@ -15,5 +15,4 @@ The API is the same as quic's: `stream`, `acceptStream`, `sendStream`,
 `recvStream` and so on work on any session, QUIC or QMux, through the
 `HasSession` class.
 
-This is experimental and not on Hackage yet.  It depends on releases of
-`time-manager`, `network` and `tls` still to come, pinned in `cabal.project`.
+This is experimental and not on Hackage yet.

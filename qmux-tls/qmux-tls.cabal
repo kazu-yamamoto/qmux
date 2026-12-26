@@ -38,7 +38,7 @@ library
         base >=4.9 && <5,
         bytestring >=0.10,
         crypton-x509-store >=1.9.0 && <1.11,
-        crypton-x509-system >=1.9.0 && <1.11,
+        crypton-x509-system >=1.10.3 && <1.11,
         network >=4.0 && <4.1,
         qmux >=0.0 && <0.1,
         qmux-socket >=0.0 && <0.1,
