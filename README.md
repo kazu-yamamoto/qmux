@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/qmux.svg" alt="qmux logo" height="160">
+</p>
+
 # QMux
 
 A Haskell implementation of [QMux](https://datatracker.ietf.org/doc/draft-ietf-quic-qmux/)
