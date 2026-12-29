@@ -3,6 +3,7 @@
 module ReassSpec where
 
 import Data.ByteString qualified as BS
+import Data.Foldable (toList)
 import Data.IORef
 import Data.Int (Int64)
 import Network.Socket (SockAddr (..))
@@ -35,6 +36,24 @@ spec = do
             mapM_ (\i -> putFrag strm (i * 100) (i * 100 + 100) False) [1 .. 2048]
             putFrag strm 0 100 False `shouldReturn` Reassembled 100
             readIORef (reassCostTotal $ streamSession strm) `shouldReturn` 0
+        -- Copying a large chunk for each octet joined to it is quadratic.
+        it "does not copy a large chunk to join one-octet frames to it" $ do
+            strm <- scratchStream
+            let block = 32768
+                n = 2048
+                s0 = n + 1
+                e0 = s0 + block
+            putFrag strm s0 e0 False `shouldReturn` Reassembled (fromIntegral block)
+            up <- mapM (\i -> putFrag strm i (i + 1) False) [e0 .. e0 + n - 1]
+            down <- mapM (\i -> putFrag strm i (i + 1) False) [n, n - 1 .. 1]
+            up ++ down `shouldSatisfy` all (== Reassembled 1)
+            sizes <- chunkSizes strm
+            -- The block is as it came, and the octets are held together.
+            filter (>= fromIntegral block) sizes `shouldBe` [fromIntegral block]
+            zip sizes (drop 1 sizes)
+                `shouldSatisfy` all (\(x, y) -> max x y >= minReassChunk)
+            putFrag strm 0 1 False `shouldReturn` Reassembled 1
+            takeRecvStreamQwithSize strm 1000000 `shouldReturn` octets 0 (e0 + n)
         it "forgets what a stream held once it is gone" $ do
             strm <- scratchStream
             let sess = streamSession strm
@@ -65,6 +84,12 @@ octets s e = BS.pack $ map fromIntegral [s .. e - 1]
 putFrag :: Stream -> Int64 -> Int64 -> Bool -> IO FlowCntl
 putFrag strm s e fin =
     putRxStreamData strm $ RxStreamData (octets s e) s (fromIntegral (e - s)) fin
+
+-- | The sizes of the chunks a stream holds, in order.
+chunkSizes :: Stream -> IO [Int]
+chunkSizes strm = do
+    held <- reassFrags <$> readIORef (streamReass strm)
+    return $ map BS.length $ concatMap (toList . fragData) held
 
 isReassembled :: FlowCntl -> Bool
 isReassembled (Reassembled _) = True

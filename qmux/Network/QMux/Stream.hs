@@ -4,6 +4,7 @@ module Network.QMux.Stream (
     streamId,
     streamSession,
     streamResetTx,
+    streamReass, -- testing
     newStream,
     TxStreamData (..),
     StreamState (..),
@@ -60,8 +61,10 @@ module Network.QMux.Stream (
     reassCost,
     dropReass,
     reassFragmentCost,
+    minReassChunk,
     reassWindowFactor,
     Reass (..),
+    Frag (..), -- testing
     emptyReass,
 
     -- * Table

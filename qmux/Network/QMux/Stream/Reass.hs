@@ -11,6 +11,7 @@ module Network.QMux.Stream.Reass (
     reassCost,
     dropReass,
     reassFragmentCost,
+    minReassChunk,
     reassWindowFactor,
 ) where
 
@@ -257,11 +258,12 @@ insertFrag s d m0 = Map.insert s1 (Frag e2 ds2) m2
         Nothing -> (e, ds1, m0)
 
 -- | Two sequences of chunks one after the other, copying the two that meet
---   into one if either is small.
+--   into one if both are small.  A large one is never copied again, or each
+--   octet after a held block would cost a copy of the block.
 joinChunks :: Seq StreamData -> Seq StreamData -> Seq StreamData
 joinChunks xs ys = case (viewr xs, viewl ys) of
     (xs' :> x, y :< ys')
-        | BS.length x < minReassChunk || BS.length y < minReassChunk ->
+        | BS.length x < minReassChunk && BS.length y < minReassChunk ->
             (xs' |> (x <> y)) >< ys'
     _ -> xs >< ys
 
@@ -291,8 +293,8 @@ reassFragmentCost = 256
 reassWindowFactor :: Int
 reassWindowFactor = 2
 
--- | Below this, a chunk joined to a held fragment is copied together with
---   its neighbour, so that contiguous one-octet frames cannot buy what
---   scattered ones are refused: every chunk but the last is at least this.
+-- | Two chunks of a held fragment which meet are copied into one if both are
+--   below this, so that contiguous one-octet frames cannot buy what scattered
+--   ones are refused: no two chunks next to each other are below this.
 minReassChunk :: Int
 minReassChunk = 256
